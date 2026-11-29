@@ -4,7 +4,7 @@
 -- saved_posts        사용자가 모아 둔 게시물 카드. 여행과 무관한 개인 소유물.
 --                    장소 목록은 places(jsonb 배열)에 묶어 둔다 — 항상 게시물과
 --                    함께 읽고 함께 지워지며, 저장이 한 문장으로 끝난다.
--- saved_post_usage   하루 추출 횟수. Edge Function(service_role)만 읽고 쓴다.
+-- saved_post_usage   하루 추출·썸네일 다시 받기 횟수. Edge Function(service_role)만 읽고 쓴다.
 --
 -- 운영 반영: 대시보드 SQL 에디터에서 직접 실행. 재실행 안전(멱등).
 -- =====================================================================
@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS public.saved_posts (
     url         text                                  NOT NULL,
     author_name text,
     caption     text,
+    -- 인스타 CDN 의 썸네일 주소. 이미지 파일은 저장하지 않는다.
+    -- 주소는 며칠 뒤 만료되고, 만료되면 Edge Function 이 다시 받아 덮어쓴다.
+    thumbnail_url text,
     places      jsonb       DEFAULT '[]'::jsonb       NOT NULL,
     created_at  timestamptz DEFAULT now()             NOT NULL,
     updated_at  timestamptz DEFAULT now()             NOT NULL,
@@ -86,6 +89,7 @@ CREATE TABLE IF NOT EXISTS public.saved_post_usage (
     user_id       uuid                NOT NULL,
     day           date                NOT NULL,
     extract_count integer DEFAULT 0   NOT NULL,
+    refresh_count integer DEFAULT 0   NOT NULL,
     CONSTRAINT saved_post_usage_pkey PRIMARY KEY (user_id, day),
     CONSTRAINT saved_post_usage_user_id_fkey
         FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE CASCADE
@@ -119,4 +123,27 @@ $$;
 REVOKE ALL ON FUNCTION public.bump_saved_post_usage(uuid, integer)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.bump_saved_post_usage(uuid, integer)
+  TO service_role;
+
+-- 썸네일 다시 받기 횟수. 추출 횟수와 따로 센다 — 목록을 여는 것만으로 추출 한도가 줄면 안 된다.
+CREATE OR REPLACE FUNCTION public.bump_saved_post_refresh_usage(
+  p_user_id uuid,
+  p_limit   integer
+) RETURNS boolean
+LANGUAGE sql
+SET search_path = ''
+AS $$
+  WITH bumped AS (
+    INSERT INTO public.saved_post_usage AS u (user_id, day, refresh_count)
+    VALUES (p_user_id, (now() AT TIME ZONE 'Asia/Seoul')::date, 1)
+    ON CONFLICT (user_id, day)
+      DO UPDATE SET refresh_count = u.refresh_count + 1
+    RETURNING refresh_count
+  )
+  SELECT refresh_count <= p_limit FROM bumped;
+$$;
+
+REVOKE ALL ON FUNCTION public.bump_saved_post_refresh_usage(uuid, integer)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.bump_saved_post_refresh_usage(uuid, integer)
   TO service_role;

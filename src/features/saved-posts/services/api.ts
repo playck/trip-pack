@@ -50,6 +50,25 @@ export const extractPost = async (params: {
   throw new Error(EXTRACT_FAILED);
 };
 
+/**
+ * 만료된 썸네일 주소를 서버가 다시 받아 오게 한다.
+ * 유효한 주소면 서버는 인스타에 묻지 않고 지금 행을 그대로 돌려준다.
+ * 게시물이 없으면 null.
+ */
+export const refreshThumbnail = async (
+  postId: string,
+): Promise<SavedPost | null> => {
+  const { data, error } = await supabase.functions.invoke("extract-post", {
+    body: { action: "refresh", postId },
+  });
+
+  if (error) throw new Error(error.message || "썸네일을 불러오지 못했습니다.");
+
+  return data?.ok === true && data.post
+    ? toSavedPost(data.post as SavedPostRow)
+    : null;
+};
+
 /** `select("id")` 로 0행을 에러로 만든다 — 권한이 없거나 이미 지워진 게시물. */
 export const updatePostPlaces = async (
   postId: string,

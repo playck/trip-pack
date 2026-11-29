@@ -1,4 +1,5 @@
 // 인스타 게시물 링크 → 캡션 → 장소 이름 → saved_posts 저장.
+// { action: "refresh", postId } 로 부르면 만료된 썸네일 주소만 다시 받아 덮어쓴다.
 // 순수 로직은 lib.ts 에 있고 여기는 입출력만 다룬다.
 //
 // 필요한 시크릿: GEMINI_API_KEY.
@@ -7,6 +8,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import {
   buildPrompt,
+  isThumbnailExpired,
   parseInstagramUrl,
   parseOgMeta,
   SYSTEM_PROMPT,
@@ -21,6 +23,9 @@ const GEMINI_URL =
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
 
 const DAILY_LIMIT = 30;
+// 썸네일 주소는 며칠에 한 번 만료된다. 보관함이 큰 사용자도 하루에 이만큼이면 충분하다.
+const REFRESH_DAILY_LIMIT = 100;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FETCH_TIMEOUT_MS = 8000;
 const GEMINI_TIMEOUT_MS = 20000;
 // 브라우저를 흉내 내지 않는다(브라우저 UA 는 빈 껍데기를 받는다). 서비스 이름도 넣지 않는다.
@@ -39,9 +44,13 @@ const json = (body: unknown, status = 200) =>
     headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
   });
 
-async function fetchCaption(
+async function fetchPostMeta(
   url: string,
-): Promise<{ author: string | null; caption: string } | null> {
+): Promise<{
+  author: string | null;
+  caption: string;
+  image: string | null;
+} | null> {
   const headers: Record<string, string> = { "Accept-Language": "en" };
   if (FETCH_USER_AGENT) headers["User-Agent"] = FETCH_USER_AGENT;
 
@@ -53,7 +62,7 @@ async function fetchCaption(
     if (!res.ok) return null;
     return parseOgMeta(await res.text());
   } catch (error) {
-    console.error("caption fetch failed", error);
+    console.error("post fetch failed", error);
     return null;
   }
 }
@@ -110,11 +119,66 @@ Deno.serve(async (req) => {
   } = await admin.auth.getUser(authHeader.replace(/^Bearer /, ""));
   if (authError || !user) return json({ error: "unauthorized" }, 401);
 
-  let body: { url?: unknown; text?: unknown };
+  let body: { url?: unknown; text?: unknown; action?: unknown; postId?: unknown };
   try {
     body = await req.json();
   } catch {
     return json({ ok: false, code: "INVALID_URL" });
+  }
+
+  // 조회·저장은 사용자 권한으로 한다 — saved_posts 의 RLS 가 그대로 적용된다.
+  const asUser = createClient(SUPABASE_URL, ANON_KEY, {
+    global: { headers: { Authorization: authHeader } },
+  });
+
+  if (body.action === "refresh") {
+    if (typeof body.postId !== "string" || !UUID.test(body.postId)) {
+      return json({ ok: false, code: "NOT_FOUND" });
+    }
+
+    const { data: post, error: postError } = await asUser
+      .from("saved_posts")
+      .select("*")
+      .eq("id", body.postId)
+      .maybeSingle();
+    if (postError) {
+      console.error("refresh lookup failed", postError);
+      return json({ error: "internal" }, 500);
+    }
+    if (!post) return json({ ok: false, code: "NOT_FOUND" });
+
+    // 아직 유효한 주소면 인스타에 묻지 않는다. 게시물당 며칠에 한 번만 요청이 나간다.
+    if (!isThumbnailExpired(post.thumbnail_url, Math.floor(Date.now() / 1000))) {
+      return json({ ok: true, post });
+    }
+
+    const { data: canRefresh, error: refreshUsageError } = await admin.rpc(
+      "bump_saved_post_refresh_usage",
+      { p_user_id: user.id, p_limit: REFRESH_DAILY_LIMIT },
+    );
+    if (refreshUsageError) {
+      console.error("refresh usage bump failed", refreshUsageError);
+      return json({ error: "internal" }, 500);
+    }
+    if (!canRefresh) return json({ ok: true, post });
+
+    // 저장된 url 도 다시 검증해 코드로 주소를 새로 만든다.
+    const stored = parseInstagramUrl(post.url);
+    const meta = stored ? await fetchPostMeta(stored.url) : null;
+
+    // 못 받았으면(삭제·차단) 주소를 비운다 — 화면은 글자만 보여 주고 더 요청하지 않는다.
+    const { data: updated, error: updateError } = await asUser
+      .from("saved_posts")
+      .update({ thumbnail_url: meta?.image ?? null })
+      .eq("id", post.id)
+      .select("*")
+      .maybeSingle();
+    if (updateError) {
+      console.error("thumbnail update failed", updateError);
+      return json({ error: "internal" }, 500);
+    }
+
+    return json({ ok: true, post: updated ?? post });
   }
 
   const link = typeof body.url === "string" ? parseInstagramUrl(body.url) : null;
@@ -122,11 +186,6 @@ Deno.serve(async (req) => {
 
   const pastedText =
     typeof body.text === "string" && body.text.trim() ? body.text.trim() : null;
-
-  // 조회·저장은 사용자 권한으로 한다 — saved_posts 의 RLS 가 그대로 적용된다.
-  const asUser = createClient(SUPABASE_URL, ANON_KEY, {
-    global: { headers: { Authorization: authHeader } },
-  });
 
   const findExisting = () =>
     asUser
@@ -158,11 +217,13 @@ Deno.serve(async (req) => {
 
   let author: string | null = null;
   let caption = pastedText ?? "";
+  let thumbnailUrl: string | null = null;
   if (!pastedText) {
-    const meta = await fetchCaption(link.url);
+    const meta = await fetchPostMeta(link.url);
     if (!meta) return json({ ok: false, code: "CAPTION_UNAVAILABLE" });
     author = meta.author;
     caption = meta.caption;
+    thumbnailUrl = meta.image;
   }
 
   let extraction: "ok" | "empty" | "failed" = "empty";
@@ -197,6 +258,7 @@ Deno.serve(async (req) => {
       url: link.url,
       author_name: author,
       caption: caption || null,
+      thumbnail_url: thumbnailUrl,
       places,
     })
     .select("*")

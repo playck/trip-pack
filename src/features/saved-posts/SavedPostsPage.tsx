@@ -1,10 +1,11 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Button, Center, HStack, Text, VStack } from "@chakra-ui/react";
 import PageLayout from "@/shared/components/layout/PageLayout";
 import LoadingSpinner from "@/shared/components/LoadingSpinner";
 import { useNetworkStatus } from "@/shared/hooks/useNetworkStatus";
 import { textColors } from "@/shared/constants/colors";
 import { useSavedPosts } from "./services/useSavedPosts";
+import { useRefreshThumbnail } from "./services/useSavedPostMutations";
 import SavedPostCard from "./components/SavedPostCard";
 import AddPostSheet from "./components/AddPostSheet";
 import PostDetailSheet from "./components/PostDetailSheet";
@@ -41,6 +42,18 @@ export default function SavedPostsPage() {
     [],
   );
   const closeTripSheet = useCallback(() => setTripTarget(null), []);
+
+  // 썸네일 주소는 며칠 뒤 만료된다. 안 뜬 게시물만, 이번 실행에서 한 번씩만 다시 받는다.
+  const { mutate: refreshThumbnail } = useRefreshThumbnail();
+  const refreshedIds = useRef(new Set<string>());
+  const handleThumbnailError = useCallback(
+    (postId: string) => {
+      if (!isOnline || refreshedIds.current.has(postId)) return;
+      refreshedIds.current.add(postId);
+      refreshThumbnail(postId);
+    },
+    [isOnline, refreshThumbnail],
+  );
 
   return (
     <PageLayout>
@@ -99,6 +112,7 @@ export default function SavedPostsPage() {
               key={post.id}
               post={post}
               onClick={(clicked) => setSelectedPostId(clicked.id)}
+              onThumbnailError={handleThumbnailError}
             />
           ))}
         </VStack>

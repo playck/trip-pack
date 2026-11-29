@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
   buildPrompt,
+  isThumbnailExpired,
   MAX_PLACES,
   MAX_TEXT_LENGTH,
   parseInstagramUrl,
   parseOgMeta,
+  sanitizeThumbnailUrl,
   validatePlaces,
 } from "./lib";
 
@@ -42,20 +44,33 @@ describe("parseInstagramUrl", () => {
   });
 });
 
-const page = (title: string | null, description: string | null) =>
+const page = (
+  title: string | null,
+  description: string | null,
+  image: string | null = null,
+) =>
   `<html><head>${
     title !== null ? `<meta property="og:title" content="${title}" />` : ""
   }${
     description !== null
       ? `<meta property="og:description" content="${description}" />`
       : ""
+  }${
+    image !== null ? `<meta property="og:image" content="${image}" />` : ""
   }</head><body></body></html>`;
+
+const THUMBNAIL =
+  "https://scontent-ssn1-1.cdninstagram.com/v/t51/1_n.jpg?stp=dst-jpg&oe=6B102CFD";
 
 describe("parseOgMeta", () => {
   it("og:title 에서 작성자와 캡션을 꺼낸다", () => {
     expect(
       parseOgMeta(page("산타 on Instagram: &quot;봉화 청량사 코스\n#청량산&quot;", null)),
-    ).toEqual({ author: "산타", caption: "봉화 청량사 코스\n#청량산" });
+    ).toEqual({
+      author: "산타",
+      caption: "봉화 청량사 코스\n#청량산",
+      image: null,
+    });
   });
 
   it("캡션 안의 따옴표와 엔티티를 복원한다", () => {
@@ -74,14 +89,35 @@ describe("parseOgMeta", () => {
           "1,058 likes, 0 comments - aaasan_ on November 10, 2026: &quot;캡션 본문&quot;. ",
         ),
       ),
-    ).toEqual({ author: null, caption: "캡션 본문" });
+    ).toEqual({ author: null, caption: "캡션 본문", image: null });
   });
 
   it("캡션이 없는 게시물은 빈 캡션을 돌려준다", () => {
     expect(parseOgMeta(page("산타 on Instagram", null))).toEqual({
       author: "산타",
       caption: "",
+      image: null,
     });
+  });
+
+  it("og:image 의 썸네일 주소를 엔티티를 풀어 돌려준다", () => {
+    expect(
+      parseOgMeta(
+        page(
+          "A on Instagram: &quot;캡션&quot;",
+          null,
+          THUMBNAIL.replace(/&/g, "&amp;"),
+        ),
+      )?.image,
+    ).toBe(THUMBNAIL);
+  });
+
+  it("인스타 CDN 이 아닌 이미지 주소는 버린다", () => {
+    expect(
+      parseOgMeta(
+        page("A on Instagram: &quot;캡션&quot;", null, "https://evil.com/a.jpg"),
+      )?.image,
+    ).toBeNull();
   });
 
   it("게시물 메타가 없으면 null", () => {
@@ -146,5 +182,39 @@ describe("buildPrompt", () => {
     expect(prompt.startsWith("<post>\n")).toBe(true);
     expect(prompt.endsWith("\n</post>")).toBe(true);
     expect(prompt).toHaveLength(MAX_TEXT_LENGTH + "<post>\n\n</post>".length);
+  });
+});
+
+describe("sanitizeThumbnailUrl", () => {
+  it("인스타·페이스북 CDN 의 https 주소만 그대로 통과시킨다", () => {
+    expect(sanitizeThumbnailUrl(THUMBNAIL)).toBe(THUMBNAIL);
+    expect(
+      sanitizeThumbnailUrl("https://scontent.xx.fbcdn.net/v/a.jpg?oe=1"),
+    ).toBe("https://scontent.xx.fbcdn.net/v/a.jpg?oe=1");
+  });
+
+  it("그 밖의 주소는 null", () => {
+    expect(sanitizeThumbnailUrl("http://scontent.cdninstagram.com/a.jpg")).toBeNull();
+    expect(sanitizeThumbnailUrl("https://cdninstagram.com.evil.com/a.jpg")).toBeNull();
+    expect(sanitizeThumbnailUrl("javascript:alert(1)")).toBeNull();
+    expect(sanitizeThumbnailUrl("not a url")).toBeNull();
+    expect(sanitizeThumbnailUrl(null)).toBeNull();
+  });
+});
+
+describe("isThumbnailExpired", () => {
+  const expiresAt = parseInt("6B102CFD", 16);
+
+  it("oe 시각 전이면 유효, 지나면 만료", () => {
+    expect(isThumbnailExpired(THUMBNAIL, expiresAt - 1)).toBe(false);
+    expect(isThumbnailExpired(THUMBNAIL, expiresAt)).toBe(true);
+    expect(isThumbnailExpired(THUMBNAIL, expiresAt + 100)).toBe(true);
+  });
+
+  it("주소가 없거나 만료 시각을 읽을 수 없으면 만료로 본다", () => {
+    expect(isThumbnailExpired(null, 0)).toBe(true);
+    expect(isThumbnailExpired("https://scontent.cdninstagram.com/a.jpg", 0)).toBe(true);
+    expect(isThumbnailExpired("https://scontent.cdninstagram.com/a.jpg?oe=zz", 0)).toBe(true);
+    expect(isThumbnailExpired("not a url", 0)).toBe(true);
   });
 });

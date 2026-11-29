@@ -60,15 +60,53 @@ const readMeta = (html: string, property: string): string | null => {
   return match ? decodeEntities(match[1]) : null;
 };
 
+const THUMBNAIL_HOST = /(^|\.)(cdninstagram\.com|fbcdn\.net)$/;
+
 /**
- * 게시물 페이지의 링크 미리보기 메타에서 작성자와 캡션을 꺼낸다.
+ * 인스타 CDN 의 https 이미지 주소만 통과시킨다. 화면이 이 값을 그대로 <img> 에 넣는다.
+ * 서명이 들어 있는 주소라 고쳐 쓰지 않고 받은 문자열을 그대로 돌려준다.
+ */
+export function sanitizeThumbnailUrl(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || !THUMBNAIL_HOST.test(url.hostname)) {
+      return null;
+    }
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 썸네일 주소의 만료 시각(oe, 16진 초)이 지났는지.
+ * 주소가 없거나 만료 시각을 읽을 수 없으면 만료로 본다 — 다시 받아도 된다는 뜻.
+ */
+export function isThumbnailExpired(
+  url: string | null,
+  nowSeconds: number,
+): boolean {
+  if (!url) return true;
+  try {
+    const oe = new URL(url).searchParams.get("oe");
+    if (!oe || !/^[0-9a-fA-F]+$/.test(oe)) return true;
+    return parseInt(oe, 16) <= nowSeconds;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * 게시물 페이지의 링크 미리보기 메타에서 작성자·캡션·썸네일 주소를 꺼낸다.
  * 게시물 메타가 아니면(로그인 벽·삭제) null — 호출부가 "캡션 붙여넣기"로 넘긴다.
  */
 export function parseOgMeta(
   html: string,
-): { author: string | null; caption: string } | null {
+): { author: string | null; caption: string; image: string | null } | null {
   const title = readMeta(html, "og:title");
   const description = readMeta(html, "og:description");
+  const image = sanitizeThumbnailUrl(readMeta(html, "og:image"));
 
   if (title !== null) {
     const withCaption = /^([\s\S]*?) on Instagram: "([\s\S]*)"\s*$/.exec(title);
@@ -76,6 +114,7 @@ export function parseOgMeta(
       return {
         author: withCaption[1].trim() || null,
         caption: withCaption[2].trim(),
+        image,
       };
     }
   }
@@ -84,13 +123,17 @@ export function parseOgMeta(
     const start = description.indexOf(': "');
     const end = description.lastIndexOf('"');
     if (start !== -1 && end > start + 3) {
-      return { author: null, caption: description.slice(start + 3, end).trim() };
+      return {
+        author: null,
+        caption: description.slice(start + 3, end).trim(),
+        image,
+      };
     }
   }
 
   if (title !== null) {
     const noCaption = /^([\s\S]+?) on Instagram$/.exec(title.trim());
-    if (noCaption) return { author: noCaption[1].trim(), caption: "" };
+    if (noCaption) return { author: noCaption[1].trim(), caption: "", image };
   }
 
   return null;

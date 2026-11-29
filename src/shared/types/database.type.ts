@@ -282,16 +282,19 @@ export type Database = {
         Row: {
           day: string
           extract_count: number
+          refresh_count: number
           user_id: string
         }
         Insert: {
           day: string
           extract_count?: number
+          refresh_count?: number
           user_id: string
         }
         Update: {
           day?: string
           extract_count?: number
+          refresh_count?: number
           user_id?: string
         }
         Relationships: [
@@ -313,6 +316,7 @@ export type Database = {
           places: Json
           source: string
           source_key: string
+          thumbnail_url: string | null
           updated_at: string
           url: string
           user_id: string
@@ -325,6 +329,7 @@ export type Database = {
           places?: Json
           source: string
           source_key: string
+          thumbnail_url?: string | null
           updated_at?: string
           url: string
           user_id?: string
@@ -337,6 +342,7 @@ export type Database = {
           places?: Json
           source?: string
           source_key?: string
+          thumbnail_url?: string | null
           updated_at?: string
           url?: string
           user_id?: string
@@ -1185,6 +1191,10 @@ export type Database = {
           out_trip_id: string
           out_trip_title: string
         }[]
+      }
+      bump_saved_post_refresh_usage: {
+        Args: { p_limit: number; p_user_id: string }
+        Returns: boolean
       }
       bump_saved_post_usage: {
         Args: { p_limit: number; p_user_id: string }
