@@ -278,6 +278,79 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_post_usage: {
+        Row: {
+          day: string
+          extract_count: number
+          user_id: string
+        }
+        Insert: {
+          day: string
+          extract_count?: number
+          user_id: string
+        }
+        Update: {
+          day?: string
+          extract_count?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_post_usage_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_posts: {
+        Row: {
+          author_name: string | null
+          caption: string | null
+          created_at: string
+          id: string
+          places: Json
+          source: string
+          source_key: string
+          updated_at: string
+          url: string
+          user_id: string
+        }
+        Insert: {
+          author_name?: string | null
+          caption?: string | null
+          created_at?: string
+          id?: string
+          places?: Json
+          source: string
+          source_key: string
+          updated_at?: string
+          url: string
+          user_id?: string
+        }
+        Update: {
+          author_name?: string | null
+          caption?: string | null
+          created_at?: string
+          id?: string
+          places?: Json
+          source?: string
+          source_key?: string
+          updated_at?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_posts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shopping_categories: {
         Row: {
           created_at: string | null
@@ -1113,6 +1186,10 @@ export type Database = {
           out_trip_title: string
         }[]
       }
+      bump_saved_post_usage: {
+        Args: { p_limit: number; p_user_id: string }
+        Returns: boolean
+      }
       convert_schedule_to_wishlist: {
         Args: { p_schedule_id: string }
         Returns: string
@@ -1155,6 +1232,10 @@ export type Database = {
       manual_refund: {
         Args: { reason?: string; target_user_id: string }
         Returns: undefined
+      }
+      prepare_account_deletion: {
+        Args: { p_user_id: string }
+        Returns: string[]
       }
       transfer_trip_ownership: {
         Args: { p_new_owner_id: string; p_trip_id: string }
