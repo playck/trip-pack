@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { Button, Center, HStack, Text, VStack } from "@chakra-ui/react";
+import { Button, Center, Grid, HStack, Text, VStack } from "@chakra-ui/react";
 import PageLayout from "@/shared/components/layout/PageLayout";
 import LoadingSpinner from "@/shared/components/LoadingSpinner";
 import { useNetworkStatus } from "@/shared/hooks/useNetworkStatus";
@@ -106,7 +106,8 @@ export default function SavedPostsPage() {
           </Center>
         )}
 
-        <VStack align="stretch" gap={3}>
+        {/* 인스타 프로필처럼 3열로, 화면 좌우 끝까지 채운다(PageLayout 의 px 를 되돌린다). */}
+        <Grid templateColumns="repeat(3, 1fr)" gap="2px" mx={-3}>
           {posts.map((post) => (
             <SavedPostCard
               key={post.id}
@@ -115,7 +116,7 @@ export default function SavedPostsPage() {
               onThumbnailError={handleThumbnailError}
             />
           ))}
-        </VStack>
+        </Grid>
       </VStack>
 
       <AddPostSheet isOpen={isAddOpen} onClose={closeAdd} />
