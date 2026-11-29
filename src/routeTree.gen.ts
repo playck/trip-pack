@@ -16,6 +16,7 @@ import { Route as MypageIndexRouteImport } from './routes/mypage/index'
 import { Route as ScheduleTripIdRouteImport } from './routes/schedule.$tripId'
 import { Route as PackingTemplateRouteImport } from './routes/packing.template'
 import { Route as PackingCreateRouteImport } from './routes/packing.create'
+import { Route as MypageSavedPostsRouteImport } from './routes/mypage/saved-posts'
 import { Route as MypagePastTripsRouteImport } from './routes/mypage/past-trips'
 import { Route as InviteInviteCodeRouteImport } from './routes/invite.$inviteCode'
 import { Route as ExpenseTripIdRouteImport } from './routes/expense.$tripId'
@@ -65,6 +66,11 @@ const PackingTemplateRoute = PackingTemplateRouteImport.update({
 const PackingCreateRoute = PackingCreateRouteImport.update({
   id: '/packing/create',
   path: '/packing/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MypageSavedPostsRoute = MypageSavedPostsRouteImport.update({
+  id: '/mypage/saved-posts',
+  path: '/mypage/saved-posts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MypagePastTripsRoute = MypagePastTripsRouteImport.update({
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/expense/$tripId': typeof ExpenseTripIdRoute
   '/invite/$inviteCode': typeof InviteInviteCodeRoute
   '/mypage/past-trips': typeof MypagePastTripsRoute
+  '/mypage/saved-posts': typeof MypageSavedPostsRoute
   '/packing/create': typeof PackingCreateRoute
   '/packing/template': typeof PackingTemplateRoute
   '/schedule/$tripId': typeof ScheduleTripIdRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/expense/$tripId': typeof ExpenseTripIdRoute
   '/invite/$inviteCode': typeof InviteInviteCodeRoute
   '/mypage/past-trips': typeof MypagePastTripsRoute
+  '/mypage/saved-posts': typeof MypageSavedPostsRoute
   '/packing/create': typeof PackingCreateRoute
   '/packing/template': typeof PackingTemplateRoute
   '/schedule/$tripId': typeof ScheduleTripIdRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   '/expense/$tripId': typeof ExpenseTripIdRoute
   '/invite/$inviteCode': typeof InviteInviteCodeRoute
   '/mypage/past-trips': typeof MypagePastTripsRoute
+  '/mypage/saved-posts': typeof MypageSavedPostsRoute
   '/packing/create': typeof PackingCreateRoute
   '/packing/template': typeof PackingTemplateRoute
   '/schedule/$tripId': typeof ScheduleTripIdRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
     | '/expense/$tripId'
     | '/invite/$inviteCode'
     | '/mypage/past-trips'
+    | '/mypage/saved-posts'
     | '/packing/create'
     | '/packing/template'
     | '/schedule/$tripId'
@@ -253,6 +263,7 @@ export interface FileRouteTypes {
     | '/expense/$tripId'
     | '/invite/$inviteCode'
     | '/mypage/past-trips'
+    | '/mypage/saved-posts'
     | '/packing/create'
     | '/packing/template'
     | '/schedule/$tripId'
@@ -277,6 +288,7 @@ export interface FileRouteTypes {
     | '/expense/$tripId'
     | '/invite/$inviteCode'
     | '/mypage/past-trips'
+    | '/mypage/saved-posts'
     | '/packing/create'
     | '/packing/template'
     | '/schedule/$tripId'
@@ -302,6 +314,7 @@ export interface RootRouteChildren {
   ExpenseTripIdRoute: typeof ExpenseTripIdRoute
   InviteInviteCodeRoute: typeof InviteInviteCodeRoute
   MypagePastTripsRoute: typeof MypagePastTripsRoute
+  MypageSavedPostsRoute: typeof MypageSavedPostsRoute
   PackingCreateRoute: typeof PackingCreateRoute
   PackingTemplateRoute: typeof PackingTemplateRoute
   ScheduleTripIdRoute: typeof ScheduleTripIdRoute
@@ -367,6 +380,13 @@ declare module '@tanstack/react-router' {
       path: '/packing/create'
       fullPath: '/packing/create'
       preLoaderRoute: typeof PackingCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mypage/saved-posts': {
+      id: '/mypage/saved-posts'
+      path: '/mypage/saved-posts'
+      fullPath: '/mypage/saved-posts'
+      preLoaderRoute: typeof MypageSavedPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mypage/past-trips': {
@@ -486,6 +506,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExpenseTripIdRoute: ExpenseTripIdRoute,
   InviteInviteCodeRoute: InviteInviteCodeRoute,
   MypagePastTripsRoute: MypagePastTripsRoute,
+  MypageSavedPostsRoute: MypageSavedPostsRoute,
   PackingCreateRoute: PackingCreateRoute,
   PackingTemplateRoute: PackingTemplateRoute,
   ScheduleTripIdRoute: ScheduleTripIdRoute,
