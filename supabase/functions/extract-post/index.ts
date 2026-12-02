@@ -2,10 +2,11 @@
 // { action: "refresh", postId } 로 부르면 만료된 썸네일 주소만 다시 받아 덮어쓴다.
 // 순수 로직은 lib.ts 에 있고 여기는 입출력만 다룬다.
 //
-// 필요한 시크릿: GEMINI_API_KEY.
+// 필요한 시크릿: ANTHROPIC_API_KEY.
 // SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY 는 런타임이 자동 주입.
 // verify_jwt 기본값(true) 사용.
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import Anthropic from "npm:@anthropic-ai/sdk@1";
 import {
   buildPrompt,
   isThumbnailExpired,
@@ -18,16 +19,41 @@ import {
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
+// 이름 뽑기는 가장 싼 모델로 충분하다. 운영비를 0에 가깝게 유지한다.
+const AI_MODEL = "claude-haiku-5-5";
 
 const DAILY_LIMIT = 30;
 // 썸네일 주소는 며칠에 한 번 만료된다. 보관함이 큰 사용자도 하루에 이만큼이면 충분하다.
 const REFRESH_DAILY_LIMIT = 100;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FETCH_TIMEOUT_MS = 8000;
-const GEMINI_TIMEOUT_MS = 20000;
+const AI_TIMEOUT_MS = 20000;
+// 생각에 쓴 토큰도 여기에 포함된다. 장소 40곳을 적고도 남는 크기.
+const AI_MAX_TOKENS = 8000;
+// 응답을 이 형식으로 강제한다. validatePlaces 가 읽는 모양과 같다.
+const PLACES_FORMAT = {
+  type: "json_schema",
+  schema: {
+    type: "object",
+    properties: {
+      places: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            name: { type: "string" },
+            hint: { anyOf: [{ type: "string" }, { type: "null" }] },
+          },
+          required: ["name", "hint"],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["places"],
+    additionalProperties: false,
+  },
+} as const;
 // 브라우저를 흉내 내지 않는다(브라우저 UA 는 빈 껍데기를 받는다). 서비스 이름도 넣지 않는다.
 const FETCH_USER_AGENT = "link-preview/1.0";
 
@@ -71,34 +97,37 @@ async function fetchPostMeta(
 async function extractPlaces(
   text: string,
 ): Promise<{ name: string; hint: string | null }[] | null> {
-  if (!GEMINI_API_KEY) {
-    console.error("GEMINI_API_KEY not configured");
+  if (!ANTHROPIC_API_KEY) {
+    console.error("ANTHROPIC_API_KEY not configured");
     return null;
   }
 
   try {
-    const res = await fetch(`${GEMINI_URL}?key=${GEMINI_API_KEY}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ parts: [{ text: buildPrompt(text) }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.1,
-        },
-      }),
-      signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+    const client = new Anthropic({
+      apiKey: ANTHROPIC_API_KEY,
+      timeout: AI_TIMEOUT_MS,
+      maxRetries: 1,
+    });
+    const response = await client.messages.create({
+      model: AI_MODEL,
+      max_tokens: AI_MAX_TOKENS,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: "user", content: buildPrompt(text) }],
+      output_config: { effort: "low", format: PLACES_FORMAT },
     });
 
-    if (!res.ok) {
-      console.error("Gemini API error:", res.status, await res.text());
+    // 거절(refusal)이나 길이 초과(max_tokens)면 형식이 보장되지 않는다.
+    if (response.stop_reason !== "end_turn") {
+      console.error("place extraction stopped:", response.stop_reason);
       return null;
     }
 
-    const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-    return validatePlaces(JSON.parse(raw));
+    // 생각 블록이 앞에 올 수 있어 글자 블록을 찾아 읽는다.
+    const block = response.content.find(
+      (item): item is Anthropic.TextBlock => item.type === "text",
+    );
+    if (!block) return null;
+    return validatePlaces(JSON.parse(block.text));
   } catch (error) {
     console.error("place extraction failed", error);
     return null;
