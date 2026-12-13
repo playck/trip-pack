@@ -59,19 +59,6 @@ export function confirmPlace(
   );
 }
 
-export function addConfirmedPlace(
-  places: SavedPlace[],
-  confirmed: ConfirmedPlace,
-  id: string,
-): SavedPlace[] {
-  const alreadyThere = places.some(
-    (item) => item.place?.placeId === confirmed.placeId,
-  );
-  if (alreadyThere) return places;
-
-  return [...places, { id, name: confirmed.name, hint: null, place: confirmed }];
-}
-
 export function removePlace(places: SavedPlace[], placeId: string): SavedPlace[] {
   return places.filter((item) => item.id !== placeId);
 }

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import {
-  addConfirmedPlace,
   buildSearchQuery,
   confirmPlace,
   countPlaces,
@@ -69,24 +68,6 @@ describe("confirmPlace", () => {
     expect(next[0].place).toEqual(confirmed);
     expect(next[1].place).toBeNull();
     expect(places[0].place).toBeNull();
-  });
-});
-
-describe("addConfirmedPlace", () => {
-  it("확정된 장소를 끝에 추가한다", () => {
-    const next = addConfirmedPlace(places, confirmed, "new");
-    expect(next).toHaveLength(3);
-    expect(next[2]).toEqual({
-      id: "new",
-      name: "GLITCH COFFEE OSAKA",
-      hint: null,
-      place: confirmed,
-    });
-  });
-
-  it("이미 확정된 같은 장소가 있으면 추가하지 않는다", () => {
-    const withConfirmed = confirmPlace(places, "a", confirmed);
-    expect(addConfirmedPlace(withConfirmed, confirmed, "new")).toHaveLength(2);
   });
 });
 

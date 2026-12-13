@@ -28,7 +28,7 @@ const successMessage = (result: Extract<ExtractPostResult, { ok: true }>) => {
   if (result.extraction === "ok") {
     return `장소 ${result.post.places.length}곳을 찾았어요`;
   }
-  return "장소를 찾지 못했어요. 직접 추가할 수 있어요";
+  return "캡션에서 장소를 찾지 못했어요";
 };
 
 export default function AddPostSheet({ isOpen, onClose }: AddPostSheetProps) {

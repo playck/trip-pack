@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Box, Button, Text, VStack } from "@chakra-ui/react";
+import { Box, Button, HStack, Separator, Text, VStack } from "@chakra-ui/react";
 import BottomSheet from "@/shared/components/BottomSheet";
 import ConfirmDialog from "@/shared/components/ConfirmDialog";
 import { toaster } from "@/shared/components/ui/toaster";
 import { statusColors, textColors } from "@/shared/constants/colors";
-import { openExternalUrl } from "@/shared/utils/nativeMessage";
 import { mapGoogleTypesToIconKey } from "@/features/schedule/memoIcons";
 import {
   useDeleteSavedPost,
@@ -17,14 +16,13 @@ import type {
   SavedPost,
 } from "../types";
 import {
-  addConfirmedPlace,
   buildSearchQuery,
   confirmPlace,
   removePlace,
 } from "../utils/savedPlaces";
-import InstagramEmbed from "./InstagramEmbed";
 import PlaceCandidateSheet from "./PlaceCandidateSheet";
 import PlaceRow from "./PlaceRow";
+import PostPreview from "./PostPreview";
 
 interface PostDetailSheetProps {
   post: SavedPost | null;
@@ -32,9 +30,9 @@ interface PostDetailSheetProps {
   onAddToTrip: (post: SavedPost, places: ConfirmedPlace[]) => void;
 }
 
-/** 어느 장소를 찾는 중인지. placeId 가 null 이면 "장소 직접 추가". */
+/** 어느 장소의 위치를 찾는 중인지. */
 interface SearchTarget {
-  placeId: string | null;
+  placeId: string;
   query: string;
 }
 
@@ -47,9 +45,8 @@ export default function PostDetailSheet({
 }: PostDetailSheetProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [searchTarget, setSearchTarget] = useState<SearchTarget | null>(null);
-  const [showEmbed, setShowEmbed] = useState(false);
-  const [isCaptionExpanded, setIsCaptionExpanded] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
 
   const updatePlaces = useUpdatePostPlaces();
   const deletePost = useDeleteSavedPost();
@@ -59,9 +56,8 @@ export default function PostDetailSheet({
   useEffect(() => {
     setSelectedIds([]);
     setSearchTarget(null);
-    setShowEmbed(false);
-    setIsCaptionExpanded(false);
     setIsDeleteOpen(false);
+    setIsEditing(false);
   }, [postId]);
 
   const selectedPlaces = useMemo(
@@ -70,6 +66,10 @@ export default function PostDetailSheet({
         item.place && selectedIds.includes(item.id) ? [item.place] : [],
       ),
     [post, selectedIds],
+  );
+
+  const hasUnconfirmed = (post?.places ?? []).some(
+    (item) => item.place === null,
   );
 
   const savePlaces = useCallback(
@@ -109,7 +109,7 @@ export default function PostDetailSheet({
     (candidate: PlaceCandidate, query: string) => {
       if (!post || !searchTarget) return;
 
-      // 이름은 구글에서 받지 않는다. 캡션의 이름을, 직접 추가는 입력한 검색어를 쓴다.
+      // 이름은 구글에서 받지 않고 캡션의 이름을 쓴다.
       const target = post.places.find(
         (item) => item.id === searchTarget.placeId,
       );
@@ -123,11 +123,7 @@ export default function PostDetailSheet({
         category: mapGoogleTypesToIconKey(candidate.types) ?? null,
       };
 
-      savePlaces(
-        searchTarget.placeId
-          ? confirmPlace(post.places, searchTarget.placeId, confirmed)
-          : addConfirmedPlace(post.places, confirmed, crypto.randomUUID()),
-      );
+      savePlaces(confirmPlace(post.places, searchTarget.placeId, confirmed));
       setSearchTarget(null);
     },
     [post, savePlaces, searchTarget],
@@ -163,55 +159,35 @@ export default function PostDetailSheet({
       >
         {post && (
           <VStack align="stretch" gap={4} px={4} pt={2} pb={6}>
-            {showEmbed ? (
-              <InstagramEmbed sourceKey={post.source_key} />
-            ) : (
-              <Button
-                variant="surface"
-                colorPalette="gray"
-                onClick={() => setShowEmbed(true)}
-              >
-                게시물 보기
-              </Button>
-            )}
-            <Button
-              variant="ghost"
-              colorPalette="gray"
-              size="sm"
-              onClick={() => openExternalUrl(post.url)}
-            >
-              인스타그램에서 열기
-            </Button>
+            {/* 게시물이 바뀌면 미리보기 상태(펼침·썸네일 깨짐)를 새로 시작한다. */}
+            <PostPreview key={post.id} post={post} />
 
-            {post.caption && (
-              <Box>
-                <Text
-                  fontSize="sm"
-                  color={textColors.tertiary}
-                  whiteSpace="pre-wrap"
-                  lineClamp={isCaptionExpanded ? undefined : 4}
-                >
-                  {post.caption}
-                </Text>
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  px={0}
-                  color={textColors.muted}
-                  onClick={() => setIsCaptionExpanded((prev) => !prev)}
-                >
-                  {isCaptionExpanded ? "접기" : "더 보기"}
-                </Button>
-              </Box>
-            )}
+            <Separator borderColor="gray.100" />
 
             <Box>
-              <Text fontSize="sm" fontWeight="bold" color="gray.500" mb={1}>
-                장소 {post.places.length}곳
-              </Text>
+              <HStack justify="space-between">
+                <Text fontSize="md" fontWeight="bold" color={textColors.primary}>
+                  장소 {post.places.length}곳
+                </Text>
+                {post.places.length > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    color={textColors.muted}
+                    onClick={() => setIsEditing((prev) => !prev)}
+                  >
+                    {isEditing ? "완료" : "편집"}
+                  </Button>
+                )}
+              </HStack>
+              {hasUnconfirmed && (
+                <Text fontSize="xs" color={textColors.muted} mt={0.5}>
+                  위치를 확인한 장소만 여행에 담을 수 있어요
+                </Text>
+              )}
               {post.places.length === 0 && (
                 <Text fontSize="sm" color={textColors.muted} py={2}>
-                  장소를 찾지 못했어요. 직접 추가할 수 있어요
+                  캡션에서 장소를 찾지 못했어요
                 </Text>
               )}
               {post.places.map((place) => (
@@ -219,30 +195,24 @@ export default function PostDetailSheet({
                   key={place.id}
                   place={place}
                   isSelected={selectedIds.includes(place.id)}
+                  isEditing={isEditing}
                   onToggleSelect={handleToggleSelect}
                   onFind={handleFind}
                   onRemove={handleRemove}
                 />
               ))}
-              <Button
-                variant="surface"
-                colorPalette="gray"
-                w="full"
-                mt={3}
-                onClick={() => setSearchTarget({ placeId: null, query: "" })}
-              >
-                장소 직접 추가
-              </Button>
             </Box>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              color={statusColors.error.palette}
-              onClick={() => setIsDeleteOpen(true)}
-            >
-              게시물 삭제
-            </Button>
+            {isEditing && (
+              <Button
+                variant="ghost"
+                size="sm"
+                color={statusColors.error.palette}
+                onClick={() => setIsDeleteOpen(true)}
+              >
+                게시물 삭제
+              </Button>
+            )}
           </VStack>
         )}
       </BottomSheet>
