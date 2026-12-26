@@ -203,7 +203,8 @@ export default function PostDetailSheet({
               ))}
             </Box>
 
-            {isEditing && (
+            {/* 장소가 없으면 편집 버튼도 없으므로 삭제 버튼을 바로 보여 준다. */}
+            {(isEditing || post.places.length === 0) && (
               <Button
                 variant="ghost"
                 size="sm"
