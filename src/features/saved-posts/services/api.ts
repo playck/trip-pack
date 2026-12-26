@@ -76,7 +76,7 @@ export const updatePostPlaces = async (
 ): Promise<void> => {
   const { data, error } = await supabase
     .from("saved_posts")
-    .update({ places: places as unknown as Json })
+    .update({ places: places as unknown as NonNullable<Json> })
     .eq("id", postId)
     .select("id");
 
