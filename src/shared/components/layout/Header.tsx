@@ -18,6 +18,9 @@ export default function Header({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isMainPage = pathname === "/" || pathname === "/main";
 
+  // 홈은 그림 위에 얹는 자기 머리글(HomeTopBar)을 쓴다
+  if (user && pathname === "/main") return null;
+
   return (
     <Box
       as="header"

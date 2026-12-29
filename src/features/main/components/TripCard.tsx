@@ -1,17 +1,12 @@
 import { Box, Text, VStack, Flex, Badge, IconButton } from "@chakra-ui/react";
-import dayjs from "dayjs";
 import { CalendarDays, DollarSign } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
 import { useTripBackground } from "@/shared/hooks/useTripBackground";
 import { colorCombinations, colors } from "@/shared/constants/colors";
-import {
-  getEntryDeclaration,
-  isDeclarationWindowOpen,
-} from "@/shared/data/entryDeclarations";
 import { formatTripDateRange } from "@/shared/utiles/date";
-import { isDeclarationCheckedInCache } from "@/features/packing/list/utils/declarationStatus";
+import { useDeclarationNotice } from "../hooks/useDeclarationNotice";
+import { getTripStatus } from "../utils/tripStatus";
 import type { Trip } from "../types";
 
 interface TripCardProps {
@@ -21,7 +16,6 @@ interface TripCardProps {
 
 export default function TripCard({ trip, onClick }: TripCardProps) {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
   const background = useTripBackground({
     id: trip.id,
@@ -30,45 +24,8 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
     imageUrl: trip.image_url,
   });
 
-  const getTripStatus = (
-    startDate: string,
-    endDate: string | null,
-  ): string | null => {
-    const today = dayjs().startOf("day");
-    const tripStartDate = dayjs(startDate);
-    const tripEndDate = endDate ? dayjs(endDate) : tripStartDate;
-
-    const isTripInProgress =
-      !today.isBefore(tripStartDate) && !today.isAfter(tripEndDate);
-
-    if (isTripInProgress) {
-      return "여행중";
-    }
-
-    const isTripEnded = today.isAfter(tripEndDate);
-    if (isTripEnded) {
-      return "여행종료";
-    }
-
-    const diffDays = tripStartDate.diff(today, "day");
-    return `D-${diffDays}`;
-  };
-
-  const tripStatus = getTripStatus(trip.start_date, trip.end_date);
-
-  // 전자 입국신고 작성 창이 열린 기간에만 배지 노출.
-  // 추가 쿼리 없이 날짜·국가 + 이미 캐시된 체크리스트만 읽는다 — 캐시가 없으면
-  // 체크 여부를 모르니 배지를 보여주는 쪽(과경고)으로 동작한다.
-  const declaration = getEntryDeclaration(trip.country_code);
-  const today = dayjs().startOf("day");
-  const daysUntilTrip = dayjs(trip.start_date).startOf("day").diff(today, "day");
-  const daysUntilTripEnd = dayjs(trip.end_date || trip.start_date)
-    .startOf("day")
-    .diff(today, "day");
-  const showDeclarationBadge =
-    !!declaration &&
-    isDeclarationWindowOpen(declaration, daysUntilTrip, daysUntilTripEnd) &&
-    !isDeclarationCheckedInCache(queryClient, trip.id);
+  const { phase, label: tripStatus } = getTripStatus(trip);
+  const declarationNotice = useDeclarationNotice(trip);
 
   const handleScheduleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -154,9 +111,9 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
           {tripStatus && (
             <Badge
               colorPalette={
-                tripStatus === "여행중"
+                phase === "during"
                   ? "orange"
-                  : tripStatus === "여행종료"
+                  : phase === "after"
                     ? "gray"
                     : colors.primary.palette
               }
@@ -170,7 +127,7 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
               {tripStatus}
             </Badge>
           )}
-          {showDeclarationBadge && declaration && (
+          {declarationNotice && (
             <Badge
               colorPalette="orange"
               variant="solid"
@@ -180,7 +137,7 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
               borderRadius="md"
               fontWeight="bold"
             >
-              {declaration.shortName} 작성 기간
+              {declarationNotice}
             </Badge>
           )}
         </Flex>

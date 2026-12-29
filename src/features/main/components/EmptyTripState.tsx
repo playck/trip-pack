@@ -1,7 +1,10 @@
-import { Box, VStack, Text, Button, HStack, Center } from "@chakra-ui/react";
+import { Box, VStack, Text, Button, HStack, Center, Image } from "@chakra-ui/react";
+import { useAtomValue } from "jotai";
 import { Plus, MapPin, Plane } from "lucide-react";
 
 import { colors } from "@/shared/constants/colors";
+import { appThemeAtom } from "@/shared/store/appThemeStore";
+import { DEFAULT_HERO_ART } from "@/shared/utiles/tripArt";
 
 interface EmptyTripStateProps {
   username?: string;
@@ -16,6 +19,7 @@ export default function EmptyTripState({
   onCreateTrip,
   hasPastTrips = false,
 }: EmptyTripStateProps) {
+  const isArt = useAtomValue(appThemeAtom) === "art";
   const title = hasPastTrips
     ? "다음 여행은\n어디로 떠나시나요?"
     : `${username || "여행자"}님,\n어디로 떠나시나요?`;
@@ -24,6 +28,16 @@ export default function EmptyTripState({
   return (
     <Center h="75vh">
       <VStack gap={10}>
+        {isArt ? (
+          <Image
+            src={DEFAULT_HERO_ART}
+            alt=""
+            w="280px"
+            h="260px"
+            objectFit="cover"
+            borderRadius="3xl"
+          />
+        ) : (
         <Box position="relative">
           <Box
             w="120px"
@@ -57,10 +71,12 @@ export default function EmptyTripState({
             <MapPin size={20} color="#F97316" strokeWidth={2} />
           </Box>
         </Box>
+        )}
 
         <Text
           fontSize="2xl"
-          fontWeight="800"
+          fontFamily="var(--tp-title-font, inherit)"
+          fontWeight="var(--tp-title-weight, 800)"
           color="gray.800"
           textAlign="center"
           letterSpacing="-0.5px"
