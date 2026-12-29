@@ -1,8 +1,8 @@
-import { Box, Flex, Text, HStack } from "@chakra-ui/react";
-import {
-  HEADER_HEIGHT,
-  TRIP_INFO_HEADER_HEIGHT,
-} from "@/shared/constants/layout";
+import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
+import { Link } from "@tanstack/react-router";
+import { ChevronLeft } from "lucide-react";
+
+import { TRIP_INFO_HEADER_HEIGHT } from "@/shared/constants/layout";
 
 interface TripInfoHeaderProps {
   title: string;
@@ -10,6 +10,7 @@ interface TripInfoHeaderProps {
   rightAction?: React.ReactNode;
 }
 
+/** 짐·일정·경비 화면의 머리글. 왼쪽 화살표는 홈으로 간다. */
 export default function TripInfoHeader({
   title,
   subTitle,
@@ -18,35 +19,38 @@ export default function TripInfoHeader({
   return (
     <Box
       as="header"
-      w="full"
+      mx={-3}
+      px={1}
       h={`${TRIP_INFO_HEADER_HEIGHT}px`}
       bg="var(--tp-page-bg, white)"
       position="sticky"
-      top={`${HEADER_HEIGHT}px`}
+      top={0}
       zIndex={99}
     >
-      <Flex align="center" justify="space-between" h="full" gap={2}>
-        <HStack gap={2} flex={1} overflow="hidden" align="baseline">
+      <Flex align="center" h="full">
+        <IconButton asChild variant="ghost" boxSize="44px" color="gray.800">
+          <Link to="/main" aria-label="여행 목록으로">
+            <ChevronLeft size={24} />
+          </Link>
+        </IconButton>
+        <Box flex={1} minW={0}>
           <Text
+            as="h1"
             fontSize="md"
             fontWeight="bold"
             color="gray.900"
-            lineHeight="1.2"
+            lineHeight="1.3"
             truncate
           >
             {title}
           </Text>
           {subTitle && (
-            <Text fontSize="xs" color="gray.500" flexShrink="0" truncate>
+            <Text fontSize="xs" color="gray.600" lineHeight="1.3" truncate>
               {subTitle}
             </Text>
           )}
-        </HStack>
-
-        {/* 우측 */}
-        <Flex minW="32px" justify="flex-end" align="center">
-          {rightAction}
-        </Flex>
+        </Box>
+        {rightAction}
       </Flex>
     </Box>
   );

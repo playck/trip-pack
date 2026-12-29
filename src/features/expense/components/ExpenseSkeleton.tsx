@@ -1,10 +1,7 @@
 import { Box, Container, Flex, Skeleton, VStack } from "@chakra-ui/react";
 
 import PageLayout from "@/shared/components/layout/PageLayout";
-import {
-  HEADER_HEIGHT,
-  TRIP_INFO_HEADER_HEIGHT,
-} from "@/shared/constants/layout";
+import { TRIP_INFO_HEADER_HEIGHT } from "@/shared/constants/layout";
 
 export default function ExpenseSkeleton() {
   return (
@@ -16,7 +13,7 @@ export default function ExpenseSkeleton() {
         h={`${TRIP_INFO_HEADER_HEIGHT}px`}
         bg="var(--tp-page-bg, white)"
         position="sticky"
-        top={`${HEADER_HEIGHT}px`}
+        top={0}
         zIndex={99}
       >
         <Flex align="center" h="full">
@@ -24,8 +21,9 @@ export default function ExpenseSkeleton() {
         </Flex>
       </Box>
 
-      {/* 날짜 탭 자리 */}
-      <Skeleton h="36px" w="full" borderRadius="md" />
+      {/* 합계·날짜 자리 */}
+      <Skeleton h="150px" w="full" borderRadius="2xl" />
+      <Skeleton mt={2} h="54px" w="full" borderRadius="md" />
 
       <Container maxW="6xl" pt={3} pb={6} px={1}>
         <VStack align="stretch" gap={3}>

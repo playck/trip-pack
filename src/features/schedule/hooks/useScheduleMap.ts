@@ -36,7 +36,7 @@ export interface DayRouteData {
 export function useScheduleMap(
   allSchedules: Schedule[] | undefined,
   regionCoordinates: Coordinates | null,
-  /** 사용자가 일차를 고르기 전 기본으로 보여줄 일차(여행 중이면 오늘) */
+  /** 사용자가 일차를 고르기 전 기본으로 보여줄 일차(여행 중이면 오늘, 아니면 undefined) */
   defaultDay?: number
 ) {
   const [focusedLocation, setFocusedLocation] = useState<Coordinates | null>(
@@ -116,13 +116,7 @@ export function useScheduleMap(
     return Array.from(days).sort((a, b) => a - b);
   }, [allMarkers]);
 
-  // 오늘 장소가 없으면 빈 지도 대신 전체를 보여준다
-  const selectedDay =
-    pickedDay !== undefined
-      ? pickedDay
-      : defaultDay !== undefined && availableDays.includes(defaultDay)
-        ? defaultDay
-        : null;
+  const selectedDay = pickedDay !== undefined ? pickedDay : (defaultDay ?? null);
 
   const dayColorMap = useMemo(() => {
     const map = new Map<number, string>();
@@ -133,14 +127,15 @@ export function useScheduleMap(
   }, [availableDays]);
 
   const { scheduleMarkers, routesByDay } = useMemo(() => {
-    if (selectedDay === null) {
+    // 고른 날에 장소가 없으면 빈 지도 대신 전체를 보여준다
+    if (selectedDay === null || !availableDays.includes(selectedDay)) {
       return { scheduleMarkers: allMarkers, routesByDay: allRoutes };
     }
     return {
       scheduleMarkers: allMarkers.filter((m) => m.dayNumber === selectedDay),
       routesByDay: allRoutes.filter((r) => r.dayNumber === selectedDay),
     };
-  }, [allMarkers, allRoutes, selectedDay]);
+  }, [allMarkers, allRoutes, availableDays, selectedDay]);
 
   const handleScheduleClick = (schedule: Schedule) => {
     if (!schedule.latitude || !schedule.longitude) return;
@@ -148,7 +143,6 @@ export function useScheduleMap(
       lat: schedule.latitude,
       lng: schedule.longitude,
     });
-    setSelectedDay(schedule.day_number);
   };
 
   const handleToggleCollapse = () => {

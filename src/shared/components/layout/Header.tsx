@@ -5,6 +5,9 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { HEADER_HEIGHT } from "@/shared/constants/layout";
 import { useAuth } from "@/shared/hooks/useAuth";
 
+/** 자기 머리글을 쓰는 화면: 홈(HomeTopBar), 짐·일정·경비(TripInfoHeader) */
+const OWN_HEADER_PATH = /^\/(main|(packing\/list|schedule|expense)\/[^/]+)\/?$/;
+
 interface HeaderProps {
   showBackButton?: boolean;
   onBackClick?: () => void;
@@ -18,8 +21,7 @@ export default function Header({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isMainPage = pathname === "/" || pathname === "/main";
 
-  // 홈은 그림 위에 얹는 자기 머리글(HomeTopBar)을 쓴다
-  if (user && pathname === "/main") return null;
+  if (OWN_HEADER_PATH.test(pathname)) return null;
 
   return (
     <Box

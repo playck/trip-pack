@@ -35,6 +35,7 @@ export function useHidePastSchedule(
     hidePast,
     toggleHidePast,
     todayDayNumber,
+    isTraveling,
     showToggle,
   };
 }

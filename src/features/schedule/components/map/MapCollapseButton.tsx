@@ -19,10 +19,7 @@ export default function MapCollapseButton({
     <Box position="relative" zIndex={20}>
       <Box display="flex" justifyContent="center" w="full" mt="2px">
         <HStack
-          bg="white"
           w="full"
-          py={1}
-          boxShadow="sm"
           position="relative"
           zIndex={20}
           gap={0}
@@ -31,15 +28,16 @@ export default function MapCollapseButton({
           <Box
             as="button"
             flex={1}
+            minH="40px"
             display="flex"
             alignItems="center"
             justifyContent="center"
             gap={1}
             cursor="pointer"
-            _active={{ bg: "gray.50" }}
+            _active={{ opacity: 0.6 }}
             onClick={onToggle}
           >
-            <Text fontSize="xs" color="gray.500" fontWeight="medium">
+            <Text fontSize="sm" color="gray.600" fontWeight="medium">
               {isCollapsed ? "지도 보기" : "지도 숨기기"}
             </Text>
             {isCollapsed ? (
@@ -56,15 +54,16 @@ export default function MapCollapseButton({
               <Box
                 as="button"
                 flex={1}
+                minH="40px"
                 display="flex"
                 alignItems="center"
                 justifyContent="center"
                 gap={1}
                 cursor="pointer"
-                _active={{ bg: "gray.50" }}
+                _active={{ opacity: 0.6 }}
                 onClick={onToggleHidePast}
               >
-                <Text fontSize="xs" color="gray.500" fontWeight="medium">
+                <Text fontSize="sm" color="gray.600" fontWeight="medium">
                   {hidePast ? "지난 일정 보기" : "지난 일정 숨기기"}
                 </Text>
                 {hidePast ? (
@@ -77,16 +76,6 @@ export default function MapCollapseButton({
           )}
         </HStack>
       </Box>
-      {/* 가림막 엘리먼트 */}
-      <Box
-        className="map-curtain-el"
-        position="absolute"
-        top="100%"
-        left={0}
-        right={0}
-        height="8px"
-        bg="white"
-      />
     </Box>
   );
 }

@@ -17,7 +17,7 @@ export default function ExpenseContent({
   tripId,
 }: ExpenseContentProps) {
   return (
-    <Container maxW="6xl" pt={3} pb={6} px={1}>
+    <Container maxW="6xl" pt={2} pb={4} px={0}>
       {isAllTab ? (
         <ExpenseAllContent dayExpenses={dayExpenses} tripId={tripId} />
       ) : (

@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import type { CategoryArt } from "@/shared/components/CategoryThumb";
+
 export interface ScheduleIconOption {
   key: string;
   icon: LucideIcon;
@@ -70,6 +72,22 @@ export const getMemoIcon = (category: string | null | undefined): LucideIcon =>
  */
 export const getPlaceIcon = (category: string | null | undefined): LucideIcon =>
   findActivityIcon(category) ?? MapPin;
+
+/** 그림 테마에서 분류 아이콘 대신 쓸 그림 */
+const CATEGORY_ART: Record<string, CategoryArt> = {
+  food: "food",
+  cafe: "cafe",
+  shopping: "shop",
+  photo: "view",
+  nature: "park",
+  activity: "wheel",
+  stay: "stay",
+  ticket: "museum",
+};
+
+export const getCategoryArt = (
+  category: string | null | undefined,
+): CategoryArt | undefined => (category ? CATEGORY_ART[category] : undefined);
 
 /**
  * 구글 Place types → 아이콘 키 매핑 (일정 자동 분류용).

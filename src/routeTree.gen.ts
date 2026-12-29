@@ -20,6 +20,7 @@ import { Route as ExpenseTripIdRouteImport } from './routes/expense.$tripId'
 import { Route as InviteInviteCodeRouteImport } from './routes/invite.$inviteCode'
 import { Route as MypageIndexRouteImport } from './routes/mypage/index'
 import { Route as MypagePastTripsRouteImport } from './routes/mypage/past-trips'
+import { Route as MypageThemeRouteImport } from './routes/mypage/theme'
 import { Route as PackingCreateRouteImport } from './routes/packing.create'
 import { Route as PackingTemplateRouteImport } from './routes/packing.template'
 import { Route as ScheduleTripIdRouteImport } from './routes/schedule.$tripId'
@@ -87,6 +88,11 @@ const MypageIndexRoute = MypageIndexRouteImport.update({
 const MypagePastTripsRoute = MypagePastTripsRouteImport.update({
   id: '/mypage/past-trips',
   path: '/mypage/past-trips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MypageThemeRoute = MypageThemeRouteImport.update({
+  id: '/mypage/theme',
+  path: '/mypage/theme',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PackingCreateRoute = PackingCreateRouteImport.update({
@@ -428,6 +434,13 @@ declare module '@tanstack/react-router' {
       path: '/mypage/past-trips'
       fullPath: '/mypage/past-trips'
       preLoaderRoute: typeof MypagePastTripsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mypage/theme': {
+      id: '/mypage/theme'
+      path: '/mypage/theme'
+      fullPath: '/mypage/theme'
+      preLoaderRoute: typeof MypageThemeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/packing/create': {

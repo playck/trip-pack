@@ -44,6 +44,7 @@
 
   --tp-title-font: "Black Han Sans", sans-serif;
   --tp-title-weight: 400;
+  --tp-check-radius: 999px;
 }
 
 /* 다크 모드 배경은 Chakra 값을 그대로 쓴다 */

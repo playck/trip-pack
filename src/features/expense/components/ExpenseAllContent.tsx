@@ -39,7 +39,7 @@ export default function ExpenseAllContent({
   );
 
   return (
-    <VStack align="stretch" gap={3} pb="70px">
+    <VStack align="stretch" gap={3}>
       <ExpenseSummaryCard
         totalAmount={totalAmount}
         averagePerDay={averagePerDay}

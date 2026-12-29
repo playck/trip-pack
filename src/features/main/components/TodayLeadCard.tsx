@@ -1,16 +1,13 @@
-import { useState } from "react";
 import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Navigation } from "lucide-react";
 
 import OpenInMapSheet from "@/features/schedule/components/modals/OpenInMapSheet";
+import { useFindWay } from "@/features/schedule/hooks/useFindWay";
 import { getTripSchedules } from "@/features/schedule/services/api";
-import type { Schedule } from "@/features/schedule/types";
-import { googleMapsUrl } from "@/features/schedule/utils/mapLinks";
 import { isMemo } from "@/features/schedule/utils/scheduleHelpers";
 import { colors } from "@/shared/constants/colors";
-import { openExternalUrl } from "@/shared/utils/nativeMessage";
 
 import type { Trip } from "../types";
 import LeadCard from "./LeadCard";
@@ -25,7 +22,9 @@ interface TodayLeadCardProps {
 /** 여행 중 홈 카드: 오늘 갈 곳과 길찾기. */
 export default function TodayLeadCard({ trip, dayNumber }: TodayLeadCardProps) {
   const navigate = useNavigate();
-  const [mapPlace, setMapPlace] = useState<Schedule | null>(null);
+  const { findWay, mapPlace, closeMapSheet } = useFindWay(
+    trip.country_code === "KR",
+  );
   // 실패해도 홈은 떠야 하므로 suspense 를 쓰지 않는다. 캐시는 일정 화면과 같다.
   const { data: schedules, isError } = useQuery({
     queryKey: ["tripSchedules", trip.id],
@@ -37,11 +36,6 @@ export default function TodayLeadCard({ trip, dayNumber }: TodayLeadCardProps) {
     (schedule) => schedule.day_number === dayNumber && !isMemo(schedule),
   );
   const hiddenCount = places.length - VISIBLE_PLACES;
-
-  const findWay = (place: Schedule) => {
-    if (trip.country_code === "KR") setMapPlace(place);
-    else openExternalUrl(googleMapsUrl(place));
-  };
 
   const title = !schedules
     ? isError
@@ -102,11 +96,7 @@ export default function TodayLeadCard({ trip, dayNumber }: TodayLeadCardProps) {
       </LeadCard>
 
       {mapPlace && (
-        <OpenInMapSheet
-          isOpen
-          onClose={() => setMapPlace(null)}
-          place={mapPlace}
-        />
+        <OpenInMapSheet isOpen onClose={closeMapSheet} place={mapPlace} />
       )}
     </>
   );

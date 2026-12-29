@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { queryKeys } from "@/features/packing/list/hooks/useTripChecklist";
 import { getTripChecklist } from "@/features/packing/list/services/api";
+import { getPackingTitle } from "@/features/packing/list/utils/packingTitle";
 import { calculateChecklistProgress } from "@/features/packing/list/utils/progressCalculator";
 import { colors } from "@/shared/constants/colors";
 
@@ -23,7 +24,6 @@ export default function PackingLeadCard({ tripId }: { tripId: string }) {
 
   const { totalItems, checkedItems, progressPercentage } =
     calculateChecklistProgress(categories ?? []);
-  const left = totalItems - checkedItems;
   const nextItems = (categories ?? [])
     .flatMap((category) => category.items)
     .filter((item) => !item.is_checked)
@@ -34,11 +34,7 @@ export default function PackingLeadCard({ tripId }: { tripId: string }) {
     ? isError
       ? "짐 목록을 불러오지 못했어요"
       : "짐 목록을 확인하고 있어요"
-    : totalItems === 0
-      ? "짐 목록이 비어 있어요"
-      : left === 0
-        ? "짐을 다 챙겼어요"
-        : `짐 ${left}개 남았어요`;
+    : getPackingTitle({ totalItems, checkedItems });
 
   return (
     <LeadCard

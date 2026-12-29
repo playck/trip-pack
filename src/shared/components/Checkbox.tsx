@@ -10,6 +10,8 @@ interface CheckboxProps {
   size?: "sm" | "md" | "lg";
   colorScheme?: string;
   disabled?: boolean;
+  /** 혼자 놓이는 자리에서 누를 높이를 넓힐 때 */
+  minH?: string;
 }
 
 const sizeMap = {
@@ -25,6 +27,7 @@ export default function Checkbox({
   size = "md",
   colorScheme = colors.primary.palette,
   disabled = false,
+  minH,
 }: CheckboxProps) {
   const { w, h, iconSize, fontSize } = sizeMap[size];
 
@@ -37,6 +40,7 @@ export default function Checkbox({
       aria-label={label || "체크박스"}
       tabIndex={disabled ? -1 : 0}
       p={1}
+      minH={minH}
       gap={2}
       opacity={disabled ? 0.5 : 1}
       borderRadius="sm"
@@ -50,14 +54,16 @@ export default function Checkbox({
         display="flex"
         alignItems="center"
         justifyContent="center"
-        border="2px"
+        borderWidth="2px"
         borderColor={isChecked ? `${colorScheme}.500` : "gray.400"}
         borderRadius="md"
-        bg={isChecked ? `${colorScheme}.500` : "gray.200"}
+        bg={isChecked ? `${colorScheme}.500` : "white"}
         transition="all 0.15s ease"
         flexShrink={0}
       >
-        <CheckIcon size={iconSize} color="white" strokeWidth={3} />
+        {isChecked && (
+          <CheckIcon size={iconSize} color="white" strokeWidth={3} />
+        )}
       </Box>
 
       {label && (

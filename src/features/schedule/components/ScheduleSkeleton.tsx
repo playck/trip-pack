@@ -1,10 +1,7 @@
 import { Box, Flex, Skeleton, VStack } from "@chakra-ui/react";
 
 import PageLayout from "@/shared/components/layout/PageLayout";
-import {
-  HEADER_HEIGHT,
-  TRIP_INFO_HEADER_HEIGHT,
-} from "@/shared/constants/layout";
+import { TRIP_INFO_HEADER_HEIGHT } from "@/shared/constants/layout";
 
 export default function ScheduleSkeleton() {
   return (
@@ -17,7 +14,7 @@ export default function ScheduleSkeleton() {
           h={`${TRIP_INFO_HEADER_HEIGHT}px`}
           bg="var(--tp-page-bg, white)"
           position="sticky"
-          top={`${HEADER_HEIGHT}px`}
+          top={0}
           zIndex={99}
         >
           <Flex align="center" h="full">
