@@ -8,6 +8,7 @@ import {
   EMERGENCY_MED_ITEMS,
   MISC_OPTIONAL_ITEMS,
   BABY_ITEMS,
+  CHILD_ITEMS,
   PET_TRAVEL_ITEMS,
   SUMMER_ITEMS,
   WINTER_ITEMS,
@@ -15,15 +16,20 @@ import {
 } from "@/shared/data/checkList";
 import { isIncludedInStyle } from "@/shared/data/checkList";
 import type { PackItem, PackingStyle } from "@/shared/data/checkList";
+import { COUNTRY_ENTRY_HIGHLIGHTS } from "@/shared/data/entryInfo";
 import { getEntryDeclaration } from "@/shared/data/entryDeclarations";
 import { getTravelAuthorization } from "@/shared/data/travelAuthorizations";
 import { ESSENTIAL_CATEGORY_NAME } from "@/shared/data/essentialItemGuides";
+import { toIsoCountryCode } from "@/shared/data/regions";
 import { getPlugNote } from "@/shared/data/plugStandards";
 
 import type { PackingCreateState } from "../store/packingCreateAtom";
 import { getVisaNote, getVisaRule } from "./visaRules";
 import { getSeason, isRainySeason, getTripDays } from "./climateRules";
 import { TRIP_TYPE_CATEGORY_MAP } from "./tripTypeMap";
+
+/** 미국 코드(US)를 쓰지만 괌 규정이 따로 정리된 지역 */
+const GUAM_REGION_IDS: ReadonlySet<string> = new Set(["us-guam"]);
 
 export interface GeneratedCheckList {
   categoryName: string;
@@ -71,6 +77,23 @@ export function generateCheckList(
         name: authorization.name,
         required: true,
         notes: authorization.note,
+      });
+    }
+
+    // 아이와 함께면 미성년자 입국 서류 — 규정이 있는 나라만, 여권 바로 뒤
+    const hasChild =
+      state.companionTypes.includes("아이") ||
+      state.companionTypes.includes("아기");
+    const highlightCode = GUAM_REGION_IDS.has(state.region?.id ?? "")
+      ? "GU"
+      : toIsoCountryCode(countryCode);
+    const minorDocument =
+      COUNTRY_ENTRY_HIGHLIGHTS[highlightCode]?.minorDocument;
+    if (hasChild && minorDocument) {
+      essentialItems.splice(insertAt, 0, {
+        name: "아이 동반 입국 서류",
+        required: minorDocument.required,
+        notes: minorDocument.note,
       });
     }
 
@@ -154,6 +177,10 @@ export function generateCheckList(
   // ── 4. 동행자 유형별 카테고리 ──
   if (state.companionTypes.includes("아기")) {
     result.push({ categoryName: "유아용품", items: BABY_ITEMS });
+  }
+
+  if (state.companionTypes.includes("아이")) {
+    result.push({ categoryName: "어린이용품", items: CHILD_ITEMS });
   }
 
   if (state.companionTypes.includes("반려동물")) {

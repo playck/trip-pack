@@ -88,8 +88,13 @@ export const usePlacesAutocomplete = (countryCode?: string) => {
    */
   const searchPlaces = useCallback(
     async (query: string, type?: string) => {
-      if (!placesLib || !query.trim()) {
+      if (!query.trim()) {
         setResults([]);
+        return;
+      }
+      if (!placesLib) {
+        setResults([]);
+        setError("지도를 아직 불러오지 못했어요. 잠시 후 다시 검색해주세요.");
         return;
       }
 
@@ -123,13 +128,13 @@ export const usePlacesAutocomplete = (countryCode?: string) => {
           } else if (status === placesLib.PlacesServiceStatus.ZERO_RESULTS) {
             setResults([]);
           } else {
-            setError("장소 검색에 실패했습니다");
+            setError("장소를 검색하지 못했어요. 잠시 후 다시 시도해주세요.");
             setResults([]);
           }
           setIsLoading(false);
         });
       } catch {
-        setError("장소 검색 중 오류가 발생했습니다");
+        setError("장소를 검색하지 못했어요. 잠시 후 다시 시도해주세요.");
         setResults([]);
         setIsLoading(false);
       }

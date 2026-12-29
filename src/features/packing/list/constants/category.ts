@@ -50,6 +50,7 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
   상비약: Pill,
   기타용품: Package,
   유아용품: Baby,
+  어린이용품: Baby,
   반려동물용품: Dog,
   운동: Dumbbell,
   수영: Waves,

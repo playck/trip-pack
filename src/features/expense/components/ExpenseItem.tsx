@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Box, Flex, Text, HStack, IconButton } from "@chakra-ui/react";
 import { MoreVertical, Link2 } from "lucide-react";
 import ConfirmDialog from "@/shared/components/ConfirmDialog";
+import { useAuth } from "@/shared/hooks/useAuth";
 import { useDeleteExpense, useUpdateExpense } from "../services";
 import EditExpenseSheet from "./EditExpenseSheet";
 import ExpenseActionSheet from "./ExpenseActionSheet";
@@ -33,6 +34,7 @@ export default function ExpenseItem({
   selectedDate,
   readOnly = false,
 }: ExpenseItemProps) {
+  const { user } = useAuth();
   const [isActionSheetOpen, setIsActionSheetOpen] = useState(false);
   const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -93,7 +95,12 @@ export default function ExpenseItem({
         unit: "원",
       };
 
-  const showPersonalBadge = expense.isPersonal;
+  // 일행의 개인 지출까지 MY 로 보이면 내 지출로 오해한다
+  const personalBadge = !expense.isPersonal
+    ? null
+    : user && expense.createdByUserId === user.id
+      ? "MY"
+      : "개인";
 
   const trimmedMemo = expense.memo?.trim();
   const displayName = trimmedMemo || expense.name;
@@ -116,7 +123,7 @@ export default function ExpenseItem({
               <Text fontSize="15px" color="gray.700">
                 {displayName}
               </Text>
-              {showPersonalBadge && (
+              {personalBadge && (
                 <Text
                   fontSize="2xs"
                   color="purple.500"
@@ -127,7 +134,7 @@ export default function ExpenseItem({
                   bg="purple.50"
                   borderRadius="sm"
                 >
-                  MY
+                  {personalBadge}
                 </Text>
               )}
             </HStack>

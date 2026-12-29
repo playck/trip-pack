@@ -304,7 +304,9 @@ export default function AddFlightSheet({
             lang="en"
           />
           <Text fontSize="xs" color="gray.500">
-            출발 당일에 실시간 운항 정보가 자동으로 표시됩니다.
+            {airport === "GMP"
+              ? "실시간 운항 정보는 인천공항만 지원해요. 김포는 편명과 날짜만 저장돼요."
+              : "출발 당일에 실시간 운항 정보가 자동으로 표시됩니다."}
           </Text>
         </VStack>
       </VStack>

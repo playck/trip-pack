@@ -209,3 +209,31 @@ describe("generateCheckList - 전자여행허가", () => {
     }
   });
 });
+
+describe("아이 동반", () => {
+  const generate = (regionId: string, companionTypes: ("아이" | "친구")[]) =>
+    generateCheckList(
+      buildState({
+        region: regionsList.find((r) => r.id === regionId)!,
+        companionTypes,
+      }),
+    );
+  const findDocument = (list: ReturnType<typeof generateCheckList>) =>
+    allItems(list).find((item) => item.name === "아이 동반 입국 서류");
+
+  it("규정이 있는 나라면 서류를, 어디든 어린이용품을 넣는다", () => {
+    const danang = generate("vn-danang", ["아이"]);
+    expect(findDocument(danang)).toMatchObject({ required: true });
+    expect(danang.map((c) => c.categoryName)).toContain("어린이용품");
+
+    const tokyo = generate("jp-tokyo", ["아이"]);
+    expect(findDocument(tokyo)).toBeUndefined();
+    expect(tokyo.map((c) => c.categoryName)).toContain("어린이용품");
+  });
+
+  it("아이가 없으면 넣지 않는다", () => {
+    const list = generate("vn-danang", ["친구"]);
+    expect(findDocument(list)).toBeUndefined();
+    expect(list.map((c) => c.categoryName)).not.toContain("어린이용품");
+  });
+});

@@ -313,6 +313,26 @@ export const BABY_ITEMS: PackItem[] = [
   },
 ];
 
+/** 걷고 말하는 어린이 기준. 기저귀·분유는 BABY_ITEMS */
+export const CHILD_ITEMS: PackItem[] = [
+  {
+    name: "어린이 해열제",
+    notes: "평소 먹는 약, 체중에 맞는 용량 확인",
+    cabin: "restricted",
+    cabinNotes: "액체 100ml 규정(시럽)",
+  },
+  { name: "체온계", cabin: "allowed" },
+  { name: "아이 여벌 옷", notes: "하루 1벌 + 여분 1~2벌", cabin: "allowed" },
+  { name: "아이 칫솔·치약", cabin: "allowed" },
+  { name: "아이 간식", notes: "비행기·이동 중에 먹을 것", cabin: "allowed" },
+  { name: "장난감·그림책", notes: "이동 시간용", cabin: "allowed" },
+  {
+    name: "미아 방지 연락처",
+    notes: "팔찌나 카드에 보호자 전화번호",
+    cabin: "allowed",
+  },
+];
+
 export const PET_TRAVEL_ITEMS: PackItem[] = [
   {
     name: "검역 증명서(공식 문서)",

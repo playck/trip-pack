@@ -5,8 +5,11 @@ import PlaceResultItem from "./PlaceResultItem";
 import SearchStateMessage from "./SearchStateMessage";
 
 interface PlaceSearchResultsProps {
+  /** 지금 검색어. 비어 있으면 아직 검색 전 */
+  query: string;
   results: PlaceResult[];
   isLoading: boolean;
+  error: string | null;
   onSelectPlace: (place: PlaceResult) => void;
   /** 전달 시 각 결과 행에 ♡(가고 싶은 곳 담기) 버튼 노출 */
   onToggleWishlist?: (place: PlaceResult) => void;
@@ -14,14 +17,15 @@ interface PlaceSearchResultsProps {
 }
 
 export default function PlaceSearchResults({
+  query,
   results,
   isLoading,
+  error,
   onSelectPlace,
   onToggleWishlist,
   wishlistedPlaceIds,
 }: PlaceSearchResultsProps) {
   const hasResults = results.length > 0;
-  const hasSearchQuery = isLoading || hasResults;
   const isShowResults = !isLoading && hasResults;
 
   return (
@@ -29,7 +33,8 @@ export default function PlaceSearchResults({
       <SearchStateMessage
         isLoading={isLoading}
         hasResults={hasResults}
-        hasSearchQuery={hasSearchQuery}
+        hasSearchQuery={query.trim().length > 0}
+        error={error}
       />
 
       {isShowResults &&
