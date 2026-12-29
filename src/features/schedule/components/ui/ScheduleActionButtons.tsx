@@ -31,7 +31,7 @@ export default function ScheduleActionButtons({
       pb={8}
       borderTopWidth="1px"
       borderColor={borderColors.default}
-      bg="white"
+      bg="var(--tp-page-bg, white)"
       zIndex={10}
     >
       <HStack gap={3}>

@@ -1,4 +1,5 @@
 import "./shared/styles/global.css";
+import "./shared/styles/appTheme.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider, createRouter } from "@tanstack/react-router";

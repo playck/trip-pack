@@ -11,7 +11,7 @@ const getIndexFromId = (id: string, length: number) => {
   return seed % length;
 };
 
-interface TripImageParams {
+export interface TripImageParams {
   id: string;
   regionName: string | null;
   countryCode?: string | null;

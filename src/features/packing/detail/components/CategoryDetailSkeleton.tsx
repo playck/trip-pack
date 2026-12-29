@@ -9,7 +9,7 @@ export default function CategoryDetailSkeleton() {
         <VStack gap={0} align="stretch">
           {/* 헤더 자리 (대충) */}
           <Box
-            bg="white"
+            bg="var(--tp-page-bg, white)"
             borderBottom="1px"
             borderColor="gray.200"
             px={4}

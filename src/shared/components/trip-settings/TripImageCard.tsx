@@ -1,6 +1,6 @@
 import { Box, Text, VStack, HStack, Spinner } from "@chakra-ui/react";
 import { MapPin, CalendarDays, Users } from "lucide-react";
-import { getTripBackgroundImage } from "@/shared/utiles/tripImage";
+import { useTripBackground } from "@/shared/hooks/useTripBackground";
 import { formatTripDateRange, getDuration } from "@/shared/utiles/date";
 
 interface TripImageCardProps {
@@ -26,7 +26,7 @@ export default function TripImageCard({
   memberCount,
   isUploading = false,
 }: TripImageCardProps) {
-  const backgroundImage = getTripBackgroundImage({
+  const background = useTripBackground({
     id: tripId,
     regionName,
     countryCode,
@@ -49,7 +49,7 @@ export default function TripImageCard({
         left={0}
         right={0}
         bottom={0}
-        bgImage={`url(${backgroundImage})`}
+        bgImage={`url(${background.image})`}
         bgSize="cover"
         backgroundPosition="center"
       />
@@ -60,7 +60,7 @@ export default function TripImageCard({
         left={0}
         right={0}
         bottom={0}
-        bg="linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 100%)"
+        bg={background.overlay}
       />
 
       {/* 업로드 로딩 오버레이 */}

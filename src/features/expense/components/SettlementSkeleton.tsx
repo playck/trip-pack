@@ -12,7 +12,7 @@ export default function SettlementSkeleton() {
         py={3}
         position="sticky"
         top={0}
-        bg="white"
+        bg="var(--tp-page-bg, white)"
         zIndex={10}
       >
         <Skeleton h="20px" w="120px" borderRadius="md" />

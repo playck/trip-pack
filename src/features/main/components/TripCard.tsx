@@ -4,7 +4,7 @@ import { CalendarDays, DollarSign } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
-import { getTripBackgroundImage } from "@/shared/utiles/tripImage";
+import { useTripBackground } from "@/shared/hooks/useTripBackground";
 import { colorCombinations, colors } from "@/shared/constants/colors";
 import {
   getEntryDeclaration,
@@ -23,7 +23,7 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const backgroundImage = getTripBackgroundImage({
+  const background = useTripBackground({
     id: trip.id,
     regionName: trip.region_name,
     countryCode: trip.country_code,
@@ -101,7 +101,7 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
         left={0}
         right={0}
         bottom={0}
-        bgImage={`url(${backgroundImage})`}
+        bgImage={`url(${background.image})`}
         bgSize="cover"
         backgroundPosition="center"
         borderRadius="xl"
@@ -113,7 +113,7 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
         left={0}
         right={0}
         bottom={0}
-        bg="linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 100%)"
+        bg={background.overlay}
         borderRadius="xl"
       />
 
@@ -188,7 +188,8 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
         <VStack justify="end" align="start" gap="2px" flex={1}>
           <Text
             fontSize="lg"
-            fontWeight="bold"
+            fontFamily="var(--tp-title-font, inherit)"
+            fontWeight="var(--tp-title-weight, 700)"
             color="white"
             lineClamp={2}
             lineHeight="1.3"

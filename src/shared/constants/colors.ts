@@ -102,18 +102,19 @@ export const statusColors = {
 } as const;
 
 // Chakra Teal 팔레트 hex 값 (아이콘 등 직접 hex 필요한 곳에서 사용)
+// teal 은 테마(styles/appTheme.css)가 바꿀 수 있게 CSS 변수로 감싸고, 괄호 안 hex 가 기본 테마 값이다
 export const hexColors = {
   teal: {
-    50: "#E6FFFA",
-    100: "#B2F5EA",
-    200: "#81E6D9",
-    300: "#4FD1C5",
-    400: "#38B2AC",
-    500: "#319795",
-    600: "#2C7A7B",
-    700: "#285E61",
-    800: "#234E52",
-    900: "#1D4044",
+    50: "var(--tp-teal-50, #E6FFFA)",
+    100: "var(--tp-teal-100, #B2F5EA)",
+    200: "var(--tp-teal-200, #81E6D9)",
+    300: "var(--tp-teal-300, #4FD1C5)",
+    400: "var(--tp-teal-400, #38B2AC)",
+    500: "var(--tp-teal-500, #319795)",
+    600: "var(--tp-teal-600, #2C7A7B)",
+    700: "var(--tp-teal-700, #285E61)",
+    800: "var(--tp-teal-800, #234E52)",
+    900: "var(--tp-teal-900, #1D4044)",
   },
   gray: {
     50: "#F7FAFC",

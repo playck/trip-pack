@@ -133,7 +133,7 @@ export default function SettlementPage() {
         py={3}
         position="sticky"
         top={0}
-        bg="white"
+        bg="var(--tp-page-bg, white)"
         zIndex={10}
       >
         <HStack gap={1} flex={1}>

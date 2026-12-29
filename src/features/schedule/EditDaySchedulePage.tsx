@@ -113,7 +113,7 @@ export default function ManageDaySchedulePage() {
         <Box
           borderBottomWidth="1px"
           borderColor={borderColors.default}
-          bg="white"
+          bg="var(--tp-page-bg, white)"
           position="sticky"
           top={`${HEADER_HEIGHT}px`}
           zIndex={10}

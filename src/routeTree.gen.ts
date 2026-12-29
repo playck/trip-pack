@@ -168,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/expense/$tripId': typeof ExpenseTripIdRoute
   '/invite/$inviteCode': typeof InviteInviteCodeRoute
   '/mypage/past-trips': typeof MypagePastTripsRoute
+  '/mypage/theme': typeof MypageThemeRoute
   '/packing/create': typeof PackingCreateRoute
   '/packing/template': typeof PackingTemplateRoute
   '/schedule/$tripId': typeof ScheduleTripIdRoute
@@ -194,6 +195,7 @@ export interface FileRoutesByTo {
   '/expense/$tripId': typeof ExpenseTripIdRoute
   '/invite/$inviteCode': typeof InviteInviteCodeRoute
   '/mypage/past-trips': typeof MypagePastTripsRoute
+  '/mypage/theme': typeof MypageThemeRoute
   '/packing/create': typeof PackingCreateRoute
   '/packing/template': typeof PackingTemplateRoute
   '/schedule/$tripId': typeof ScheduleTripIdRoute
@@ -221,6 +223,7 @@ export interface FileRoutesById {
   '/expense/$tripId': typeof ExpenseTripIdRoute
   '/invite/$inviteCode': typeof InviteInviteCodeRoute
   '/mypage/past-trips': typeof MypagePastTripsRoute
+  '/mypage/theme': typeof MypageThemeRoute
   '/packing/create': typeof PackingCreateRoute
   '/packing/template': typeof PackingTemplateRoute
   '/schedule/$tripId': typeof ScheduleTripIdRoute
@@ -249,6 +252,7 @@ export interface FileRouteTypes {
     | '/expense/$tripId'
     | '/invite/$inviteCode'
     | '/mypage/past-trips'
+    | '/mypage/theme'
     | '/packing/create'
     | '/packing/template'
     | '/schedule/$tripId'
@@ -275,6 +279,7 @@ export interface FileRouteTypes {
     | '/expense/$tripId'
     | '/invite/$inviteCode'
     | '/mypage/past-trips'
+    | '/mypage/theme'
     | '/packing/create'
     | '/packing/template'
     | '/schedule/$tripId'
@@ -301,6 +306,7 @@ export interface FileRouteTypes {
     | '/expense/$tripId'
     | '/invite/$inviteCode'
     | '/mypage/past-trips'
+    | '/mypage/theme'
     | '/packing/create'
     | '/packing/template'
     | '/schedule/$tripId'
@@ -328,6 +334,7 @@ export interface RootRouteChildren {
   ExpenseTripIdRoute: typeof ExpenseTripIdRoute
   InviteInviteCodeRoute: typeof InviteInviteCodeRoute
   MypagePastTripsRoute: typeof MypagePastTripsRoute
+  MypageThemeRoute: typeof MypageThemeRoute
   PackingCreateRoute: typeof PackingCreateRoute
   PackingTemplateRoute: typeof PackingTemplateRoute
   ScheduleTripIdRoute: typeof ScheduleTripIdRoute
@@ -528,6 +535,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExpenseTripIdRoute: ExpenseTripIdRoute,
   InviteInviteCodeRoute: InviteInviteCodeRoute,
   MypagePastTripsRoute: MypagePastTripsRoute,
+  MypageThemeRoute: MypageThemeRoute,
   PackingCreateRoute: PackingCreateRoute,
   PackingTemplateRoute: PackingTemplateRoute,
   ScheduleTripIdRoute: ScheduleTripIdRoute,

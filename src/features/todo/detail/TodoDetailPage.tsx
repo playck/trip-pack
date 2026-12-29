@@ -196,7 +196,7 @@ export default function TodoDetailPage() {
         <VStack gap={0} align="stretch">
           {/* 헤더 */}
           <Box
-            bg="white"
+            bg="var(--tp-page-bg, white)"
             borderBottom="1px"
             borderColor="gray.200"
             px={4}

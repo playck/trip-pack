@@ -14,7 +14,7 @@ export default function ExpenseSkeleton() {
         as="header"
         w="full"
         h={`${TRIP_INFO_HEADER_HEIGHT}px`}
-        bg="white"
+        bg="var(--tp-page-bg, white)"
         position="sticky"
         top={`${HEADER_HEIGHT}px`}
         zIndex={99}

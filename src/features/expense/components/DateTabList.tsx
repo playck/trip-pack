@@ -43,7 +43,7 @@ export default function DateTabList({
       zIndex={10}
       overflowX="auto"
       overflowY="hidden"
-      bg="white"
+      bg="var(--tp-page-bg, white)"
       borderBottom="1px solid"
       borderColor="gray.200"
       css={{
