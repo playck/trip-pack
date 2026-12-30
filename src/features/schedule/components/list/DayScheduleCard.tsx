@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import {
   Text,
   Box,
@@ -24,9 +24,12 @@ import {
 import { AddFlightSheet } from "@/features/flight/components";
 import type { TripFlight } from "@/features/flight/types";
 import { useSchedulesByDay } from "../../hooks/useSchedulesByDay";
+import { getLegs } from "../../utils/route";
+import LegRow from "../schedule-items/LegRow";
 import ScheduleItem from "../schedule-items/ScheduleItem";
 import FlightScheduleItem from "../schedule-items/FlightScheduleItem";
 import ParkingScheduleItem from "../schedule-items/ParkingScheduleItem";
+import RouteSuggestion from "./RouteSuggestion";
 import FlightActionSheet from "../modals/FlightActionSheet";
 import { getParkingAirport } from "@/features/airport-parking/utils";
 
@@ -60,6 +63,7 @@ export default function DayScheduleCard({
 }: DayScheduleCardProps) {
   const navigate = useNavigate();
   const { schedules, isLoading } = useSchedulesByDay(tripId, dayNumber);
+  const legs = useMemo(() => getLegs(schedules), [schedules]);
   const [isAddFlightOpen, setIsAddFlightOpen] = useState(false);
   const [addFlightType, setAddFlightType] = useState<"departure" | "return">(
     "departure",
@@ -121,9 +125,15 @@ export default function DayScheduleCard({
           </Timeline.Root>
         )}
 
-        {schedules.map((schedule) => (
-          <ScheduleItem key={schedule.id} schedule={schedule} />
-        ))}
+        {schedules.map((schedule) => {
+          const leg = legs.get(schedule.id);
+          return (
+            <Fragment key={schedule.id}>
+              {leg && <LegRow leg={leg} to={schedule} />}
+              <ScheduleItem schedule={schedule} />
+            </Fragment>
+          );
+        })}
 
         {/* 마지막날: 리턴편 */}
         {isLastDay && returnFlight && (
@@ -247,6 +257,8 @@ export default function DayScheduleCard({
           )}
 
           {renderTimelineContent()}
+
+          <RouteSuggestion tripId={tripId} schedules={schedules} />
 
           <Button
             mt={2}
