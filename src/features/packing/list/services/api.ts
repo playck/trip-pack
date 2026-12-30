@@ -4,8 +4,14 @@ import type {
   TripWithProgress,
   UseCreateItemParams,
   UseUpdateItemParams,
+  UseMoveItemParams,
   UseCreateCategoryParams,
 } from "../../type";
+import {
+  isSameName,
+  mergeSameNameCategories,
+  pickNewItems,
+} from "../utils/mergeChecklist";
 
 // 여행의 체크리스트 카테고리와 아이템을 가져오는 API (본인 것만)
 export const getTripChecklist = async (
@@ -182,6 +188,43 @@ export const updateChecklistItem = async (
   }
 };
 
+/** 유니크 제약 위반 (같은 분류에 같은 이름) */
+const UNIQUE_VIOLATION = "23505";
+
+// 아이템을 다른 카테고리의 맨 끝으로 옮기는 API
+export const moveChecklistItem = async ({
+  itemId,
+  categoryId,
+}: UseMoveItemParams): Promise<void> => {
+  const { data: lastItem, error: orderError } = await supabase
+    .from("checklist_items")
+    .select("display_order")
+    .eq("category_id", categoryId)
+    .order("display_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (orderError) {
+    throw new Error(`아이템 이동 실패: ${orderError.message}`);
+  }
+
+  const { error } = await supabase
+    .from("checklist_items")
+    .update({
+      category_id: categoryId,
+      display_order: (lastItem?.display_order ?? 0) + 1,
+    })
+    .eq("id", itemId);
+
+  if (error) {
+    throw new Error(
+      error.code === UNIQUE_VIOLATION
+        ? "옮길 분류에 같은 이름의 아이템이 이미 있어요."
+        : `아이템 이동 실패: ${error.message}`,
+    );
+  }
+};
+
 // 체크리스트 아이템을 일괄 삭제하는 API
 export const deleteChecklistItems = async (
   itemIds: string[],
@@ -343,125 +386,86 @@ export const deleteChecklistCategory = async (
 
 type SectionType = "packing" | "shopping" | "todo";
 type CategoryWithType = CategoryWithItems & { category_type?: string };
+interface ExistingCategory {
+  id: string;
+  name: string;
+  items: { name: string; display_order: number | null }[];
+}
 
-// 준비물 카테고리 + 아이템 생성
-const insertPackingCategory = async (
+// 종류별 아이템 행을 한 번에 넣는다
+const insertItems = async (
+  type: SectionType,
+  categoryId: string,
+  items: CategoryWithItems["items"],
+  startOrder: number,
+  userId: string,
+): Promise<boolean> => {
+  if (items.length === 0) return true;
+
+  const rows = items.map((item, idx) => ({
+    category_id: categoryId,
+    name: item.name.trim(),
+    notes: item.notes?.trim() || null,
+    is_checked: false,
+    display_order: startOrder + idx,
+  }));
+
+  if (type === "shopping") {
+    const { error } = await supabase.from("shopping_items").insert(rows);
+    return !error;
+  }
+  if (type === "todo") {
+    const { error } = await supabase
+      .from("todo_items")
+      .insert(rows.map((row) => ({ ...row, created_by: userId })));
+    return !error;
+  }
+  const { error } = await supabase.from("checklist_items").insert(
+    rows.map((row, idx) => ({
+      ...row,
+      is_required: items[idx].is_required || false,
+      cabin_policy: items[idx].cabin_policy || "allowed",
+      cabin_notes: items[idx].cabin_notes || null,
+    })),
+  );
+  return !error;
+};
+
+// 카테고리와 아이템을 새로 만들고 카테고리 id 를 반환한다. 실패하면 null
+const insertCategory = async (
   tripId: string,
+  type: SectionType,
   category: CategoryWithType,
   order: number,
   userId: string,
-): Promise<boolean> => {
-  const { data: newCat, error: catError } = await supabase
-    .from("checklist_categories")
-    .insert({
-      trip_id: tripId,
-      name: category.name.trim(),
-      icon_key: category.icon_key || null,
-      display_order: order,
-      created_by: userId,
-    })
-    .select("id")
-    .single();
-
-  if (catError || !newCat?.id) return false;
-  if (category.items.length === 0) return true;
-
-  const items = category.items.map((item, idx) => ({
-    category_id: newCat.id,
-    name: item.name.trim(),
-    notes: item.notes?.trim() || null,
-    is_required: item.is_required || false,
-    is_checked: false,
-    cabin_policy: item.cabin_policy || "allowed",
-    cabin_notes: item.cabin_notes || null,
-    display_order: idx + 1,
-  }));
-
-  const { error } = await supabase.from("checklist_items").insert(items);
-  if (error) {
-    await supabase.from("checklist_categories").delete().eq("id", newCat.id);
-    return false;
-  }
-  return true;
-};
-
-// 쇼핑 카테고리 + 아이템 생성
-const insertShoppingCategory = async (
-  tripId: string,
-  category: CategoryWithType,
-  order: number,
-  userId: string | null,
-): Promise<boolean> => {
-  const { data: newCat, error: catError } = await supabase
-    .from("shopping_categories")
-    .insert({
-      trip_id: tripId,
-      name: category.name.trim(),
-      icon_key: category.icon_key || null,
-      display_order: order,
-      created_by: userId,
-      is_shared: false,
-    })
-    .select("id")
-    .single();
-
-  if (catError || !newCat?.id) return false;
-  if (category.items.length === 0) return true;
-
-  const items = category.items.map((item, idx) => ({
-    category_id: newCat.id,
-    name: item.name.trim(),
-    notes: item.notes?.trim() || null,
-    is_checked: false,
-    display_order: idx + 1,
-  }));
-
-  const { error } = await supabase.from("shopping_items").insert(items);
-  if (error) {
-    await supabase.from("shopping_categories").delete().eq("id", newCat.id);
-    return false;
-  }
-  return true;
-};
-
-// 할일 카테고리 + 아이템 생성
-const insertTodoCategory = async (
-  tripId: string,
-  category: CategoryWithType,
-  order: number,
-  userId: string | null,
-): Promise<boolean> => {
-  const { data: newCat, error: catError } = await supabase
-    .from("todo_categories")
-    .insert({
-      trip_id: tripId,
-      name: category.name.trim(),
-      icon_key: category.icon_key || null,
-      display_order: order,
-      created_by: userId,
-      is_shared: false,
-    })
-    .select("id")
-    .single();
-
-  if (catError || !newCat?.id) return false;
-  if (category.items.length === 0) return true;
-
-  const items = category.items.map((item, idx) => ({
-    category_id: newCat.id,
-    name: item.name.trim(),
-    notes: item.notes?.trim() || null,
-    is_checked: false,
-    display_order: idx + 1,
+): Promise<string | null> => {
+  const row = {
+    trip_id: tripId,
+    name: category.name.trim(),
+    icon_key: category.icon_key || null,
+    display_order: order,
     created_by: userId,
-  }));
+  };
+  const { data, error } =
+    type === "packing"
+      ? await supabase
+          .from("checklist_categories")
+          .insert(row)
+          .select("id")
+          .single()
+      : await supabase
+          .from(CATEGORY_TABLE_MAP[type])
+          .insert({ ...row, is_shared: false })
+          .select("id")
+          .single();
 
-  const { error } = await supabase.from("todo_items").insert(items);
-  if (error) {
-    await supabase.from("todo_categories").delete().eq("id", newCat.id);
-    return false;
+  if (error || !data?.id) return null;
+
+  if (!(await insertItems(type, data.id, category.items, 1, userId))) {
+    await supabase.from(CATEGORY_TABLE_MAP[type]).delete().eq("id", data.id);
+    return null;
   }
-  return true;
+  return data.id;
 };
 
 const CATEGORY_TABLE_MAP: Record<SectionType, "checklist_categories" | "shopping_categories" | "todo_categories"> = {
@@ -470,60 +474,82 @@ const CATEGORY_TABLE_MAP: Record<SectionType, "checklist_categories" | "shopping
   todo: "todo_categories",
 };
 
-// 섹션별 카테고리 목록을 순차 생성하고 결과를 반환하는 헬퍼
+const EXISTING_SELECT = {
+  packing: "id, name, items:checklist_items(name, display_order)",
+  shopping: "id, name, items:shopping_items(name, display_order)",
+  todo: "id, name, items:todo_items(name, display_order)",
+} as const;
+
+// 이미 있는 내 카테고리와 그 안의 아이템 이름을 가져온다
+const getExistingCategories = async (
+  tripId: string,
+  type: SectionType,
+  userId: string,
+): Promise<ExistingCategory[]> => {
+  const { data, error } = await supabase
+    .from(CATEGORY_TABLE_MAP[type])
+    .select(EXISTING_SELECT[type])
+    .eq("trip_id", tripId)
+    // 일행이 공유한 카테고리에 내 항목을 섞지 않는다
+    .eq("created_by", userId)
+    .overrideTypes<ExistingCategory[], { merge: false }>();
+
+  if (error) {
+    throw new Error(`기존 카테고리 조회 실패: ${error.message}`);
+  }
+  return data;
+};
+
+// 섹션별 카테고리를 순서대로 처리한다. 같은 이름이 있으면 없는 아이템만 더한다
 const processSectionCategories = async (
   tripId: string,
   type: SectionType,
   categories: CategoryWithType[],
   startOrder: number,
-  userId: string | null,
-): Promise<{ success: number; failed: string[]; skipped: string[] }> => {
-  // 기존 카테고리 이름 조회 (중복 방지용)
-  const { data: existingCategories } = await supabase
-    .from(CATEGORY_TABLE_MAP[type])
-    .select("name")
-    .eq("trip_id", tripId);
-
-  const existingNames = new Set(
-    (existingCategories ?? []).map((c) => c.name.toLowerCase()),
-  );
+  userId: string,
+): Promise<{
+  success: number;
+  mergedItems: number;
+  failed: string[];
+  skipped: string[];
+}> => {
+  const existing = await getExistingCategories(tripId, type, userId);
 
   let order = startOrder;
   let success = 0;
+  let mergedItems = 0;
   const failed: string[] = [];
   const skipped: string[] = [];
 
-  for (const category of categories) {
+  for (const category of mergeSameNameCategories(categories)) {
     const name = category.name.trim();
+    const target = existing.find((c) => isSameName(c.name, name));
 
-    if (existingNames.has(name.toLowerCase())) {
-      skipped.push(name);
+    if (target) {
+      const newItems = pickNewItems(category.items, target.items);
+      if (newItems.length === 0) {
+        skipped.push(name);
+        continue;
+      }
+      const nextOrder =
+        Math.max(0, ...target.items.map((i) => i.display_order ?? 0)) + 1;
+      if (await insertItems(type, target.id, newItems, nextOrder, userId)) {
+        mergedItems += newItems.length;
+      } else {
+        failed.push(name);
+      }
       continue;
     }
 
-    let ok = false;
-    try {
-      if (type === "shopping") {
-        ok = await insertShoppingCategory(tripId, category, order, userId);
-      } else if (type === "todo") {
-        ok = await insertTodoCategory(tripId, category, order, userId);
-      } else if (userId) {
-        ok = await insertPackingCategory(tripId, category, order, userId);
-      }
-    } catch {
-      // insert 실패
-    }
-
-    if (ok) {
+    if (await insertCategory(tripId, type, category, order, userId)) {
       success++;
       order++;
-      existingNames.add(name.toLowerCase());
     } else {
       failed.push(name);
     }
   }
 
-  return { success, failed, skipped };
+  return { success, mergedItems, failed, skipped };
 };
 
 // 체크리스트 템플릿에서 여러 카테고리와 아이템을 한 번에 추가하는 API
@@ -532,6 +558,7 @@ export const createCategoriesFromCheckList = async (
   categories: CategoryWithType[],
 ): Promise<{
   successCount: number;
+  mergedItemCount: number;
   totalCount: number;
   failedCategories: string[];
   skippedCategories: string[];
@@ -546,7 +573,8 @@ export const createCategoriesFromCheckList = async (
     throw new Error("존재하지 않거나 접근할 수 없는 여행입니다.");
   }
 
-  const userId = userResult.data.session?.user?.id ?? null;
+  const userId = userResult.data.session?.user?.id;
+  if (!userId) throw new Error("로그인이 필요합니다.");
 
   // 2. 섹션별로 분류
   const grouped: Record<SectionType, CategoryWithType[]> = {
@@ -591,11 +619,16 @@ export const createCategoriesFromCheckList = async (
   );
 
   const successCount = sectionResults.reduce((s, r) => s + r.success, 0);
+  const mergedItemCount = sectionResults.reduce(
+    (s, r) => s + r.mergedItems,
+    0,
+  );
   const failedCategories = sectionResults.flatMap((r) => r.failed);
   const skippedCategories = sectionResults.flatMap((r) => r.skipped);
 
   return {
     successCount,
+    mergedItemCount,
     totalCount: categories.length,
     failedCategories,
     skippedCategories,

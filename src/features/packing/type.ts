@@ -65,6 +65,11 @@ export interface UseUpdateItemParams {
   notes?: string;
 }
 
+export interface UseMoveItemParams {
+  itemId: string;
+  categoryId: string;
+}
+
 export interface UseCreateCategoryParams {
   tripId: string;
   categoryName: string;
