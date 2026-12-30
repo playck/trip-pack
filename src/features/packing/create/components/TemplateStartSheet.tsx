@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { VStack, Text, Box, HStack, Icon } from "@chakra-ui/react";
+import { Box, chakra, Text, VStack } from "@chakra-ui/react";
 import { Check } from "lucide-react";
 import { BottomSheet } from "@/shared/components";
-import { colors } from "@/shared/constants/colors";
 import type { ChecklistTemplateWithCategories } from "@/features/packing/type";
 
 interface TemplateStartSheetProps {
@@ -46,7 +45,7 @@ export default function TemplateStartSheet({
       <VStack
         gap={2}
         align="stretch"
-        pt={6}
+        pt={2}
         px={4}
         maxH="600px"
         overflowY="auto"
@@ -54,44 +53,44 @@ export default function TemplateStartSheet({
         {templates.map((template) => {
           const isSelected = template.id === selectedId;
           return (
-            <Box
+            <chakra.button
               key={template.id}
+              type="button"
+              display="flex"
+              alignItems="center"
+              gap={3}
               w="full"
-              bg={isSelected ? colors.primary.subtle : "gray.50"}
-              borderRadius="lg"
-              p={4}
-              borderWidth="3px"
-              borderColor={isSelected ? colors.primary.solid : "gray.200"}
+              minH="64px"
+              px={4}
+              py={3.5}
+              textAlign="left"
+              borderRadius="16px"
+              bg={isSelected ? "var(--tp-pick-bg)" : "gray.50"}
+              color={isSelected ? "var(--tp-pick-fg)" : "gray.900"}
+              boxShadow={
+                isSelected ? "inset 0 0 0 2px var(--tp-pick-line)" : undefined
+              }
               cursor="pointer"
-              transition="border-color 0.15s, background-color 0.15s"
+              aria-pressed={isSelected}
               onClick={() => setSelectedId(template.id)}
             >
-              <HStack justify="space-between" align="start" gap={3}>
-                <VStack align="start" gap={1} flex={1}>
-                  <Text fontWeight="bold" fontSize="md" lineHeight="1.2">
-                    {template.title}
+              <Box flex={1} minW={0}>
+                <Text fontWeight="bold" fontSize="md" lineHeight="1.3">
+                  {template.title}
+                </Text>
+                {template.description && (
+                  <Text
+                    mt={0.5}
+                    color={isSelected ? "inherit" : "gray.600"}
+                    fontSize="sm"
+                    lineClamp={2}
+                  >
+                    {template.description}
                   </Text>
-                  {template.description && (
-                    <Text
-                      color="gray.600"
-                      fontSize="sm"
-                      lineClamp={2}
-                      lineHeight="1.5"
-                    >
-                      {template.description}
-                    </Text>
-                  )}
-                </VStack>
-                {isSelected && (
-                  <Icon
-                    as={Check}
-                    boxSize={5}
-                    color={colors.primary.solid}
-                    flexShrink={0}
-                  />
                 )}
-              </HStack>
-            </Box>
+              </Box>
+              {isSelected && <Check size={20} />}
+            </chakra.button>
           );
         })}
       </VStack>

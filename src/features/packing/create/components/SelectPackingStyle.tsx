@@ -1,60 +1,45 @@
 import { useMemo } from "react";
-import { HStack, Text, VStack } from "@chakra-ui/react";
+import { VStack } from "@chakra-ui/react";
 import { useAtom } from "jotai";
+import { Backpack, Luggage } from "lucide-react";
 
 import type { PackingStyle } from "@/shared/data/checkList";
 
 import { packingCreateAtom } from "../store/packingCreateAtom";
+import { countItems } from "../utils/countItems";
 import { generateCheckList } from "../utils/generateCheckList";
-import ChoiceCard from "./ChoiceCard";
+import ChoiceTile from "./ChoiceTile";
 
 const STYLE_OPTIONS = [
-  { value: "minimal", label: "아니요, 가볍게" },
-  { value: "full", label: "네, 많이" },
-] as const satisfies { value: PackingStyle; label: string }[];
+  { value: "minimal", label: "꼭 필요한 것만 가볍게", icon: Backpack },
+  { value: "full", label: "빠짐없이 넉넉하게", icon: Luggage },
+] as const;
 
 export default function SelectPackingStyle() {
   const [packingState, setPackingState] = useAtom(packingCreateAtom);
   const selected = packingState.packingStyle ?? "full";
 
-  // 가볍게 가 많이 보다 몇 퍼센트 적은지.
-  const lighterPercent = useMemo(() => {
+  const counts = useMemo(() => {
     const count = (style: PackingStyle) =>
-      generateCheckList(packingState, style).reduce(
-        (total, category) => total + category.items.length,
-        0,
-      );
-
-    const full = count("full");
-    if (full === 0) return 0;
-
-    return Math.round(((full - count("minimal")) / full) * 100);
+      countItems(generateCheckList(packingState, style));
+    return { minimal: count("minimal"), full: count("full") };
   }, [packingState]);
 
-  const handleSelect = (style: PackingStyle) => {
-    setPackingState((prev) => ({ ...prev, packingStyle: style }));
-  };
-
   return (
-    <VStack gap={4} align="stretch">
-      <HStack gap={3} align="stretch">
-        {STYLE_OPTIONS.map((option) => (
-          <ChoiceCard
-            key={option.value}
-            label={option.label}
-            isSelected={selected === option.value}
-            onSelect={() => handleSelect(option.value)}
-          />
-        ))}
-      </HStack>
-
-      {lighterPercent > 0 && (
-        <Text fontSize="sm" color="gray.600" textAlign="center">
-          {selected === "minimal"
-            ? `꼭 필요한 것만 골라 약 ${lighterPercent}% 적게 담아드려요`
-            : `가볍게를 고르면 약 ${lighterPercent}% 적게 담아드려요`}
-        </Text>
-      )}
+    <VStack gap={2.5} align="stretch">
+      {STYLE_OPTIONS.map(({ value, label, icon }) => (
+        <ChoiceTile
+          key={value}
+          wide
+          icon={icon}
+          label={label}
+          note={`준비물 ${counts[value]}개`}
+          isSelected={selected === value}
+          onSelect={() =>
+            setPackingState((prev) => ({ ...prev, packingStyle: value }))
+          }
+        />
+      ))}
     </VStack>
   );
 }

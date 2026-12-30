@@ -41,14 +41,3 @@ export const INITIAL_PACKING_CREATE_STATE: PackingCreateState = {
 export const packingCreateAtom = atom<PackingCreateState>(
   INITIAL_PACKING_CREATE_STATE,
 );
-
-export const packingCreateValidationAtom = atom((get) => {
-  const state = get(packingCreateAtom);
-  return {
-    hasRegion: !!state.region,
-    hasDates: !!(state.dates.startDate && state.dates.endDate),
-    hasCompanion:
-      !!state.companion &&
-      (state.companion === "alone" || state.companionTypes.length > 0),
-  };
-});
