@@ -9,3 +9,9 @@ describe("getVisaRule", () => {
     expect(rule.required).toBe(false);
   });
 });
+
+describe("180일 중 90일 무사증", () => {
+  it.each(["PT", "TR"])("%s 는 비자 필요로 나오지 않는다", (code) => {
+    expect(getVisaRule(code, undefined).required).toBe(false);
+  });
+});

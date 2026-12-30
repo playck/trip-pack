@@ -38,8 +38,14 @@ export default function PlaceSearchSheet({
   targetDay,
   countryCode,
 }: PlaceSearchSheetProps) {
-  const { searchPlaces, results, isLoading, clearResults, getPlaceDetails } =
-    usePlacesAutocomplete(countryCode);
+  const {
+    searchPlaces,
+    results,
+    isLoading,
+    error,
+    clearResults,
+    getPlaceDetails,
+  } = usePlacesAutocomplete(countryCode);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -159,7 +165,9 @@ export default function PlaceSearchSheet({
         />
 
         <PlaceSearchResults
+          query={searchQuery}
           results={results}
+          error={error}
           isLoading={isLoading}
           onSelectPlace={handleSelectPlace}
           onToggleWishlist={

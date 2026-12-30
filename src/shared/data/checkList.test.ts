@@ -23,6 +23,7 @@ import {
   RESORT_ITEMS,
   SHOPPING_ITEMS,
   BABY_ITEMS,
+  CHILD_ITEMS,
   PET_TRAVEL_ITEMS,
   type PackItem,
 } from "./checkList";
@@ -54,6 +55,7 @@ const OUTSIDE_FIXED_BLOCK: Record<string, PackItem[]> = {
   RESORT_ITEMS,
   SHOPPING_ITEMS,
   BABY_ITEMS,
+  CHILD_ITEMS,
   PET_TRAVEL_ITEMS,
 };
 

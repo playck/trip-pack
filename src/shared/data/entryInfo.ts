@@ -8,6 +8,8 @@ export interface CountryEntryHighlight {
   entry?: string[];
   /** 동반 미성년자 특이사항 */
   minors?: string[];
+  /** 부모와 함께 가도 챙길 미성년자 서류 — 아이·아기 동반이면 체크리스트에 넣는다 */
+  minorDocument?: { note: string; required: boolean };
   /** 면세 범위 */
   dutyFree?: string[];
   /** 금지·제한 물품 */
@@ -124,6 +126,10 @@ export const COUNTRY_ENTRY_HIGHLIGHTS: Record<string, CountryEntryHighlight> = {
       "일부 국제공항 입국 시 온라인 사전입국신고가 필요합니다(호치민·푸꾸옥·하노이·다낭·나트랑 등, 공항별 시행). 출발 72시간 전부터 신고 후 QR 제시.",
       "긴급여권으로는 무비자 입국이 불가합니다.",
     ],
+    minorDocument: {
+      note: "만 14세 미만은 영문 가족관계증명서 필수(부모 1명만 동반해도 필요)",
+      required: true,
+    },
     minors: [
       "만 14세 미만은 영문 가족관계증명서가 필수이며(부모 1명만 동반해도 필요), 부모 미동반 시 위임장까지 소지해야 합니다.",
     ],
@@ -154,6 +160,10 @@ export const COUNTRY_ENTRY_HIGHLIGHTS: Record<string, CountryEntryHighlight> = {
       "eTravel QR 등록이 전 연령 필수입니다(도착 72시간 이내). 2024.5.10부터 입국·세관 신고 QR이 통합되었습니다.",
       "무비자 30일이며, 출국(왕복 또는 제3국)행 항공권이 필요합니다.",
     ],
+    minorDocument: {
+      note: "만 15세 미만은 보호자 동반과 사전 입국서류 필요",
+      required: true,
+    },
     minors: [
       "만 15세 미만 소아는 단독 입국이 불가하며 보호자 동반과 사전 입국서류가 필요합니다.",
     ],
@@ -202,6 +212,10 @@ export const COUNTRY_ENTRY_HIGHLIGHTS: Record<string, CountryEntryHighlight> = {
       "여권 사증란 부족·훼손, 잔여 유효기간 6개월 미만 시 입국이 거부됩니다.",
       "무사증은 관광·방문 목적만 허용되며 취업·유학·공연 등은 별도 비자가 필요합니다.",
     ],
+    minorDocument: {
+      note: "부모 없이 가면 영문 가족증명서와 부모동의서 필요",
+      required: false,
+    },
     minors: ["부모 미동반 아동은 영문 가족증명서와 부모동의서가 필요합니다."],
     dutyFree: [
       "주류 1L(1병), 담배·전자담배(액상 포함)는 면세 대상이 아닙니다(관세 부과).",
@@ -241,6 +255,10 @@ export const COUNTRY_ENTRY_HIGHLIGHTS: Record<string, CountryEntryHighlight> = {
     ],
   },
   LA: {
+    minorDocument: {
+      note: "만 13세 미만이 부모 없이 가면 공증 영문 위임장, 영문 가족관계증명서, 부모 여권 사본 필요",
+      required: false,
+    },
     minors: [
       "만 13세 미만 부모 비동반 소아는 공증 영문 위임장 + 영문 가족관계증명서 + 부모 여권 사본이 필요합니다.",
     ],
@@ -317,6 +335,10 @@ export const COUNTRY_ENTRY_HIGHLIGHTS: Record<string, CountryEntryHighlight> = {
       "전자세관신고서를 가족당 1회 작성해 QR을 소지하고, 전자여권이 필요합니다(긴급여권 불가).",
       "미국 비자 거절·출입국 이력이 있으면 사전에 입국 가능 여부를 확인하세요.",
     ],
+    minorDocument: {
+      note: "18세 미만이 부모 없이 가면 영문 주민등록등본과 부모동의서 필요",
+      required: false,
+    },
     minors: [
       "부모 미동반 18세 미만은 영문 주민등록등본과 상황별 부모동의서가 필요합니다(영문·공증 권고, 위임 내용·연락처·서명 포함).",
     ],
@@ -339,6 +361,10 @@ export const COUNTRY_ENTRY_HIGHLIGHTS: Record<string, CountryEntryHighlight> = {
       "전자여권과 도착일이 명시된 항공권이 필요하고, 여권 정보가 바뀌면 ESTA를 재발급해야 합니다.",
       "2011.3 이후 쿠바·이란·이라크·수단·시리아·리비아·소말리아·예멘·북한 방문 이력자는 ESTA 승인이 불가할 수 있습니다.",
     ],
+    minorDocument: {
+      note: "만 18세 미만은 보호자 관계를 보여주는 영문 주민등록등본 지참",
+      required: true,
+    },
     minors: [
       "만 18세 미만은 보호자 관계를 입증하는 영문 주민등록등본을 지참하고, 상황별 영문 동의서·가족관계증명서가 필요합니다(공증 강력 권고). 미제출 시 입국이 지연·불가할 수 있습니다.",
     ],

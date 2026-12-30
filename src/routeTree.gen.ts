@@ -9,32 +9,34 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SubscribeRouteImport } from './routes/subscribe'
-import { Route as MainRouteImport } from './routes/main'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as MypageIndexRouteImport } from './routes/mypage/index'
-import { Route as ScheduleTripIdRouteImport } from './routes/schedule.$tripId'
-import { Route as PackingTemplateRouteImport } from './routes/packing.template'
-import { Route as PackingCreateRouteImport } from './routes/packing.create'
-import { Route as MypagePastTripsRouteImport } from './routes/mypage/past-trips'
-import { Route as InviteInviteCodeRouteImport } from './routes/invite.$inviteCode'
-import { Route as ExpenseTripIdRouteImport } from './routes/expense.$tripId'
-import { Route as AuthSignupRouteImport } from './routes/auth.signup'
+import { Route as MainRouteImport } from './routes/main'
+import { Route as SubscribeRouteImport } from './routes/subscribe'
+import { Route as AuthForgotRouteImport } from './routes/auth.forgot'
 import { Route as AuthLoginRouteImport } from './routes/auth.login'
-import { Route as MypageMyChecklistsIndexRouteImport } from './routes/mypage/my-checklists/index'
-import { Route as TodoListTripIdRouteImport } from './routes/todo.list.$tripId'
-import { Route as TodoCategoryTripIdRouteImport } from './routes/todo.category.$tripId'
-import { Route as ShoppingListTripIdRouteImport } from './routes/shopping.list.$tripId'
-import { Route as ShoppingCategoryTripIdRouteImport } from './routes/shopping.category.$tripId'
-import { Route as PackingListTripIdRouteImport } from './routes/packing.list.$tripId'
-import { Route as PackingCategoryTripIdRouteImport } from './routes/packing.category.$tripId'
-import { Route as MypageMyChecklistsTemplateIdRouteImport } from './routes/mypage/my-checklists/$templateId'
+import { Route as AuthResetRouteImport } from './routes/auth.reset'
+import { Route as AuthSignupRouteImport } from './routes/auth.signup'
+import { Route as ExpenseTripIdRouteImport } from './routes/expense.$tripId'
+import { Route as InviteInviteCodeRouteImport } from './routes/invite.$inviteCode'
+import { Route as MypageIndexRouteImport } from './routes/mypage/index'
+import { Route as MypagePastTripsRouteImport } from './routes/mypage/past-trips'
+import { Route as PackingCreateRouteImport } from './routes/packing.create'
+import { Route as PackingTemplateRouteImport } from './routes/packing.template'
+import { Route as ScheduleTripIdRouteImport } from './routes/schedule.$tripId'
 import { Route as ExpenseSettlementTripIdRouteImport } from './routes/expense.settlement.$tripId'
+import { Route as MypageMyChecklistsIndexRouteImport } from './routes/mypage/my-checklists/index'
+import { Route as MypageMyChecklistsTemplateIdRouteImport } from './routes/mypage/my-checklists/$templateId'
+import { Route as PackingCategoryTripIdRouteImport } from './routes/packing.category.$tripId'
+import { Route as PackingListTripIdRouteImport } from './routes/packing.list.$tripId'
+import { Route as ShoppingCategoryTripIdRouteImport } from './routes/shopping.category.$tripId'
+import { Route as ShoppingListTripIdRouteImport } from './routes/shopping.list.$tripId'
+import { Route as TodoCategoryTripIdRouteImport } from './routes/todo.category.$tripId'
+import { Route as TodoListTripIdRouteImport } from './routes/todo.list.$tripId'
 import { Route as ScheduleEditTripIdDayNumberRouteImport } from './routes/schedule.edit.$tripId.$dayNumber'
 
-const SubscribeRoute = SubscribeRouteImport.update({
-  id: '/subscribe',
-  path: '/subscribe',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MainRoute = MainRouteImport.update({
@@ -42,49 +44,14 @@ const MainRoute = MainRouteImport.update({
   path: '/main',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const SubscribeRoute = SubscribeRouteImport.update({
+  id: '/subscribe',
+  path: '/subscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MypageIndexRoute = MypageIndexRouteImport.update({
-  id: '/mypage/',
-  path: '/mypage/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ScheduleTripIdRoute = ScheduleTripIdRouteImport.update({
-  id: '/schedule/$tripId',
-  path: '/schedule/$tripId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PackingTemplateRoute = PackingTemplateRouteImport.update({
-  id: '/packing/template',
-  path: '/packing/template',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PackingCreateRoute = PackingCreateRouteImport.update({
-  id: '/packing/create',
-  path: '/packing/create',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MypagePastTripsRoute = MypagePastTripsRouteImport.update({
-  id: '/mypage/past-trips',
-  path: '/mypage/past-trips',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InviteInviteCodeRoute = InviteInviteCodeRouteImport.update({
-  id: '/invite/$inviteCode',
-  path: '/invite/$inviteCode',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExpenseTripIdRoute = ExpenseTripIdRouteImport.update({
-  id: '/expense/$tripId',
-  path: '/expense/$tripId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthSignupRoute = AuthSignupRouteImport.update({
-  id: '/auth/signup',
-  path: '/auth/signup',
+const AuthForgotRoute = AuthForgotRouteImport.update({
+  id: '/auth/forgot',
+  path: '/auth/forgot',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
@@ -92,39 +59,59 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/auth/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthResetRoute = AuthResetRouteImport.update({
+  id: '/auth/reset',
+  path: '/auth/reset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/auth/signup',
+  path: '/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpenseTripIdRoute = ExpenseTripIdRouteImport.update({
+  id: '/expense/$tripId',
+  path: '/expense/$tripId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InviteInviteCodeRoute = InviteInviteCodeRouteImport.update({
+  id: '/invite/$inviteCode',
+  path: '/invite/$inviteCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MypageIndexRoute = MypageIndexRouteImport.update({
+  id: '/mypage/',
+  path: '/mypage/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MypagePastTripsRoute = MypagePastTripsRouteImport.update({
+  id: '/mypage/past-trips',
+  path: '/mypage/past-trips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PackingCreateRoute = PackingCreateRouteImport.update({
+  id: '/packing/create',
+  path: '/packing/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PackingTemplateRoute = PackingTemplateRouteImport.update({
+  id: '/packing/template',
+  path: '/packing/template',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScheduleTripIdRoute = ScheduleTripIdRouteImport.update({
+  id: '/schedule/$tripId',
+  path: '/schedule/$tripId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpenseSettlementTripIdRoute = ExpenseSettlementTripIdRouteImport.update({
+  id: '/expense/settlement/$tripId',
+  path: '/expense/settlement/$tripId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MypageMyChecklistsIndexRoute = MypageMyChecklistsIndexRouteImport.update({
   id: '/mypage/my-checklists/',
   path: '/mypage/my-checklists/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TodoListTripIdRoute = TodoListTripIdRouteImport.update({
-  id: '/todo/list/$tripId',
-  path: '/todo/list/$tripId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TodoCategoryTripIdRoute = TodoCategoryTripIdRouteImport.update({
-  id: '/todo/category/$tripId',
-  path: '/todo/category/$tripId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShoppingListTripIdRoute = ShoppingListTripIdRouteImport.update({
-  id: '/shopping/list/$tripId',
-  path: '/shopping/list/$tripId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShoppingCategoryTripIdRoute = ShoppingCategoryTripIdRouteImport.update({
-  id: '/shopping/category/$tripId',
-  path: '/shopping/category/$tripId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PackingListTripIdRoute = PackingListTripIdRouteImport.update({
-  id: '/packing/list/$tripId',
-  path: '/packing/list/$tripId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PackingCategoryTripIdRoute = PackingCategoryTripIdRouteImport.update({
-  id: '/packing/category/$tripId',
-  path: '/packing/category/$tripId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MypageMyChecklistsTemplateIdRoute =
@@ -133,9 +120,34 @@ const MypageMyChecklistsTemplateIdRoute =
     path: '/mypage/my-checklists/$templateId',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ExpenseSettlementTripIdRoute = ExpenseSettlementTripIdRouteImport.update({
-  id: '/expense/settlement/$tripId',
-  path: '/expense/settlement/$tripId',
+const PackingCategoryTripIdRoute = PackingCategoryTripIdRouteImport.update({
+  id: '/packing/category/$tripId',
+  path: '/packing/category/$tripId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PackingListTripIdRoute = PackingListTripIdRouteImport.update({
+  id: '/packing/list/$tripId',
+  path: '/packing/list/$tripId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoppingCategoryTripIdRoute = ShoppingCategoryTripIdRouteImport.update({
+  id: '/shopping/category/$tripId',
+  path: '/shopping/category/$tripId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoppingListTripIdRoute = ShoppingListTripIdRouteImport.update({
+  id: '/shopping/list/$tripId',
+  path: '/shopping/list/$tripId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TodoCategoryTripIdRoute = TodoCategoryTripIdRouteImport.update({
+  id: '/todo/category/$tripId',
+  path: '/todo/category/$tripId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TodoListTripIdRoute = TodoListTripIdRouteImport.update({
+  id: '/todo/list/$tripId',
+  path: '/todo/list/$tripId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScheduleEditTripIdDayNumberRoute =
@@ -149,7 +161,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/main': typeof MainRoute
   '/subscribe': typeof SubscribeRoute
+  '/auth/forgot': typeof AuthForgotRoute
   '/auth/login': typeof AuthLoginRoute
+  '/auth/reset': typeof AuthResetRoute
   '/auth/signup': typeof AuthSignupRoute
   '/expense/$tripId': typeof ExpenseTripIdRoute
   '/invite/$inviteCode': typeof InviteInviteCodeRoute
@@ -157,7 +171,7 @@ export interface FileRoutesByFullPath {
   '/packing/create': typeof PackingCreateRoute
   '/packing/template': typeof PackingTemplateRoute
   '/schedule/$tripId': typeof ScheduleTripIdRoute
-  '/mypage': typeof MypageIndexRoute
+  '/mypage/': typeof MypageIndexRoute
   '/expense/settlement/$tripId': typeof ExpenseSettlementTripIdRoute
   '/mypage/my-checklists/$templateId': typeof MypageMyChecklistsTemplateIdRoute
   '/packing/category/$tripId': typeof PackingCategoryTripIdRoute
@@ -166,14 +180,16 @@ export interface FileRoutesByFullPath {
   '/shopping/list/$tripId': typeof ShoppingListTripIdRoute
   '/todo/category/$tripId': typeof TodoCategoryTripIdRoute
   '/todo/list/$tripId': typeof TodoListTripIdRoute
-  '/mypage/my-checklists': typeof MypageMyChecklistsIndexRoute
+  '/mypage/my-checklists/': typeof MypageMyChecklistsIndexRoute
   '/schedule/edit/$tripId/$dayNumber': typeof ScheduleEditTripIdDayNumberRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/main': typeof MainRoute
   '/subscribe': typeof SubscribeRoute
+  '/auth/forgot': typeof AuthForgotRoute
   '/auth/login': typeof AuthLoginRoute
+  '/auth/reset': typeof AuthResetRoute
   '/auth/signup': typeof AuthSignupRoute
   '/expense/$tripId': typeof ExpenseTripIdRoute
   '/invite/$inviteCode': typeof InviteInviteCodeRoute
@@ -198,7 +214,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/main': typeof MainRoute
   '/subscribe': typeof SubscribeRoute
+  '/auth/forgot': typeof AuthForgotRoute
   '/auth/login': typeof AuthLoginRoute
+  '/auth/reset': typeof AuthResetRoute
   '/auth/signup': typeof AuthSignupRoute
   '/expense/$tripId': typeof ExpenseTripIdRoute
   '/invite/$inviteCode': typeof InviteInviteCodeRoute
@@ -224,7 +242,9 @@ export interface FileRouteTypes {
     | '/'
     | '/main'
     | '/subscribe'
+    | '/auth/forgot'
     | '/auth/login'
+    | '/auth/reset'
     | '/auth/signup'
     | '/expense/$tripId'
     | '/invite/$inviteCode'
@@ -232,7 +252,7 @@ export interface FileRouteTypes {
     | '/packing/create'
     | '/packing/template'
     | '/schedule/$tripId'
-    | '/mypage'
+    | '/mypage/'
     | '/expense/settlement/$tripId'
     | '/mypage/my-checklists/$templateId'
     | '/packing/category/$tripId'
@@ -241,14 +261,16 @@ export interface FileRouteTypes {
     | '/shopping/list/$tripId'
     | '/todo/category/$tripId'
     | '/todo/list/$tripId'
-    | '/mypage/my-checklists'
+    | '/mypage/my-checklists/'
     | '/schedule/edit/$tripId/$dayNumber'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/main'
     | '/subscribe'
+    | '/auth/forgot'
     | '/auth/login'
+    | '/auth/reset'
     | '/auth/signup'
     | '/expense/$tripId'
     | '/invite/$inviteCode'
@@ -272,7 +294,9 @@ export interface FileRouteTypes {
     | '/'
     | '/main'
     | '/subscribe'
+    | '/auth/forgot'
     | '/auth/login'
+    | '/auth/reset'
     | '/auth/signup'
     | '/expense/$tripId'
     | '/invite/$inviteCode'
@@ -297,7 +321,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MainRoute: typeof MainRoute
   SubscribeRoute: typeof SubscribeRoute
+  AuthForgotRoute: typeof AuthForgotRoute
   AuthLoginRoute: typeof AuthLoginRoute
+  AuthResetRoute: typeof AuthResetRoute
   AuthSignupRoute: typeof AuthSignupRoute
   ExpenseTripIdRoute: typeof ExpenseTripIdRoute
   InviteInviteCodeRoute: typeof InviteInviteCodeRoute
@@ -320,11 +346,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/subscribe': {
-      id: '/subscribe'
-      path: '/subscribe'
-      fullPath: '/subscribe'
-      preLoaderRoute: typeof SubscribeRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/main': {
@@ -334,67 +360,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MainRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/subscribe': {
+      id: '/subscribe'
+      path: '/subscribe'
+      fullPath: '/subscribe'
+      preLoaderRoute: typeof SubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/mypage/': {
-      id: '/mypage/'
-      path: '/mypage'
-      fullPath: '/mypage'
-      preLoaderRoute: typeof MypageIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/schedule/$tripId': {
-      id: '/schedule/$tripId'
-      path: '/schedule/$tripId'
-      fullPath: '/schedule/$tripId'
-      preLoaderRoute: typeof ScheduleTripIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/packing/template': {
-      id: '/packing/template'
-      path: '/packing/template'
-      fullPath: '/packing/template'
-      preLoaderRoute: typeof PackingTemplateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/packing/create': {
-      id: '/packing/create'
-      path: '/packing/create'
-      fullPath: '/packing/create'
-      preLoaderRoute: typeof PackingCreateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mypage/past-trips': {
-      id: '/mypage/past-trips'
-      path: '/mypage/past-trips'
-      fullPath: '/mypage/past-trips'
-      preLoaderRoute: typeof MypagePastTripsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/invite/$inviteCode': {
-      id: '/invite/$inviteCode'
-      path: '/invite/$inviteCode'
-      fullPath: '/invite/$inviteCode'
-      preLoaderRoute: typeof InviteInviteCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/expense/$tripId': {
-      id: '/expense/$tripId'
-      path: '/expense/$tripId'
-      fullPath: '/expense/$tripId'
-      preLoaderRoute: typeof ExpenseTripIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/signup': {
-      id: '/auth/signup'
-      path: '/auth/signup'
-      fullPath: '/auth/signup'
-      preLoaderRoute: typeof AuthSignupRouteImport
+    '/auth/forgot': {
+      id: '/auth/forgot'
+      path: '/auth/forgot'
+      fullPath: '/auth/forgot'
+      preLoaderRoute: typeof AuthForgotRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/login': {
@@ -404,53 +381,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/reset': {
+      id: '/auth/reset'
+      path: '/auth/reset'
+      fullPath: '/auth/reset'
+      preLoaderRoute: typeof AuthResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/signup': {
+      id: '/auth/signup'
+      path: '/auth/signup'
+      fullPath: '/auth/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expense/$tripId': {
+      id: '/expense/$tripId'
+      path: '/expense/$tripId'
+      fullPath: '/expense/$tripId'
+      preLoaderRoute: typeof ExpenseTripIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invite/$inviteCode': {
+      id: '/invite/$inviteCode'
+      path: '/invite/$inviteCode'
+      fullPath: '/invite/$inviteCode'
+      preLoaderRoute: typeof InviteInviteCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mypage/': {
+      id: '/mypage/'
+      path: '/mypage'
+      fullPath: '/mypage/'
+      preLoaderRoute: typeof MypageIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mypage/past-trips': {
+      id: '/mypage/past-trips'
+      path: '/mypage/past-trips'
+      fullPath: '/mypage/past-trips'
+      preLoaderRoute: typeof MypagePastTripsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/packing/create': {
+      id: '/packing/create'
+      path: '/packing/create'
+      fullPath: '/packing/create'
+      preLoaderRoute: typeof PackingCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/packing/template': {
+      id: '/packing/template'
+      path: '/packing/template'
+      fullPath: '/packing/template'
+      preLoaderRoute: typeof PackingTemplateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schedule/$tripId': {
+      id: '/schedule/$tripId'
+      path: '/schedule/$tripId'
+      fullPath: '/schedule/$tripId'
+      preLoaderRoute: typeof ScheduleTripIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expense/settlement/$tripId': {
+      id: '/expense/settlement/$tripId'
+      path: '/expense/settlement/$tripId'
+      fullPath: '/expense/settlement/$tripId'
+      preLoaderRoute: typeof ExpenseSettlementTripIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mypage/my-checklists/': {
       id: '/mypage/my-checklists/'
       path: '/mypage/my-checklists'
-      fullPath: '/mypage/my-checklists'
+      fullPath: '/mypage/my-checklists/'
       preLoaderRoute: typeof MypageMyChecklistsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/todo/list/$tripId': {
-      id: '/todo/list/$tripId'
-      path: '/todo/list/$tripId'
-      fullPath: '/todo/list/$tripId'
-      preLoaderRoute: typeof TodoListTripIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/todo/category/$tripId': {
-      id: '/todo/category/$tripId'
-      path: '/todo/category/$tripId'
-      fullPath: '/todo/category/$tripId'
-      preLoaderRoute: typeof TodoCategoryTripIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shopping/list/$tripId': {
-      id: '/shopping/list/$tripId'
-      path: '/shopping/list/$tripId'
-      fullPath: '/shopping/list/$tripId'
-      preLoaderRoute: typeof ShoppingListTripIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shopping/category/$tripId': {
-      id: '/shopping/category/$tripId'
-      path: '/shopping/category/$tripId'
-      fullPath: '/shopping/category/$tripId'
-      preLoaderRoute: typeof ShoppingCategoryTripIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/packing/list/$tripId': {
-      id: '/packing/list/$tripId'
-      path: '/packing/list/$tripId'
-      fullPath: '/packing/list/$tripId'
-      preLoaderRoute: typeof PackingListTripIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/packing/category/$tripId': {
-      id: '/packing/category/$tripId'
-      path: '/packing/category/$tripId'
-      fullPath: '/packing/category/$tripId'
-      preLoaderRoute: typeof PackingCategoryTripIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mypage/my-checklists/$templateId': {
@@ -460,11 +465,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MypageMyChecklistsTemplateIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/expense/settlement/$tripId': {
-      id: '/expense/settlement/$tripId'
-      path: '/expense/settlement/$tripId'
-      fullPath: '/expense/settlement/$tripId'
-      preLoaderRoute: typeof ExpenseSettlementTripIdRouteImport
+    '/packing/category/$tripId': {
+      id: '/packing/category/$tripId'
+      path: '/packing/category/$tripId'
+      fullPath: '/packing/category/$tripId'
+      preLoaderRoute: typeof PackingCategoryTripIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/packing/list/$tripId': {
+      id: '/packing/list/$tripId'
+      path: '/packing/list/$tripId'
+      fullPath: '/packing/list/$tripId'
+      preLoaderRoute: typeof PackingListTripIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shopping/category/$tripId': {
+      id: '/shopping/category/$tripId'
+      path: '/shopping/category/$tripId'
+      fullPath: '/shopping/category/$tripId'
+      preLoaderRoute: typeof ShoppingCategoryTripIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shopping/list/$tripId': {
+      id: '/shopping/list/$tripId'
+      path: '/shopping/list/$tripId'
+      fullPath: '/shopping/list/$tripId'
+      preLoaderRoute: typeof ShoppingListTripIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/todo/category/$tripId': {
+      id: '/todo/category/$tripId'
+      path: '/todo/category/$tripId'
+      fullPath: '/todo/category/$tripId'
+      preLoaderRoute: typeof TodoCategoryTripIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/todo/list/$tripId': {
+      id: '/todo/list/$tripId'
+      path: '/todo/list/$tripId'
+      fullPath: '/todo/list/$tripId'
+      preLoaderRoute: typeof TodoListTripIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/schedule/edit/$tripId/$dayNumber': {
@@ -481,7 +521,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MainRoute: MainRoute,
   SubscribeRoute: SubscribeRoute,
+  AuthForgotRoute: AuthForgotRoute,
   AuthLoginRoute: AuthLoginRoute,
+  AuthResetRoute: AuthResetRoute,
   AuthSignupRoute: AuthSignupRoute,
   ExpenseTripIdRoute: ExpenseTripIdRoute,
   InviteInviteCodeRoute: InviteInviteCodeRoute,

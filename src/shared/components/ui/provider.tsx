@@ -5,6 +5,7 @@ import { QueryClient, onlineManager } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { isTripWithinPersistWindow } from "@/shared/utils/persistFilter";
+import { supabase } from "@/shared/service/supabase/cilent";
 import { ColorModeProvider, type ColorModeProviderProps } from "./color-mode";
 import { Toaster } from "./toaster";
 
@@ -59,6 +60,13 @@ const persister = createAsyncStoragePersister({
   key: "TRIP_PACK_QUERY_OFFLINE_CACHE",
 });
 
+// 로그아웃·세션 만료 뒤에 이전 계정의 여행이 화면이나 기기 저장소에 남지 않게 비운다
+supabase.auth.onAuthStateChange((event) => {
+  if (event !== "SIGNED_OUT") return;
+  queryClient.clear();
+  void persister.removeClient();
+});
+
 export function Provider(props: ColorModeProviderProps) {
   return (
     <PersistQueryClientProvider
@@ -66,7 +74,8 @@ export function Provider(props: ColorModeProviderProps) {
       persistOptions={{ persister }}
     >
       <ChakraProvider value={defaultSystem}>
-        <ColorModeProvider {...props} />
+        {/* 색이 밝은 화면 기준으로만 정해져 있어 다크 모드에서 글자가 안 보인다 — 밝은 화면으로 고정 */}
+        <ColorModeProvider forcedTheme="light" {...props} />
         <Toaster />
       </ChakraProvider>
     </PersistQueryClientProvider>

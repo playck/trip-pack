@@ -330,7 +330,18 @@ export default function LoginPage() {
                 {isLoading ? "로그인 중..." : "이메일로 로그인"}
               </Button>
 
-              <Box textAlign="center" mt={2}>
+              <Button
+                type="button"
+                variant="ghost"
+                h="44px"
+                fontSize="sm"
+                color="gray.600"
+                onClick={() => navigate({ to: "/auth/forgot" })}
+              >
+                비밀번호를 잊으셨나요?
+              </Button>
+
+              <Box textAlign="center">
                 <Text fontSize="sm" color="gray.500">
                   아직 계정이 없으신가요?{" "}
                   <Text

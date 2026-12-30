@@ -108,3 +108,34 @@ export const handleLoginError = (error: {
 
   return errors;
 };
+
+interface AuthErrorLike {
+  code?: string;
+  status?: number;
+}
+
+/** 재설정 메일 요청이 실패했을 때 보여줄 말 */
+export const getResetRequestError = (error: AuthErrorLike): string =>
+  error.status === 429
+    ? "메일을 너무 자주 요청했어요. 잠시 후 다시 시도해주세요."
+    : "메일을 보내지 못했어요. 잠시 후 다시 시도해주세요.";
+
+/** 새 비밀번호 입력 검사. 문제가 없으면 null */
+export const getNewPasswordError = (
+  password: string,
+  confirm: string,
+): string | null => {
+  if (!validatePassword(password))
+    return "비밀번호는 최소 6자리 이상이어야 합니다.";
+  if (password !== confirm) return "두 비밀번호가 서로 달라요.";
+  return null;
+};
+
+/** 새 비밀번호 저장이 실패했을 때 보여줄 말 */
+export const getPasswordUpdateError = (error: AuthErrorLike): string => {
+  if (error.code === "same_password")
+    return "지금 쓰는 비밀번호와 다른 것으로 정해주세요.";
+  if (error.code === "weak_password")
+    return "더 길거나 복잡한 비밀번호로 정해주세요.";
+  return "비밀번호를 바꾸지 못했어요. 잠시 후 다시 시도해주세요.";
+};

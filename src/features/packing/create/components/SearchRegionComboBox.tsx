@@ -93,7 +93,9 @@ export default function SearchRegionComboBox(props: SearchRegionComboBoxProps) {
       <Portal>
         <Combobox.Positioner>
           <Combobox.Content maxH={contentMaxHeight} overflowY="auto">
-            <Combobox.Empty>검색 결과가 없습니다</Combobox.Empty>
+            <Combobox.Empty>
+              찾는 도시가 없으면 나라 이름으로 검색해보세요
+            </Combobox.Empty>
             {collection.items.map((item: RegionItem) => (
               <Combobox.Item key={item.value} item={item}>
                 <RegionOptionRow item={item} />

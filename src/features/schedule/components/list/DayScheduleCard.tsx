@@ -284,10 +284,8 @@ export default function DayScheduleCard({
       {actionFlight && (
         <FlightActionSheet
           isOpen={isFlightActionOpen}
-          onClose={() => {
-            setIsFlightActionOpen(false);
-            setActionFlight(undefined);
-          }}
+          // 삭제 확인창이 이 시트 안에 있어 actionFlight 를 비우면 확인창도 사라진다
+          onClose={() => setIsFlightActionOpen(false)}
           flightName={`${actionFlight.flight_type === "departure" ? "출발편" : "리턴편"} ${actionFlight.flight_id}`}
           onEdit={() => {
             setEditFlight(actionFlight);
@@ -296,6 +294,7 @@ export default function DayScheduleCard({
           }}
           onDelete={() => {
             deleteFlight.mutate(actionFlight.id);
+            setActionFlight(undefined);
           }}
         />
       )}

@@ -5,9 +5,9 @@ const SOUTHERN_HEMISPHERE: ReadonlySet<string> = new Set([
   "AU", "NZ", "ZA", "AR", "CL", "BR", "PE", "UY", "PY", "BO", "FJ", "MG",
 ]);
 
-/** 열대 국가 코드 목록 (연중 더운 기후) */
+/** 열대 국가 코드 목록 (연중 더운 기후). MX 는 고를 수 있는 곳이 칸쿤뿐이라 포함 */
 const TROPICAL_COUNTRIES: ReadonlySet<string> = new Set([
-  "TH", "VN", "PH", "MY", "SG", "ID", "LA", "KH", "MM", "MV", "LK",
+  "TH", "VN", "PH", "MY", "SG", "ID", "LA", "KH", "MM", "MV", "LK", "MX",
 ]);
 
 /** 우기 시즌 (countryCode → 우기 월 범위, 1-based) */

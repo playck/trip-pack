@@ -38,6 +38,19 @@ const MANUAL_VISA_REQUIREMENTS: Record<string, VisaRequirement> = {
     rawText: "eTA(전자여행허가) 필요, 무사증 6개월",
     note: "항공 입국 시 eTA 사전 신청 필수, 육로 입국 시 면제",
   },
+  // 외교부 원문이 "180일 중 90일"(무사증)인데 자동 변환이 긴 설명문으로 보고 비자 필요로 잘못 넣는 나라
+  PT: {
+    required: false,
+    stayDays: 90,
+    rawText: "180일 중 90일",
+    note: "180일 중 90일",
+  },
+  TR: {
+    required: false,
+    stayDays: 90,
+    rawText: "180일 중 90일",
+    note: "180일 중 90일",
+  },
   HK: {
     required: false,
     stayDays: 90,

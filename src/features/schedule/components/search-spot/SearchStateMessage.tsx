@@ -5,12 +5,14 @@ interface SearchStateMessageProps {
   isLoading: boolean;
   hasResults: boolean;
   hasSearchQuery: boolean;
+  error: string | null;
 }
 
 export default function SearchStateMessage({
   isLoading,
   hasResults,
   hasSearchQuery,
+  error,
 }: SearchStateMessageProps) {
   if (isLoading) {
     return (
@@ -23,12 +25,26 @@ export default function SearchStateMessage({
     );
   }
 
+  if (error) {
+    return (
+      <Box py={8} textAlign="center" role="alert">
+        <Text fontSize="sm" color={textColors.muted}>
+          {error}
+        </Text>
+      </Box>
+    );
+  }
+
   const showNoResults = !hasResults && hasSearchQuery;
   if (showNoResults) {
     return (
       <Box py={8} textAlign="center">
         <Text fontSize="sm" color={textColors.muted}>
           검색 결과가 없습니다
+        </Text>
+        <Text mt={1} fontSize="sm" color={textColors.muted}>
+          다른 이름으로 찾거나 분류를 전체로 바꿔보세요. 여행지 나라 안의 장소만
+          찾을 수 있어요.
         </Text>
       </Box>
     );

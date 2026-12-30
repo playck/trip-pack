@@ -53,15 +53,10 @@ export default function Calendar({
 
         onChange?.({
           startDate: startDate,
-          endDate: dayjs(start).isSame(startDate, "day") ? null : start,
+          endDate: start,
         });
         return;
       }
-    }
-
-    if (start && end && dayjs(start).isSame(dayjs(end), "day")) {
-      onChange?.({ startDate: null, endDate: null });
-      return;
     }
 
     onChange?.({ startDate: start, endDate: end });
