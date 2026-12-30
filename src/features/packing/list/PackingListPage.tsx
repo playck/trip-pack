@@ -55,6 +55,7 @@ export default function PackingListPage() {
 
   const { showScrollTop, scrollToTop } = useScrollToTop();
   const [showUncheckedOnly, setShowUncheckedOnly] = useState(false);
+  const [isBagView, setIsBagView] = useState(false);
 
   // 준비물 (progress 표시용)
   const { categories, error, progress } = useTripChecklist(tripId);
@@ -71,8 +72,15 @@ export default function PackingListPage() {
   // 처음 연 분류를 고정해, 마지막 짐을 체크하는 순간 다음 분류로 튀지 않게 한다
   const [initialTab] = useState(() => resolveTab(chips));
   const tab = resolveTab(chips, pickedTabs[tripId] ?? initialTab);
-  const selectTab = (key: string) =>
+  const selectTab = (key: string) => {
+    setIsBagView(false);
     setPickedTabs((prev) => ({ ...prev, [tripId]: key }));
+  };
+  /** 가방별 보기는 모든 짐을 다시 묶는 것이라 "전체"에서만 켜진다 */
+  const toggleBagView = () => {
+    selectTab(ALL_TAB);
+    setIsBagView(!isBagView);
+  };
 
   const packingRef = useRef<SectionHandle>(null);
   const shoppingRef = useRef<SectionHandle>(null);
@@ -98,7 +106,7 @@ export default function PackingListPage() {
       navigate({
         to: "/packing/category/$tripId",
         params: { tripId },
-        search: { category },
+        search: { category, add: true },
       });
       return;
     }
@@ -170,7 +178,16 @@ export default function PackingListPage() {
             )}
 
             <HStack justify="flex-end" gap={3} minH="32px" mb={-3}>
-              {tab === ALL_TAB && (
+              {categories.length > 0 && (
+                <Checkbox
+                  isChecked={isBagView}
+                  onChange={toggleBagView}
+                  label="가방별로 보기"
+                  minH="44px"
+                  size="md"
+                />
+              )}
+              {tab === ALL_TAB && !isBagView && (
                 <HStack
                   as="button"
                   gap={1}
@@ -203,6 +220,7 @@ export default function PackingListPage() {
               tripId={tripId}
               visibleCategoryId={visibleIdFor("packing", tab)}
               showUncheckedOnly={showUncheckedOnly}
+              isBagView={isBagView}
               countryCode={tripInfo.countryCode}
               startDate={tripInfo.startDate}
               categorySheet={sheets.category}
@@ -210,14 +228,14 @@ export default function PackingListPage() {
             <ShoppingSection
               ref={shoppingRef}
               tripId={tripId}
-              visibleCategoryId={visibleIdFor("shopping", tab)}
+              visibleCategoryId={isBagView ? null : visibleIdFor("shopping", tab)}
               showUncheckedOnly={showUncheckedOnly}
               categorySheet={sheets.shoppingCategory}
             />
             <TodoSection
               ref={todoRef}
               tripId={tripId}
-              visibleCategoryId={visibleIdFor("todo", tab)}
+              visibleCategoryId={isBagView ? null : visibleIdFor("todo", tab)}
               showUncheckedOnly={showUncheckedOnly}
               categorySheet={sheets.todoCategory}
             />

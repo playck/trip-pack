@@ -16,7 +16,8 @@ export function useListViewControls(categories: CategoryWithItems[]) {
   const toggleCategory = useCallback((categoryId: string) => {
     setExpandedCategories((prev) => ({
       ...prev,
-      [categoryId]: !prev[categoryId],
+      // 처음 보는 분류는 펼쳐져 있다
+      [categoryId]: !(prev[categoryId] ?? true),
     }));
   }, []);
 

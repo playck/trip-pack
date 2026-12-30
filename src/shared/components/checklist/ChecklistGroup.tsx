@@ -12,7 +12,8 @@ interface ChecklistGroupProps {
   total: number;
   isExpanded: boolean;
   onToggleExpand: () => void;
-  onEdit: () => void;
+  /** 없으면 "추가·편집" 버튼을 숨긴다 */
+  onEdit?: () => void;
   /** 보여줄 줄이 없을 때의 문구 */
   emptyText: string;
   isEmpty: boolean;
@@ -80,18 +81,20 @@ export default function ChecklistGroup({
             <Chevron size={18} />
           </Box>
         </Flex>
-        <Button
-          variant="ghost"
-          h="44px"
-          px={2}
-          fontSize="sm"
-          fontWeight="bold"
-          flexShrink={0}
-          colorPalette={colors.primary.palette}
-          onClick={onEdit}
-        >
-          추가·편집
-        </Button>
+        {onEdit && (
+          <Button
+            variant="ghost"
+            h="44px"
+            px={2}
+            fontSize="sm"
+            fontWeight="bold"
+            flexShrink={0}
+            colorPalette={colors.primary.palette}
+            onClick={onEdit}
+          >
+            추가·편집
+          </Button>
+        )}
       </Flex>
 
       {isExpanded && (
