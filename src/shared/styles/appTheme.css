@@ -3,7 +3,22 @@
  * 기본 테마는 Chakra 기본값 그대로라 여기 적지 않는다.
  * 테마 고르기 미리보기도 같은 속성을 감싸는 요소에 붙여 쓴다.
  */
+:root {
+  /* 고르는 칸(여행 만들기)의 바탕과 고른 모양. 테마마다 아래에서 바꾼다 */
+  --tp-card-bg: #ffffff;
+  --tp-card-line: var(--chakra-colors-gray-200);
+  --tp-card-radius: 16px;
+  --tp-button-radius: 14px;
+  --tp-gutter: 20px;
+  --tp-pick-bg: var(--chakra-colors-teal-50);
+  --tp-pick-fg: var(--chakra-colors-teal-700);
+  --tp-pick-line: var(--chakra-colors-teal-600);
+}
+
 [data-app-theme="art"] {
+  --tp-card-bg: #fffdf8;
+  --tp-card-radius: 18px;
+
   --chakra-colors-teal-50: #e9f4f1;
   --chakra-colors-teal-100: #d2e9e4;
   --chakra-colors-teal-200: #a9d4cc;
@@ -74,6 +89,10 @@ html:is([data-app-theme="card"], [data-app-theme="mono"], [data-app-theme="widge
 }
 
 [data-app-theme="card"] {
+  --tp-card-line: transparent;
+  --tp-card-radius: 20px;
+  --tp-button-radius: 16px;
+
   --chakra-colors-teal-50: #e6f6f3;
   --chakra-colors-teal-100: #cdebe6;
   --chakra-colors-teal-200: #a0d8cf;
@@ -115,6 +134,11 @@ html.light[data-app-theme="card"] {
 }
 
 [data-app-theme="mono"] {
+  --tp-button-radius: 999px;
+  --tp-pick-bg: #111111;
+  --tp-pick-fg: #ffffff;
+  --tp-pick-line: #111111;
+
   --chakra-colors-teal-50: #f5f5f5;
   --chakra-colors-teal-100: #ebebeb;
   --chakra-colors-teal-200: #d6d6d6;
@@ -152,6 +176,14 @@ html.light[data-app-theme="card"] {
 }
 
 [data-app-theme="widget"] {
+  --tp-card-line: transparent;
+  --tp-card-radius: 24px;
+  --tp-button-radius: 17px;
+  --tp-gutter: 14px;
+  --tp-pick-bg: #14211d;
+  --tp-pick-fg: #c9f26b;
+  --tp-pick-line: #14211d;
+
   --chakra-colors-teal-50: #eef7dc;
   --chakra-colors-teal-100: #dff3b3;
   --chakra-colors-teal-200: #c9f26b;
@@ -204,6 +236,7 @@ html.light[data-app-theme="widget"] {
   --chakra-colors-teal-muted: #3a4a44;
   --chakra-colors-teal-emphasized: #3a4a44;
   --chakra-colors-bg-muted: #33433d;
+  --tp-card-bg: #2b3a35;
   background: #14211d;
   color: #ffffff;
 }
