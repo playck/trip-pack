@@ -259,19 +259,19 @@ html.light[data-app-theme="card"] {
   --tp-teal-800: #14211d;
   --tp-teal-900: #0d1613;
 
-  --chakra-colors-gray-50: #f4f5f7;
-  --chakra-colors-gray-100: #eceef1;
-  --chakra-colors-gray-200: #e0e3e8;
-  --chakra-colors-gray-300: #c5cad1;
-  --chakra-colors-gray-400: #979ea7;
-  --chakra-colors-gray-500: #5a626b;
-  --chakra-colors-gray-600: #4c545d;
-  --chakra-colors-gray-700: #3a4149;
-  --chakra-colors-gray-800: #22292f;
+  --chakra-colors-gray-50: #f4f6f3;
+  --chakra-colors-gray-100: #edf0ec;
+  --chakra-colors-gray-200: #e0e4de;
+  --chakra-colors-gray-300: #c6cdc5;
+  --chakra-colors-gray-400: #98a199;
+  --chakra-colors-gray-500: #59635c;
+  --chakra-colors-gray-600: #4b554e;
+  --chakra-colors-gray-700: #39433d;
+  --chakra-colors-gray-800: #212a25;
   --chakra-colors-gray-900: #14211d;
 
   --tp-check-radius: 10px;
-  --tp-op-bg: #3a4149;
+  --tp-op-bg: #39433d;
   --tp-op-active-bg: #14211d;
   --tp-now-bg: #c9f26b;
   --tp-now-fg: #14211d;
@@ -281,10 +281,10 @@ html.light[data-app-theme="card"] {
   --tp-link-fg: #14211d;
 }
 html.light[data-app-theme="widget"] {
-  --chakra-colors-bg: #e4e7eb;
-  --tp-page-bg: #e4e7eb;
+  --chakra-colors-bg: #e4e8e3;
+  --tp-page-bg: #e4e8e3;
   --tp-page-tile: #ffffff;
-  --tp-page-tile-icon: #eceef1;
+  --tp-page-tile-icon: #edf0ec;
   --tp-header-line: transparent;
   --tp-field-bg: #ffffff;
 }
