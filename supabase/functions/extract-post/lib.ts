@@ -4,6 +4,19 @@ export const MAX_TEXT_LENGTH = 6000;
 export const MAX_PLACES = 40;
 const MAX_NAME_LENGTH = 100;
 const MAX_HINT_LENGTH = 200;
+const MAX_REASON_LENGTH = 80;
+const MAX_CITY_LENGTH = 40;
+
+export interface ExtractedPlace {
+  name: string;
+  hint: string | null;
+  /** 게시물이 이 장소를 추천한 이유 한 줄 */
+  reason: string | null;
+  /** ISO 3166-1 두 글자 국가 코드 */
+  country: string | null;
+  /** 한국어 도시 이름 */
+  city: string | null;
+}
 
 const INSTAGRAM_HOSTS = new Set([
   "instagram.com",
@@ -139,39 +152,80 @@ export function parseOgMeta(
   return null;
 }
 
-/** Gemini 응답을 믿지 않는다. 형식이 맞는 항목만 남기고 길이·개수를 자른다. */
-export function validatePlaces(
-  value: unknown,
-): { name: string; hint: string | null }[] {
+const cleanText = (value: unknown, maxLength: number): string | null =>
+  typeof value === "string" && value.trim()
+    ? value.trim().slice(0, maxLength)
+    : null;
+
+const cleanCountry = (value: unknown): string | null => {
+  const code = cleanText(value, 10)?.toUpperCase();
+  return code && /^[A-Z]{2}$/.test(code) ? code : null;
+};
+
+/** AI 응답을 믿지 않는다. 형식이 맞는 항목만 남기고 길이·개수를 자른다. */
+export function validatePlaces(value: unknown): ExtractedPlace[] {
   if (typeof value !== "object" || value === null) return [];
   const list = (value as { places?: unknown }).places;
   if (!Array.isArray(list)) return [];
 
   const seen = new Set<string>();
-  const result: { name: string; hint: string | null }[] = [];
+  const result: ExtractedPlace[] = [];
 
   for (const item of list) {
     if (typeof item !== "object" || item === null) continue;
-    const { name, hint } = item as { name?: unknown; hint?: unknown };
-    if (typeof name !== "string") continue;
+    const raw = item as Record<keyof ExtractedPlace, unknown>;
 
-    const cleanName = name.trim().slice(0, MAX_NAME_LENGTH);
+    const cleanName = cleanText(raw.name, MAX_NAME_LENGTH);
     if (!cleanName) continue;
 
     const dedupKey = cleanName.toLowerCase();
     if (seen.has(dedupKey)) continue;
     seen.add(dedupKey);
 
-    const cleanHint =
-      typeof hint === "string" && hint.trim()
-        ? hint.trim().slice(0, MAX_HINT_LENGTH)
-        : null;
-
-    result.push({ name: cleanName, hint: cleanHint });
+    result.push({
+      name: cleanName,
+      hint: cleanText(raw.hint, MAX_HINT_LENGTH),
+      reason: cleanText(raw.reason, MAX_REASON_LENGTH),
+      country: cleanCountry(raw.country),
+      city: cleanText(raw.city, MAX_CITY_LENGTH),
+    });
     if (result.length === MAX_PLACES) break;
   }
 
   return result;
+}
+
+const nameKey = (name: string) => name.trim().toLowerCase();
+
+/**
+ * 다시 뽑은 결과를 지금 목록에 합친다.
+ * 이름이 같으면 id 와 확정한 위치를 지키고, 이번에 안 나온 장소라도 위치를 확정했으면 남긴다.
+ */
+export function mergePlaces(
+  current: unknown,
+  extracted: ExtractedPlace[],
+  createId: () => string,
+): (Record<string, unknown> & { name: string })[] {
+  const existing = (Array.isArray(current) ? current : []).filter(
+    (item): item is Record<string, unknown> & { name: string } =>
+      typeof item === "object" && item !== null && typeof item.name === "string",
+  );
+  const byName = new Map(existing.map((item) => [nameKey(item.name), item]));
+  const extractedNames = new Set(extracted.map((item) => nameKey(item.name)));
+
+  return [
+    ...extracted.map((item) => {
+      const kept = byName.get(nameKey(item.name));
+      return {
+        id: kept?.id ?? createId(),
+        ...item,
+        place: kept?.place ?? null,
+      };
+    }),
+    ...existing.filter(
+      (item) => item.place && !extractedNames.has(nameKey(item.name)),
+    ),
+  ];
 }
 
 export const SYSTEM_PROMPT = `너는 여행 게시물에서 방문할 수 있는 장소를 뽑는 도구다.
@@ -181,12 +235,14 @@ export const SYSTEM_PROMPT = `너는 여행 게시물에서 방문할 수 있는
 - 실제로 방문할 수 있는 곳만 뽑는다: 식당, 카페, 가게, 숙소, 관광지, 공원, 시장, 건물, 거리.
 - 음식 이름, 메뉴, 상품, 도시나 나라 이름만 있는 것은 뽑지 않는다.
 - name 은 게시물에 적힌 그대로 쓴다. 원어나 영문이 함께 적혀 있으면 괄호까지 포함한다.
-- hint 는 그 장소를 지도에서 찾는 데 쓸 단서다. 게시물에 주소가 있으면 주소, 없으면 동네와 도시. 알 수 없으면 null.
+- hint 는 그 장소를 지도에서 찾는 데 쓸 단서다. 게시물에 주소가 있으면 주소, 없으면 동네와 도시만 쓴다. "주소 미기재" 같은 설명은 쓰지 않는다. 알 수 없으면 null.
+- reason 은 게시물이 이 장소를 추천한 이유나 꼭 해 볼 것(대표 메뉴, 볼거리)을 한국어 한 줄, 40자 안으로 쓴다. 게시물에 적힌 내용만 쓰고, 없으면 null.
+- country 는 장소가 있는 나라의 ISO 3166-1 두 글자 코드(JP, KR, FR), city 는 도시의 한국어 이름(도쿄, 오사카). 게시물 내용으로 알 수 없으면 null.
 - 같은 장소는 한 번만 넣는다. 최대 ${MAX_PLACES}곳.
 - 장소가 없으면 빈 배열을 돌려준다.
 
 반드시 이 JSON 형식으로만 답한다:
-{"places":[{"name":"...","hint":"..."}]}`;
+{"places":[{"name":"...","hint":"...","reason":"...","country":"JP","city":"..."}]}`;
 
 export function buildPrompt(text: string): string {
   return `<post>\n${text.slice(0, MAX_TEXT_LENGTH)}\n</post>`;

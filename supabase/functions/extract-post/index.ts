@@ -1,5 +1,6 @@
 // 인스타 게시물 링크 → 캡션 → 장소 이름 → saved_posts 저장.
 // { action: "refresh", postId } 로 부르면 만료된 썸네일 주소만 다시 받아 덮어쓴다.
+// { action: "reextract", postId } 는 저장된 캡션에서 장소를 다시 뽑는다(하루 추출 한도에 포함).
 // 순수 로직은 lib.ts 에 있고 여기는 입출력만 다룬다.
 //
 // 필요한 시크릿: ANTHROPIC_API_KEY.
@@ -9,7 +10,9 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@1";
 import {
   buildPrompt,
+  type ExtractedPlace,
   isThumbnailExpired,
+  mergePlaces,
   parseInstagramUrl,
   parseOgMeta,
   SYSTEM_PROMPT,
@@ -44,8 +47,11 @@ const PLACES_FORMAT = {
           properties: {
             name: { type: "string" },
             hint: { anyOf: [{ type: "string" }, { type: "null" }] },
+            reason: { anyOf: [{ type: "string" }, { type: "null" }] },
+            country: { anyOf: [{ type: "string" }, { type: "null" }] },
+            city: { anyOf: [{ type: "string" }, { type: "null" }] },
           },
-          required: ["name", "hint"],
+          required: ["name", "hint", "reason", "country", "city"],
           additionalProperties: false,
         },
       },
@@ -94,9 +100,7 @@ async function fetchPostMeta(
 }
 
 /** null = 호출 실패. 빈 배열 = 장소 없음. */
-async function extractPlaces(
-  text: string,
-): Promise<{ name: string; hint: string | null }[] | null> {
+async function extractPlaces(text: string): Promise<ExtractedPlace[] | null> {
   if (!ANTHROPIC_API_KEY) {
     console.error("ANTHROPIC_API_KEY not configured");
     return null;
@@ -160,7 +164,7 @@ Deno.serve(async (req) => {
     global: { headers: { Authorization: authHeader } },
   });
 
-  if (body.action === "refresh") {
+  if (body.action === "refresh" || body.action === "reextract") {
     if (typeof body.postId !== "string" || !UUID.test(body.postId)) {
       return json({ ok: false, code: "NOT_FOUND" });
     }
@@ -171,10 +175,48 @@ Deno.serve(async (req) => {
       .eq("id", body.postId)
       .maybeSingle();
     if (postError) {
-      console.error("refresh lookup failed", postError);
+      console.error("post lookup failed", postError);
       return json({ error: "internal" }, 500);
     }
     if (!post) return json({ ok: false, code: "NOT_FOUND" });
+
+    if (body.action === "reextract") {
+      if (!post.caption) return json({ ok: true, post, extraction: "empty" });
+
+      const { data: canExtract, error: extractUsageError } = await admin.rpc(
+        "bump_saved_post_usage",
+        { p_user_id: user.id, p_limit: DAILY_LIMIT },
+      );
+      if (extractUsageError) {
+        console.error("usage bump failed", extractUsageError);
+        return json({ error: "internal" }, 500);
+      }
+      if (!canExtract) return json({ ok: false, code: "DAILY_LIMIT" });
+
+      const extracted = await extractPlaces(post.caption);
+      if (extracted === null) {
+        return json({ ok: true, post, extraction: "failed" });
+      }
+      // 이번에 못 찾았으면 지금 목록을 그대로 둔다.
+      if (extracted.length === 0) {
+        return json({ ok: true, post, extraction: "empty" });
+      }
+
+      const { data: merged, error: mergeError } = await asUser
+        .from("saved_posts")
+        .update({
+          places: mergePlaces(post.places, extracted, () => crypto.randomUUID()),
+        })
+        .eq("id", post.id)
+        .select("*")
+        .maybeSingle();
+      if (mergeError) {
+        console.error("reextract update failed", mergeError);
+        return json({ error: "internal" }, 500);
+      }
+      if (!merged) return json({ ok: false, code: "NOT_FOUND" });
+      return json({ ok: true, post: merged, extraction: "ok" });
+    }
 
     // 아직 유효한 주소면 인스타에 묻지 않는다. 게시물당 며칠에 한 번만 요청이 나간다.
     if (!isThumbnailExpired(post.thumbnail_url, Math.floor(Date.now() / 1000))) {
@@ -256,24 +298,14 @@ Deno.serve(async (req) => {
   }
 
   let extraction: "ok" | "empty" | "failed" = "empty";
-  let places: {
-    id: string;
-    name: string;
-    hint: string | null;
-    place: null;
-  }[] = [];
+  let places: ReturnType<typeof mergePlaces> = [];
 
   if (caption) {
     const names = await extractPlaces(caption);
     if (names === null) {
       extraction = "failed";
     } else {
-      places = names.map((item) => ({
-        id: crypto.randomUUID(),
-        name: item.name,
-        hint: item.hint,
-        place: null,
-      }));
+      places = mergePlaces([], names, () => crypto.randomUUID());
       extraction = places.length > 0 ? "ok" : "empty";
     }
   }

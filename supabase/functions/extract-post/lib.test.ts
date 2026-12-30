@@ -4,6 +4,7 @@ import {
   isThumbnailExpired,
   MAX_PLACES,
   MAX_TEXT_LENGTH,
+  mergePlaces,
   parseInstagramUrl,
   parseOgMeta,
   sanitizeThumbnailUrl,
@@ -126,7 +127,23 @@ describe("parseOgMeta", () => {
   });
 });
 
+const EMPTY = { hint: null, reason: null, country: null, city: null };
+
 describe("validatePlaces", () => {
+  it("이유·나라·도시를 정제하고 두 글자가 아닌 나라 코드는 버린다", () => {
+    expect(
+      validatePlaces({
+        places: [
+          { name: "이치란", reason: " 돈코츠 라멘 ", country: "jp", city: "후쿠오카" },
+          { name: "루브르", reason: "", country: "France", city: 3 },
+        ],
+      }),
+    ).toEqual([
+      { ...EMPTY, name: "이치란", reason: "돈코츠 라멘", country: "JP", city: "후쿠오카" },
+      { ...EMPTY, name: "루브르" },
+    ]);
+  });
+
   it("이름과 단서를 다듬어 돌려준다", () => {
     expect(
       validatePlaces({
@@ -137,9 +154,9 @@ describe("validatePlaces", () => {
         ],
       }),
     ).toEqual([
-      { name: "글리치 커피 오사카", hint: "Nakanoshima, Osaka" },
-      { name: "코스시", hint: null },
-      { name: "잇타이칸", hint: null },
+      { ...EMPTY, name: "글리치 커피 오사카", hint: "Nakanoshima, Osaka" },
+      { ...EMPTY, name: "코스시" },
+      { ...EMPTY, name: "잇타이칸" },
     ]);
   });
 
@@ -155,7 +172,7 @@ describe("validatePlaces", () => {
           null,
         ],
       }),
-    ).toEqual([{ name: "Mel Coffee", hint: null }]);
+    ).toEqual([{ ...EMPTY, name: "Mel Coffee" }]);
   });
 
   it("최대 개수와 길이를 지킨다", () => {
@@ -216,5 +233,35 @@ describe("isThumbnailExpired", () => {
     expect(isThumbnailExpired("https://scontent.cdninstagram.com/a.jpg", 0)).toBe(true);
     expect(isThumbnailExpired("https://scontent.cdninstagram.com/a.jpg?oe=zz", 0)).toBe(true);
     expect(isThumbnailExpired("not a url", 0)).toBe(true);
+  });
+});
+
+describe("mergePlaces", () => {
+  const extracted = [
+    { ...EMPTY, name: "이치란", country: "JP" },
+    { ...EMPTY, name: "새 가게" },
+  ];
+
+  it("같은 이름은 id 와 확정 위치를 지키고 새 정보를 더한다", () => {
+    const place = { placeId: "g1", name: "이치란" };
+    const [kept, added] = mergePlaces(
+      [{ id: "a", name: "이치란 ", hint: null, place }],
+      extracted,
+      () => "new",
+    );
+    expect(kept).toMatchObject({ id: "a", country: "JP", place });
+    expect(added).toMatchObject({ id: "new", name: "새 가게", place: null });
+  });
+
+  it("이번에 안 나온 장소는 확정한 것만 남긴다", () => {
+    const merged = mergePlaces(
+      [
+        { id: "a", name: "확정", place: { placeId: "g1" } },
+        { id: "b", name: "미확정", place: null },
+      ],
+      extracted,
+      () => "new",
+    );
+    expect(merged.map((item) => item.name)).toEqual(["이치란", "새 가게", "확정"]);
   });
 });
