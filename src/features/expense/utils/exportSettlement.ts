@@ -1,9 +1,17 @@
 import type { TripBasicInfo } from "../types";
 
+export interface NamedTransfer {
+  from: string;
+  to: string;
+  amount: number;
+}
+
 interface ExportSettlementParams {
   tripInfo: TripBasicInfo;
   totalAmount: number;
   memberCount: number;
+  transfers: NamedTransfer[];
+  excludedAmount: number;
   myPersonalAmount: number;
   myEstimatedTotal: number;
   exchangeRate?: number;
@@ -31,6 +39,8 @@ export function formatSettlementToText(
     tripInfo,
     totalAmount,
     memberCount,
+    transfers,
+    excludedAmount,
     myPersonalAmount,
     myEstimatedTotal,
     exchangeRate = 0,
@@ -51,6 +61,17 @@ export function formatSettlementToText(
   if (memberCount > 0) {
     text += `👥 분담 멤버: ${memberCount}명\n`;
     text += `💸 1인당 평균: ${fmt(perPerson)}\n`;
+  }
+  if (transfers.length > 0) {
+    // 실제로 보낼 돈이라 현지 통화로 보는 중이어도 원화로 적는다
+    text += `\n📮 보낼 돈\n`;
+    transfers.forEach(({ from, to, amount }) => {
+      text += ` • ${from} → ${to}: ${amount.toLocaleString()}원\n`;
+    });
+    text += `(경비를 적은 사람이 낸 것으로 계산했어요)\n`;
+    if (excludedAmount > 0) {
+      text += `(지금 일행이 아닌 사람이 적은 ${excludedAmount.toLocaleString()}원은 뺐어요)\n`;
+    }
   }
   if (myPersonalAmount > 0) {
     text += `\n🔖 내 개인 지출: ${fmt(myPersonalAmount)}\n`;

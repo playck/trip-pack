@@ -215,7 +215,7 @@ export default function ExpensePage() {
               navigate({ to: "/expense/settlement/$tripId", params: { tripId } })
             }
           >
-            1인당 금액과 지출 분석
+            정산과 지출 분석
             <ChevronRight size={20} />
           </Button>
         </PullToRefresh>

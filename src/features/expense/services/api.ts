@@ -41,6 +41,8 @@ export interface UpdateExpenseParams {
   memo?: string | null;
   scheduleId?: string | null;
   isPersonal?: boolean;
+  expenseDate?: string;
+  dayNumber?: number;
 }
 
 // 경비 추가
@@ -121,6 +123,11 @@ export async function updateExpense(
 
   if (params.isPersonal !== undefined) {
     updateData.is_personal = params.isPersonal;
+  }
+
+  if (params.expenseDate !== undefined && params.dayNumber !== undefined) {
+    updateData.expense_date = params.expenseDate;
+    updateData.day_number = params.dayNumber;
   }
 
   const { data, error } = await supabase

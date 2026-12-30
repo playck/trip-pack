@@ -5,6 +5,7 @@ import {
   type UpdateExpenseParams,
   type ExpenseRow,
 } from "./api";
+import { compareExpenseRows } from "./useCreateExpense";
 
 interface UseUpdateExpenseOptions {
   tripId: string;
@@ -25,9 +26,9 @@ export function useUpdateExpense(options: UseUpdateExpenseOptions) {
         ["tripExpenses", tripId],
         (prev) =>
           prev
-            ? prev.map((row) =>
-                row.id === updatedRow.id ? updatedRow : row,
-              )
+            ? prev
+                .map((row) => (row.id === updatedRow.id ? updatedRow : row))
+                .sort(compareExpenseRows)
             : prev,
       );
       toaster.create({
