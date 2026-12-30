@@ -29,9 +29,9 @@ export default function Header({
       as="header"
       w="full"
       h={`${HEADER_HEIGHT}px`}
-      bg="bg.panel"
+      bg="var(--tp-page-bg, {colors.bg.panel})"
       borderBottomWidth="1px"
-      borderColor="border.muted"
+      borderColor="var(--tp-header-line, {colors.border.muted})"
       position="sticky"
       top="0"
       zIndex="sticky"

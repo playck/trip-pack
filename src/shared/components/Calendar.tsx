@@ -267,7 +267,7 @@ const CalendarStyle = (selectedDateColor: string) => css`
   .react-datepicker__header {
     padding-top: 0;
     padding-bottom: 0;
-    background-color: var(--chakra-colors-bg);
+    background-color: transparent;
     border-bottom: none;
 
     .date__name-wrap {
@@ -418,6 +418,15 @@ const CalendarStyle = (selectedDateColor: string) => css`
     &:after {
       right: 50%;
     }
+  }
+
+  // 바꿀 수 없는 시작일(이미 떠난 여행)도 어느 날인지 읽혀야 한다
+  .react-datepicker__day--disabled.react-datepicker__day--range-start:not(
+      .react-datepicker__day--outside-month
+    )
+    .day-text {
+    background: ${selectedDateColor} !important;
+    color: white !important;
   }
 
   @media screen and (max-width: 500px) {

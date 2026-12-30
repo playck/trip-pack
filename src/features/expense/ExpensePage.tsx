@@ -10,7 +10,6 @@ import PullToRefresh from "@/shared/components/PullToRefresh";
 import DayTabs from "@/shared/components/DayTabs";
 import HeaderIconButton from "@/shared/components/layout/HeaderIconButton";
 import TripInfoHeader from "@/shared/components/layout/TripInfoHeader";
-import { colors } from "@/shared/constants/colors";
 import { formatTripDateRange } from "@/shared/utiles/date";
 import { buildDayTabs } from "@/shared/utiles/dayTabs";
 import FloatingAddButton from "@/shared/components/FloatingAddButton";
@@ -207,8 +206,8 @@ export default function ExpensePage() {
             h="52px"
             justifyContent="space-between"
             borderRadius="2xl"
-            variant="subtle"
-            colorPalette={colors.primary.palette}
+            bg="var(--tp-link-bg)"
+            color="var(--tp-link-fg)"
             fontSize="md"
             fontWeight="bold"
             onClick={() =>

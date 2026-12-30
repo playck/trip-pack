@@ -4,6 +4,7 @@ import ExpenseItem from "./ExpenseItem";
 import type { ExpenseItemData } from "../types";
 import { useTripCurrency } from "../hooks/useTripCurrency";
 import { showLocalCurrencyAtom } from "../store/currencyStore";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface ExpenseListProps {
   expenses: ExpenseItemData[];
@@ -31,14 +32,7 @@ export default function ExpenseList({
   }
 
   return (
-    <Box
-      bg="white"
-      borderRadius="2xl"
-      borderWidth="1px"
-      borderColor="gray.200"
-      pl={3}
-      pr={readOnly ? 3 : 1}
-    >
+    <Box {...cardSurface} pl={3} pr={readOnly ? 3 : 1}>
       {expenses.map((expense, index) => (
         <ExpenseItem
           key={expense.id}

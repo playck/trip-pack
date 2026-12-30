@@ -18,13 +18,13 @@ const variantStyles: Record<
 > = {
   digit: { bg: "gray.100", color: "gray.800" },
   operator: {
-    bg: "orange.400",
+    bg: "var(--tp-op-bg, {colors.orange.600})",
     color: "white",
-    activeBg: "orange.600",
+    activeBg: "var(--tp-op-active-bg, {colors.orange.800})",
     activeColor: "white",
   },
   action: { bg: "gray.200", color: "gray.600" },
-  equal: { bg: colors.primary.palette, color: "white" },
+  equal: { bg: colors.primary.solid, color: "white" },
 };
 
 export default function CalculatorButton({

@@ -12,7 +12,6 @@ import {
 import { Plus, StickyNote, Edit, Plane, PlaneLanding } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  colors,
   borderColors,
   textColors,
   hexColors,
@@ -39,6 +38,8 @@ interface DayScheduleCardProps {
   date: string;
   formattedDate: string;
   isToday?: boolean;
+  /** 하루만 보는 중. 여러 날이 이어지면 추가 버튼을 옅게 해 날짜와 장소가 먼저 보이게 한다 */
+  isOnlyDay?: boolean;
   onAddSchedule?: () => void;
   onAddMemo?: () => void;
   startDate?: string;
@@ -53,6 +54,7 @@ export default function DayScheduleCard({
   dayNumber,
   formattedDate,
   isToday = false,
+  isOnlyDay = false,
   onAddSchedule,
   onAddMemo,
   startDate,
@@ -185,7 +187,8 @@ export default function DayScheduleCard({
               <Badge
                 size="sm"
                 alignSelf="center"
-                colorPalette={colors.primary.palette}
+                bg="var(--tp-now-bg)"
+                color="var(--tp-now-fg)"
               >
                 오늘
               </Badge>
@@ -267,8 +270,8 @@ export default function DayScheduleCard({
             fontSize="md"
             fontWeight="bold"
             borderRadius="xl"
-            variant="subtle"
-            colorPalette={colors.primary.palette}
+            bg={isOnlyDay ? "var(--tp-add-bg)" : "var(--tp-link-bg)"}
+            color={isOnlyDay ? "var(--tp-add-fg)" : "var(--tp-link-fg)"}
             onClick={onAddSchedule}
           >
             <Plus size={18} />
@@ -317,7 +320,7 @@ export default function DayScheduleCard({
 
 const TimelineLoading = () => (
   <Box p={6} textAlign="center">
-    <Text fontSize="sm" color={textColors.subtle}>
+    <Text fontSize="sm" color={textColors.muted}>
       일정을 불러오고 있어요...
     </Text>
   </Box>

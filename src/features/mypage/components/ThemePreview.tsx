@@ -13,7 +13,7 @@ const PLAIN_PREVIEW: Record<
 > = {
   card: { bg: "#F2F4F6", panel: "#FFFFFF", text: "#191F28", sub: "#5F6B7A", check: "#08806F", mark: "#FFFFFF" },
   mono: { bg: "#FFFFFF", panel: "#FFFFFF", text: "#111111", sub: "#666666", check: "#111111", mark: "#FFFFFF" },
-  widget: { bg: "#EEF1EC", panel: "#14211D", text: "#FFFFFF", sub: "#B4C0B9", check: "#C9F26B", mark: "#14211D" },
+  widget: { bg: "#E4E7EB", panel: "#14211D", text: "#FFFFFF", sub: "#B4C0B9", check: "#C9F26B", mark: "#14211D" },
 };
 
 /** 그림 없는 테마 미리보기: 짐 목록 머리와 체크 줄 하나. */

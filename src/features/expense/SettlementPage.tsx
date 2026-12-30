@@ -39,6 +39,7 @@ import {
 } from "./utils/reportAggregations";
 import CategoryReportCard from "./components/CategoryReportCard";
 import DailyTrendCard from "./components/DailyTrendCard";
+import { cardSurface } from "@/shared/constants/surface";
 
 export default function SettlementPage() {
   const { tripId } = useParams({ from: "/expense/settlement/$tripId" });
@@ -166,10 +167,7 @@ export default function SettlementPage() {
       <VStack align="stretch" gap={3} pb={4}>
         {/* 공동 경비 총액 */}
         <Box
-          bg="white"
-          border="1px solid"
-          borderColor="gray.200"
-          borderRadius="xl"
+          {...cardSurface}
           p={4}
         >
           <Flex justify="space-between" align="center">
@@ -224,10 +222,7 @@ export default function SettlementPage() {
 
         {/* 분담 멤버 수 */}
         <Box
-          bg="white"
-          border="1px solid"
-          borderColor="gray.200"
-          borderRadius="xl"
+          {...cardSurface}
           p={4}
         >
           <Flex justify="space-between" align="center">
@@ -302,10 +297,7 @@ export default function SettlementPage() {
 
             {/* 내 개인 지출 */}
             <Box
-              bg="white"
-              border="1px solid"
-              borderColor="gray.200"
-              borderRadius="xl"
+              {...cardSurface}
               p={4}
             >
               <Flex justify="space-between" align="center">
