@@ -48,6 +48,8 @@ const DEFAULT_CENTER: Location = { lat: 37.5665, lng: 126.978 };
 const DEFAULT_MARKERS: MapMarker[] = [];
 const DEFAULT_ROUTES: DayRoute[] = [];
 
+const HAS_MOUSE = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
 export default function GoogleMapView({
   center = DEFAULT_CENTER,
   zoom = 12,
@@ -95,7 +97,10 @@ export default function GoogleMapView({
         id="schedule-map"
         defaultCenter={center}
         defaultZoom={zoom}
-        gestureHandling="greedy"
+        // 마우스를 쓰는 창에서는 휠이 지도에 잡혀 화면이 안 내려가므로, 큰 화면 지도에서만 바로 확대한다
+        gestureHandling={
+          HAS_MOUSE && !isFullScreen ? "cooperative" : "greedy"
+        }
         disableDefaultUI={true}
         fullscreenControl={false}
         zoomControl={false}

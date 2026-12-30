@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Box, Button, Flex, IconButton, VStack } from "@chakra-ui/react";
 import { Plus, X } from "lucide-react";
 import { colors } from "@/shared/constants/colors";
+import { FIXED_RIGHT, PAGE_MAX_WIDTH } from "@/shared/constants/layout";
 import { useAppTheme } from "@/shared/hooks/useAppTheme";
 import FloatingMenuList, { type FloatingMenuItem } from "./FloatingMenuList";
 export type { FloatingMenuItem };
@@ -54,6 +55,8 @@ export default function FloatingAddButton({
           position="fixed"
           left={0}
           right={0}
+          mx="auto"
+          maxW={`${PAGE_MAX_WIDTH}px`}
           bottom={0}
           zIndex={998}
           pl={4}
@@ -88,7 +91,7 @@ export default function FloatingAddButton({
       <VStack
         position="fixed"
         bottom={bottomOffset}
-        right={6}
+        right={FIXED_RIGHT}
         zIndex={999}
         gap={3}
         align="center"
