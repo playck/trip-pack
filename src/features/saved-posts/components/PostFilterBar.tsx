@@ -1,5 +1,6 @@
 import { Box, Button, HStack, Input, VStack } from "@chakra-ui/react";
 import { Search } from "lucide-react";
+import ScrollRow from "@/shared/components/ScrollRow";
 import { textColors } from "@/shared/constants/colors";
 
 interface PostFilterBarProps {
@@ -50,14 +51,8 @@ export default function PostFilterBar({
 
       {/* 나라가 하나뿐이면 고를 것이 없다. */}
       {countries.length > 1 && (
-        <Box
-          overflowX="auto"
-          css={{
-            scrollbarWidth: "none",
-            "&::-webkit-scrollbar": { display: "none" },
-          }}
-        >
-          <HStack gap={2} minW="max-content">
+        <ScrollRow selected={selectedCountry ?? "all"}>
+          <HStack gap={2} w="max-content">
             {options.map(({ code, label }) => {
               const isSelected = code === selectedCountry;
               return (
@@ -76,7 +71,7 @@ export default function PostFilterBar({
               );
             })}
           </HStack>
-        </Box>
+        </ScrollRow>
       )}
     </VStack>
   );
