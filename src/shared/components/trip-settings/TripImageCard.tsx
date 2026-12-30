@@ -39,6 +39,8 @@ export default function TripImageCard({
       w="full"
       borderRadius="xl"
       aspectRatio="2.5 / 1"
+      // 낮은 창에서 눌려 사라지지 않고 목록이 스크롤되게
+      flexShrink={0}
       overflow="hidden"
       mb={4}
     >

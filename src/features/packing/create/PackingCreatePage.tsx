@@ -157,9 +157,18 @@ export default function PackingCreatePage() {
     return <StepContainer title={current.title}>{current.body}</StepContainer>;
   }, [step]);
 
+  // CTA 는 여행유형 단계에 고정
+  const showStartActions = step === Step.TRIP_TYPE && hasTemplates;
+
   return (
     <PageLayout>
-      <Container maxW="100%" pt={6} px={1}>
+      <Container
+        maxW="100%"
+        pt={6}
+        // 아래에 고정된 버튼 높이만큼 비워야 낮은 창에서도 끝까지 스크롤된다
+        pb={showStartActions ? "180px" : "120px"}
+        px={1}
+      >
         <StepIndicator
           count={totalSteps}
           currentStep={step === Step.LOADING ? totalSteps : currentIndex}
@@ -169,8 +178,7 @@ export default function PackingCreatePage() {
         />
 
         {step !== Step.LOADING &&
-          // CTA 는 여행유형 단계에 고정
-          (step === Step.TRIP_TYPE && hasTemplates ? (
+          (showStartActions ? (
             <CreateStartActions
               templates={(templates ?? []) as ChecklistTemplateWithCategories[]}
               onStartAuto={handleNextStep}
