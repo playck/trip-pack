@@ -1,6 +1,7 @@
 import { Box, Flex, HStack, Text, VStack } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
 import { colors } from "@/shared/constants/colors";
+import { cardSurface } from "@/shared/constants/surface";
 import type { Settlement } from "../utils/settlement";
 
 interface SettlementTransferCardProps {
@@ -17,10 +18,7 @@ export default function SettlementTransferCard({
     <Box
       as="section"
       aria-label="보낼 돈"
-      bg="white"
-      border="1px solid"
-      borderColor="gray.200"
-      borderRadius="xl"
+      {...cardSurface}
       p={4}
     >
       <Text as="h2" fontSize="md" fontWeight="bold" color="gray.900">

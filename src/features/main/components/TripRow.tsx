@@ -12,7 +12,7 @@ import { getTripStatus } from "../utils/tripStatus";
 const ROW_STYLE = {
   card: { px: 5, py: 4, bg: "white", borderRadius: "24px" },
   mono: { py: 4, borderTopWidth: "1px", borderColor: "gray.200" },
-  widget: { px: 5, py: 4, bg: "#D5E4FF", borderRadius: "28px" },
+  widget: { px: 5, py: 4, bg: "white", borderRadius: "28px" },
 } as const;
 
 /** 그림 없는 테마의 "다른 여행" 한 줄. */
@@ -84,7 +84,7 @@ export default function TripRow({ trip }: { trip: Trip }) {
               flex={1}
               h="40px"
               borderRadius={plain === "mono" ? "full" : "xl"}
-              bg={plain === "widget" ? "whiteAlpha.700" : "gray.100"}
+              bg="gray.100"
               color="gray.800"
               fontWeight="semibold"
             >

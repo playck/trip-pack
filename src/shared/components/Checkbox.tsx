@@ -55,14 +55,18 @@ export default function Checkbox({
         alignItems="center"
         justifyContent="center"
         borderWidth="2px"
-        borderColor={isChecked ? `${colorScheme}.500` : "gray.400"}
-        borderRadius="md"
-        bg={isChecked ? `${colorScheme}.500` : "white"}
+        borderColor={isChecked ? `${colorScheme}.solid` : "gray.400"}
+        borderRadius="var(--tp-check-radius-sm, 6px)"
+        bg={isChecked ? `${colorScheme}.solid` : "white"}
         transition="all 0.15s ease"
         flexShrink={0}
       >
         {isChecked && (
-          <CheckIcon size={iconSize} color="white" strokeWidth={3} />
+          <CheckIcon
+            size={iconSize}
+            color="var(--tp-check-mark, white)"
+            strokeWidth={3}
+          />
         )}
       </Box>
 

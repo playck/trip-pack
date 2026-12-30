@@ -64,7 +64,7 @@ export default function ParkingStatusContent({
     <VStack align="stretch" gap={1.5} pb={6}>
       {/* 기준 시각 + 새로고침 (오른쪽 정렬, 컴팩트) */}
       <HStack justify="flex-end" align="center" gap={1} mt={-1}>
-        <Text fontSize="xs" color={textColors.subtle}>
+        <Text fontSize="xs" color={textColors.muted}>
           {updatedAt ? `${updatedAt} 기준` : "실시간 현황"}
         </Text>
         <IconButton
@@ -85,7 +85,7 @@ export default function ParkingStatusContent({
       </HStack>
 
       {emptyMessage && (
-        <Text fontSize="sm" color={textColors.subtle} textAlign="center" py={6}>
+        <Text fontSize="sm" color={textColors.muted} textAlign="center" py={6}>
           {emptyMessage}
         </Text>
       )}
@@ -207,7 +207,7 @@ function ParkingGroupRow({ group }: { group: ParkingGroup }) {
           transition="width 0.3s ease-in-out"
         />
       </Box>
-      <Text fontSize="xs" color={textColors.subtle} mt={1}>
+      <Text fontSize="xs" color={textColors.muted} mt={1}>
         잔여 {group.available.toLocaleString("ko-KR")}면 / 총{" "}
         {group.total.toLocaleString("ko-KR")}면
       </Text>

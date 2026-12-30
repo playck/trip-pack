@@ -16,6 +16,7 @@ import { formatAmount } from "../utils/helper";
 import { useUpdateTripBudget } from "../services";
 import ExpenseSummaryItem from "./ExpenseSummaryItem";
 import SetBudgetModal from "./SetBudgetModal";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface ExpenseSummaryCardProps {
   totalAmount: number;
@@ -76,10 +77,7 @@ export default function ExpenseSummaryCard({
   return (
     <>
       <Box
-        bg="white"
-        borderRadius="xl"
-        border="1px solid"
-        borderColor="gray.200"
+        {...cardSurface}
         overflow="hidden"
       >
         {/* 헤더 */}
@@ -100,9 +98,9 @@ export default function ExpenseSummaryCard({
               bg={hasBudget ? `${colors.primary.palette}.50` : "white"}
             >
               {hasBudget ? (
-                <Wallet size={20} color={colors.primary.palette} />
+                <Wallet size={20} color={colors.primary.hex[600]} />
               ) : (
-                <TrendingUp size={20} color={colors.primary.palette} />
+                <TrendingUp size={20} color={colors.primary.hex[600]} />
               )}
             </Box>
 
@@ -174,7 +172,7 @@ export default function ExpenseSummaryCard({
               <Box
                 h="full"
                 w={`${usagePercent}%`}
-                bg={isOverBudget ? errorColor : colors.primary.palette}
+                bg={isOverBudget ? errorColor : colors.primary.solid}
                 transition="width 0.3s ease"
               />
             </Box>

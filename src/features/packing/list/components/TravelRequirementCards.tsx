@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { Box, VStack, useDisclosure } from "@chakra-ui/react";
 
-import { borderColors } from "@/shared/constants/colors";
 import { BAGGAGE_POLICY_BY_AIR } from "@/shared/data/baggagePolicyByAir";
 import {
   getEntryDeclaration,
@@ -24,6 +23,7 @@ import { getTripCountdown } from "../utils/tripCountdown";
 import AirlineBaggagePolicySheet from "./AirlineBaggagePolicySheet";
 import EntryInfoSheet from "./EntryInfoSheet";
 import RequirementRow, { RequirementValue } from "./RequirementRow";
+import { cardSurface } from "@/shared/constants/surface";
 
 const compactBaggageText = (value: string) => {
   const paren = value.match(/\(([^)]*)\)/)?.[1];
@@ -187,13 +187,7 @@ export default function TravelRequirementCards({
 
   return (
     <>
-      <Box
-        borderWidth="1px"
-        borderColor={borderColors.default}
-        borderRadius="lg"
-        bg="white"
-        overflow="hidden"
-      >
+      <Box {...cardSurface} overflow="hidden">
         {visa && (
           <RequirementRow label="비자" onClick={visaSheet.onOpen}>
             <RequirementValue

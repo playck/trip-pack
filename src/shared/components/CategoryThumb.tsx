@@ -41,10 +41,11 @@ export default function CategoryThumb({
   size = 48,
 }: CategoryThumbProps) {
   const { theme } = useAppTheme();
-  const [bg, color] = (theme === "card" && art && TINT[art]) || [
-    "teal.50",
-    "teal.700",
-  ];
+  // 위젯 테마의 라임색은 "지금"만 뜻하므로 아이콘 바탕에는 쓰지 않는다
+  const [bg, color] =
+    theme === "widget"
+      ? ["gray.100", "gray.900"]
+      : (theme === "card" && art && TINT[art]) || ["teal.50", "teal.700"];
 
   if (theme === "art" && art) {
     return (
