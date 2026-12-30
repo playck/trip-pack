@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
 import { Box, Flex, Text } from "@chakra-ui/react";
 
 import { TRIP_INFO_HEADER_HEIGHT } from "@/shared/constants/layout";
 import { colors } from "@/shared/constants/colors";
 import ProgressRing from "@/shared/components/ProgressRing";
+import ScrollRow from "@/shared/components/ScrollRow";
 import { useAppTheme } from "@/shared/hooks/useAppTheme";
 
 export interface CategoryChip {
@@ -28,21 +28,9 @@ export default function CategoryChips({
   onSelect,
 }: CategoryChipsProps) {
   const { plain } = useAppTheme();
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // 고른 분류가 화면 밖에 있지 않게 가운데로
-  useEffect(() => {
-    const container = containerRef.current;
-    const chip = container?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!container || !chip) return;
-    container.scrollTo({
-      left: chip.offsetLeft - (container.clientWidth - chip.clientWidth) / 2,
-    });
-  }, [selectedKey]);
 
   return (
     <Box
-      ref={containerRef}
       position="sticky"
       top={`${TRIP_INFO_HEADER_HEIGHT}px`}
       zIndex={10}
@@ -50,107 +38,111 @@ export default function CategoryChips({
       py={plain === "mono" ? 0 : 3}
       borderBottomWidth={plain === "mono" ? "1px" : undefined}
       borderColor="gray.200"
-      overflowX="auto"
       bg="var(--tp-page-bg, white)"
-      css={{ scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}
     >
-      <Flex
-        gap={plain === "mono" ? 5 : 2}
-        px={plain === "mono" ? 6 : 3}
-        w="max-content"
-      >
-        {chips.map((chip) => {
-          const selected = chip.key === selectedKey;
-          const button = {
-            as: "button" as const,
-            "aria-pressed": selected,
-            cursor: "pointer",
-            onClick: () => onSelect(chip.key),
-          };
+      <ScrollRow selected={selectedKey}>
+        <Flex
+          gap={plain === "mono" ? 5 : 2}
+          px={plain === "mono" ? 6 : 3}
+          w="max-content"
+        >
+          {chips.map((chip) => {
+            const selected = chip.key === selectedKey;
+            const button = {
+              as: "button" as const,
+              "aria-pressed": selected,
+              cursor: "pointer",
+              onClick: () => onSelect(chip.key),
+            };
 
-          if (plain === "mono") {
+            if (plain === "mono") {
+              return (
+                <Flex
+                  key={chip.key}
+                  {...button}
+                  align="center"
+                  h="48px"
+                  borderBottomWidth="2px"
+                  borderColor={selected ? "gray.900" : "transparent"}
+                  fontSize="md"
+                  fontWeight={selected ? "bold" : "medium"}
+                  color={selected ? "gray.900" : "gray.600"}
+                  whiteSpace="nowrap"
+                >
+                  {chip.label}
+                </Flex>
+              );
+            }
+
+            if (plain === "widget") {
+              const left = chip.total - chip.completed;
+              return (
+                <Flex
+                  key={chip.key}
+                  {...button}
+                  aria-label={`${chip.label}, ${left}개 남음`}
+                  direction="column"
+                  align="flex-start"
+                  gap={2}
+                  minW="104px"
+                  px={3.5}
+                  py={3}
+                  borderRadius="22px"
+                  bg={selected ? "teal.200" : "white"}
+                  color="gray.900"
+                >
+                  <ProgressRing
+                    value={chip.total ? (chip.completed / chip.total) * 100 : 0}
+                    size={38}
+                    thickness={6}
+                    color={selected ? "gray.900" : "teal.500"}
+                    trackColor={selected ? "blackAlpha.200" : "gray.200"}
+                  >
+                    <Text fontSize="xs" fontWeight="bold">
+                      {left}
+                    </Text>
+                  </ProgressRing>
+                  <Text fontSize="sm" fontWeight="bold" whiteSpace="nowrap">
+                    {chip.label}
+                  </Text>
+                </Flex>
+              );
+            }
+
+            const isCard = plain === "card";
             return (
               <Flex
                 key={chip.key}
                 {...button}
                 align="center"
-                h="48px"
-                borderBottomWidth="2px"
-                borderColor={selected ? "gray.900" : "transparent"}
-                fontSize="md"
-                fontWeight={selected ? "bold" : "medium"}
-                color={selected ? "gray.900" : "gray.600"}
-                whiteSpace="nowrap"
+                gap={1.5}
+                h="44px"
+                px={4}
+                borderRadius="xl"
+                borderWidth={isCard ? undefined : "1px"}
+                borderColor={selected ? colors.primary.solid : "gray.200"}
+                bg={
+                  !selected
+                    ? "white"
+                    : isCard
+                      ? "gray.900"
+                      : colors.primary.solid
+                }
+                color={selected ? "white" : "gray.800"}
               >
-                {chip.label}
-              </Flex>
-            );
-          }
-
-          if (plain === "widget") {
-            const left = chip.total - chip.completed;
-            return (
-              <Flex
-                key={chip.key}
-                {...button}
-                aria-label={`${chip.label}, ${left}개 남음`}
-                direction="column"
-                align="flex-start"
-                gap={2}
-                minW="104px"
-                px={3.5}
-                py={3}
-                borderRadius="22px"
-                bg={selected ? "teal.200" : "white"}
-                color="gray.900"
-              >
-                <ProgressRing
-                  value={chip.total ? (chip.completed / chip.total) * 100 : 0}
-                  size={38}
-                  thickness={6}
-                  color={selected ? "gray.900" : "teal.500"}
-                  trackColor={selected ? "blackAlpha.200" : "gray.200"}
-                >
-                  <Text fontSize="xs" fontWeight="bold">
-                    {left}
-                  </Text>
-                </ProgressRing>
                 <Text fontSize="sm" fontWeight="bold" whiteSpace="nowrap">
                   {chip.label}
                 </Text>
+                {!chip.hideCount && (
+                  <Text fontSize="sm">
+                    {chip.completed}/{chip.total}
+                  </Text>
+                )}
               </Flex>
             );
-          }
-
-          const isCard = plain === "card";
-          return (
-            <Flex
-              key={chip.key}
-              {...button}
-              align="center"
-              gap={1.5}
-              h="44px"
-              px={4}
-              borderRadius="xl"
-              borderWidth={isCard ? undefined : "1px"}
-              borderColor={selected ? colors.primary.solid : "gray.200"}
-              bg={
-                !selected ? "white" : isCard ? "gray.900" : colors.primary.solid
-              }
-              color={selected ? "white" : "gray.800"}
-            >
-              <Text fontSize="sm" fontWeight="bold" whiteSpace="nowrap">
-                {chip.label}
-              </Text>
-              {!chip.hideCount && (
-                <Text fontSize="sm">
-                  {chip.completed}/{chip.total}
-                </Text>
-              )}
-            </Flex>
-          );
-        })}
-      </Flex>
+          })}
+        </Flex>
+      </ScrollRow>
     </Box>
   );
 }
