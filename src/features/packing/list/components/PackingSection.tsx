@@ -11,7 +11,6 @@ import {
 import { useCreateCategory } from "../hooks/useCreateCategory";
 import { useListViewControls } from "../hooks/useListViewControls";
 import { filterVisible } from "../utils/checklistTabs";
-import { groupByBag } from "../utils/groupByBag";
 import ListView from "./ListView";
 import ImportTextSheet from "./ImportTextSheet";
 import EmptyPackingCTA from "./EmptyPackingCTA";
@@ -26,8 +25,6 @@ interface PackingSectionProps {
   /** 이 분류만 보여준다. `null` 이면 준비물을 숨기고, "all" 이면 전부 */
   visibleCategoryId: string | null;
   showUncheckedOnly: boolean;
-  /** 분류 대신 가방별로 묶어 보여준다 */
-  isBagView: boolean;
   countryCode?: string | null;
   startDate: string;
   categorySheet: { isOpen: boolean; onOpen: () => void; onClose: () => void };
@@ -38,7 +35,6 @@ export default function PackingSection({
   tripId,
   visibleCategoryId,
   showUncheckedOnly,
-  isBagView,
   countryCode,
   startDate,
   categorySheet,
@@ -51,9 +47,7 @@ export default function PackingSection({
     onSuccess: () => categorySheet.onClose(),
   });
 
-  const visibleCategories = isBagView
-    ? groupByBag(categories, countryCode)
-    : filterVisible(categories, visibleCategoryId);
+  const visibleCategories = filterVisible(categories, visibleCategoryId);
 
   useImperativeHandle(ref, () => ({
     toggleAllCategories: listControls.toggleAllCategories,
@@ -78,7 +72,6 @@ export default function PackingSection({
           showUncheckedOnly={showUncheckedOnly}
           expandedCategories={listControls.expandedCategories}
           toggleCategory={listControls.toggleCategory}
-          canEdit={!isBagView}
         />
       )}
 

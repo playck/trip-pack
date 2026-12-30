@@ -30,8 +30,6 @@ interface ListViewProps {
   showUncheckedOnly: boolean;
   expandedCategories: Record<string, boolean>;
   toggleCategory: (categoryId: string) => void;
-  /** 가방별 묶음처럼 편집 화면이 없는 목록이면 false */
-  canEdit?: boolean;
 }
 
 export default function ListView({
@@ -42,7 +40,6 @@ export default function ListView({
   showUncheckedOnly,
   expandedCategories,
   toggleCategory,
-  canEdit = true,
 }: ListViewProps) {
   const navigate = useNavigate();
   const { tripId } = useParams({ from: "/packing/list/$tripId" });
@@ -133,9 +130,7 @@ export default function ListView({
               total={total}
               isExpanded={isExpanded}
               onToggleExpand={() => toggleCategory(category.id)}
-              onEdit={
-                canEdit ? () => handleItemClick(category.name) : undefined
-              }
+              onEdit={() => handleItemClick(category.name)}
               isEmpty={sortedItems.length === 0}
               emptyText={
                 showUncheckedOnly && total > 0
