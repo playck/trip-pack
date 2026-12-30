@@ -2,7 +2,7 @@ import { supabase } from "@/shared/service/supabase/cilent";
 import type {
   CategoryWithItems,
   TripWithProgress,
-  UseCreateItemParams,
+  UseCreateItemsParams,
   UseUpdateItemParams,
   UseMoveItemParams,
   UseCreateCategoryParams,
@@ -66,70 +66,50 @@ export const updateItemCheckedStatus = async (
   }
 };
 
-// 새로운 체크리스트 아이템을 추가하는 API
-export const createChecklistItem = async (
-  params: UseCreateItemParams,
-): Promise<{ id: string }> => {
-  // 1. 아이템명 유효성 검사
-  const name = params.name.trim();
-  if (!name) {
-    throw new Error("아이템 이름을 입력해주세요.");
-  }
-
-  // 2. 중복 검사 + display_order 조회 병렬 실행
-  const [existingResult, lastItemResult] = await Promise.all([
-    supabase
-      .from("checklist_items")
-      .select("name")
-      .eq("category_id", params.categoryId),
-    supabase
-      .from("checklist_items")
-      .select("display_order")
-      .eq("category_id", params.categoryId)
-      .order("display_order", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ]);
-
-  if (existingResult.error) {
-    throw new Error(`아이템 확인 실패: ${existingResult.error.message}`);
-  }
-
-  const isDuplicate = existingResult.data?.some(
-    (item) => item.name.toLowerCase() === name.toLowerCase(),
-  );
-
-  if (isDuplicate) {
-    throw new Error("이미 존재하는 아이템 이름입니다.");
-  }
-
-  const nextDisplayOrder = (lastItemResult.data?.display_order || 0) + 1;
-
-  // 4. 아이템 생성
-  const { data, error } = await supabase
+// 새로운 체크리스트 아이템을 한 번에 추가하는 API. 한 요청이라 일부만 저장되는 일은 없다
+export const createChecklistItems = async ({
+  categoryId,
+  items,
+}: UseCreateItemsParams): Promise<void> => {
+  const { data: existing, error: existingError } = await supabase
     .from("checklist_items")
-    .insert({
-      category_id: params.categoryId,
-      name: name,
-      notes: params.notes?.trim() || null,
+    .select("name, display_order")
+    .eq("category_id", categoryId);
+
+  if (existingError) {
+    throw new Error(`아이템 확인 실패: ${existingError.message}`);
+  }
+
+  const duplicates = items.filter((item) =>
+    existing.some((e) => isSameName(e.name, item.name)),
+  );
+  if (duplicates.length > 0) {
+    throw new Error(
+      `이미 있는 아이템입니다: ${duplicates.map((d) => d.name).join(", ")}`,
+    );
+  }
+
+  const lastOrder = Math.max(0, ...existing.map((e) => e.display_order ?? 0));
+  const { error } = await supabase.from("checklist_items").insert(
+    items.map((item, idx) => ({
+      category_id: categoryId,
+      name: item.name.trim(),
+      notes: item.notes?.trim() || null,
       is_required: false,
       is_checked: false,
       cabin_policy: "allowed",
       cabin_notes: null,
-      display_order: nextDisplayOrder,
-    })
-    .select("id")
-    .single();
+      display_order: lastOrder + 1 + idx,
+    })),
+  );
 
   if (error) {
-    throw new Error(`아이템 추가 실패: ${error.message}`);
+    throw new Error(
+      error.code === UNIQUE_VIOLATION
+        ? "같은 이름의 아이템이 이미 있어요."
+        : `아이템 추가 실패: ${error.message}`,
+    );
   }
-
-  if (!data?.id) {
-    throw new Error("아이템 추가 후 ID를 받을 수 없습니다");
-  }
-
-  return { id: data.id };
 };
 
 // 체크리스트 아이템을 업데이트하는 API

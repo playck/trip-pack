@@ -9,24 +9,19 @@ import {
 } from "@chakra-ui/react";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
-import {
-  BottomSheet,
-  EditCategorySheet,
-  FloatingAddButton,
-} from "@/shared/components";
+import { EditCategorySheet, FloatingAddButton } from "@/shared/components";
 import StaleDataNotice from "@/shared/components/StaleDataNotice";
-import { toaster } from "@/shared/components/ui/toaster";
 import { HEADER_HEIGHT } from "@/shared/constants/layout";
 import { colors } from "@/shared/constants/colors";
 import { ESSENTIAL_CATEGORY_NAME } from "@/shared/data/essentialItemGuides";
 import { useTripDetail } from "@/features/main/hooks/useTripDetail";
 
 import PackingItemList from "./components/PackingItemList";
-import { ItemForm, DeleteCategoryModal, SearchBar } from "./components";
+import AddItemsSheet from "./components/AddItemsSheet";
+import { DeleteCategoryModal, SearchBar } from "./components";
 import { useTripChecklist } from "../list/hooks/useTripChecklist";
-import { useCreateItem } from "../list/hooks/useCreateItem";
 import { useDeleteCategory } from "../list/hooks/useDeleteCategory";
 import { useDeleteItems } from "../list/hooks/useDeleteItems";
 import { useUpdateCategory } from "../list/hooks/useUpdateCategory";
@@ -34,7 +29,6 @@ import type { CategoryWithItems } from "../type";
 
 export default function CategoryDetailPage() {
   const navigate = useNavigate();
-  const nameInputRef = useRef<HTMLInputElement>(null);
   const {
     open: isDeleteModalOpen,
     onOpen: onDeleteModalOpen,
@@ -62,20 +56,10 @@ export default function CategoryDetailPage() {
     onClose,
   } = useDisclosure({ defaultOpen: !!add });
   const [searchQuery, setSearchQuery] = useState("");
-  const [newItemName, setNewItemName] = useState("");
-  const [newItemNotes, setNewItemNotes] = useState("");
   const [isEditMode, setIsEditMode] = useState(false);
 
   const { categories, error } = useTripChecklist(tripId || "");
   const { trip } = useTripDetail(tripId || "");
-  const createItemMutation = useCreateItem(tripId, {
-    // 창을 닫지 않고 비워서 이어서 추가하게 한다
-    onSuccess: () => {
-      setNewItemName("");
-      setNewItemNotes("");
-      nameInputRef.current?.focus();
-    },
-  });
   const deleteCategoryMutation = useDeleteCategory(tripId);
   const [pendingCategoryName, setPendingCategoryName] = useState<string | null>(
     null,
@@ -154,41 +138,6 @@ export default function CategoryDetailPage() {
 
   const handleDeleteItems = (itemIds: string[]) => {
     deleteItemsMutation.mutate(itemIds);
-  };
-
-  const handleSaveItem = () => {
-    if (createItemMutation.isPending) return;
-    if (!newItemName.trim()) {
-      toaster.create({
-        title: "입력 오류",
-        description: "아이템 이름을 입력해주세요.",
-        type: "error",
-        duration: 3000,
-      });
-      return;
-    }
-
-    if (!category?.id) {
-      toaster.create({
-        title: "오류가 발생했습니다",
-        description: "카테고리 정보를 찾을 수 없습니다.",
-        type: "error",
-        duration: 3000,
-      });
-      return;
-    }
-
-    createItemMutation.mutate({
-      categoryId: category.id,
-      name: newItemName.trim(),
-      notes: newItemNotes.trim() || undefined,
-    });
-  };
-
-  const handleCloseItemSheet = () => {
-    onClose();
-    setNewItemName("");
-    setNewItemNotes("");
   };
 
   return (
@@ -297,29 +246,12 @@ export default function CategoryDetailPage() {
             ariaLabel="새 아이템 추가"
           />
 
-          <BottomSheet
+          <AddItemsSheet
             isOpen={isOpen}
-            onClose={handleCloseItemSheet}
-            title="새 아이템 추가"
-            primaryButton={{
-              text: "추가",
-              onClick: handleSaveItem,
-              isLoading: createItemMutation.isPending,
-            }}
-            secondaryButton={{
-              text: "완료",
-              onClick: handleCloseItemSheet,
-            }}
-          >
-            <ItemForm
-              name={newItemName}
-              notes={newItemNotes}
-              onNameChange={setNewItemName}
-              onNotesChange={setNewItemNotes}
-              onSubmit={handleSaveItem}
-              nameInputRef={nameInputRef}
-            />
-          </BottomSheet>
+            tripId={tripId}
+            category={category}
+            onClose={onClose}
+          />
         </>
       )}
 
