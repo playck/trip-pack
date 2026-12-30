@@ -21,6 +21,8 @@ interface OpenInMapSheetProps {
   isOpen: boolean;
   onClose: () => void;
   place: MapPlace;
+  /** 출발 장소. 없으면 현재 위치에서 출발 */
+  from?: MapPlace;
 }
 
 /**
@@ -31,8 +33,9 @@ export default function OpenInMapSheet({
   isOpen,
   onClose,
   place,
+  from,
 }: OpenInMapSheetProps) {
-  const links = domesticMapLinks(place);
+  const links = domesticMapLinks(place, from);
 
   return (
     <PlaceActionSheet
