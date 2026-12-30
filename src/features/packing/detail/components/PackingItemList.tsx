@@ -18,6 +18,7 @@ import { findEssentialGuide } from "@/shared/data/essentialItemGuides";
 import PackingItem from "./PackingItem";
 import ItemActionsSheet from "./ItemActionsSheet";
 import EditItemSheet from "./EditItemSheet";
+import MoveItemSheet from "./MoveItemSheet";
 import CoupangCollectRow from "../../list/components/CoupangCollectRow";
 import CoupangShoppingSheet from "../../list/components/CoupangShoppingSheet";
 import EssentialItemGuideSheet from "../../list/components/EssentialItemGuideSheet";
@@ -73,6 +74,7 @@ export default function PackingItemList({
     onClose: onGuideClose,
   } = useDisclosure();
   const shoppingSheet = useDisclosure();
+  const moveSheet = useDisclosure();
 
   // 이 카테고리의 안 챙긴(미체크) 꿀템 (중복 제거)
   const categoryDeals = useMemo<CoupangDeal[]>(() => {
@@ -176,6 +178,11 @@ export default function PackingItemList({
     onEditOpen();
   }, [onActionsClose, onEditOpen]);
 
+  const handleMoveFromActions = () => {
+    onActionsClose();
+    moveSheet.onOpen();
+  };
+
   const isAllSelected =
     filteredItems.length > 0 && selectedIds.size === filteredItems.length;
 
@@ -273,6 +280,7 @@ export default function PackingItemList({
             itemName={activeItem.name}
             tripId={tripId}
             onEdit={handleEditFromActions}
+            onMove={handleMoveFromActions}
             onClose={onActionsClose}
           />
 
@@ -281,6 +289,13 @@ export default function PackingItemList({
             item={activeItem}
             tripId={tripId}
             onClose={onEditClose}
+          />
+
+          <MoveItemSheet
+            isOpen={moveSheet.open}
+            item={activeItem}
+            tripId={tripId}
+            onClose={moveSheet.onClose}
           />
         </>
       )}

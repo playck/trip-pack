@@ -6,7 +6,7 @@ import {
   useDisclosure,
   StackSeparator,
 } from "@chakra-ui/react";
-import { Edit3, Trash2 } from "lucide-react";
+import { Edit3, FolderInput, Trash2 } from "lucide-react";
 
 import { BottomSheet, ConfirmDialog } from "@/shared/components";
 import { useDeleteItem } from "../../list/hooks/useDeleteItem";
@@ -18,6 +18,7 @@ interface ItemActionsSheetProps {
   itemName: string;
   tripId?: string;
   onEdit: () => void;
+  onMove: () => void;
   onClose: () => void;
 }
 
@@ -27,6 +28,7 @@ export default function ItemActionsSheet({
   itemName,
   tripId,
   onEdit,
+  onMove,
   onClose,
 }: ItemActionsSheetProps) {
   const {
@@ -78,6 +80,23 @@ export default function ItemActionsSheet({
           <HStack gap={3} w="full" p={0}>
             <Edit3 size={18} />
             <Text>수정하기</Text>
+          </HStack>
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="lg"
+          w="full"
+          h="14"
+          justifyContent="flex-start"
+          px={2}
+          color="gray.800"
+          fontWeight="medium"
+          onClick={onMove}
+        >
+          <HStack gap={3} w="full">
+            <FolderInput size={18} />
+            <Text>다른 분류로 옮기기</Text>
           </HStack>
         </Button>
 

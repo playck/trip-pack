@@ -9,7 +9,7 @@ import {
 } from "@chakra-ui/react";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   BottomSheet,
@@ -34,7 +34,7 @@ import type { CategoryWithItems } from "../type";
 
 export default function CategoryDetailPage() {
   const navigate = useNavigate();
-  const { open: isOpen, onOpen, onClose } = useDisclosure();
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const {
     open: isDeleteModalOpen,
     onOpen: onDeleteModalOpen,
@@ -51,19 +51,29 @@ export default function CategoryDetailPage() {
   const search = useSearch({
     from: "/packing/category/$tripId",
   });
+  const { category: categoryName = "", add } = search as {
+    category?: string;
+    add?: boolean;
+  };
+  // 목록의 "짐 추가"로 왔으면 추가 창을 바로 연다
+  const {
+    open: isOpen,
+    onOpen,
+    onClose,
+  } = useDisclosure({ defaultOpen: !!add });
   const [searchQuery, setSearchQuery] = useState("");
   const [newItemName, setNewItemName] = useState("");
   const [newItemNotes, setNewItemNotes] = useState("");
   const [isEditMode, setIsEditMode] = useState(false);
 
-  const categoryParam = (search as { category?: string }).category || "";
   const { categories, error } = useTripChecklist(tripId || "");
   const { trip } = useTripDetail(tripId || "");
   const createItemMutation = useCreateItem(tripId, {
+    // 창을 닫지 않고 비워서 이어서 추가하게 한다
     onSuccess: () => {
-      onClose();
       setNewItemName("");
       setNewItemNotes("");
+      nameInputRef.current?.focus();
     },
   });
   const deleteCategoryMutation = useDeleteCategory(tripId);
@@ -92,7 +102,6 @@ export default function CategoryDetailPage() {
 
   const countryCode = trip?.country_code;
   const tripStartDate = trip?.start_date;
-  const categoryName = decodeURIComponent(categoryParam);
   const category = categories?.find(
     (cat: CategoryWithItems) => cat.name === categoryName,
   );
@@ -148,6 +157,7 @@ export default function CategoryDetailPage() {
   };
 
   const handleSaveItem = () => {
+    if (createItemMutation.isPending) return;
     if (!newItemName.trim()) {
       toaster.create({
         title: "입력 오류",
@@ -288,12 +298,12 @@ export default function CategoryDetailPage() {
             onClose={handleCloseItemSheet}
             title="새 아이템 추가"
             primaryButton={{
-              text: "저장",
+              text: "추가",
               onClick: handleSaveItem,
               isLoading: createItemMutation.isPending,
             }}
             secondaryButton={{
-              text: "취소",
+              text: "완료",
               onClick: handleCloseItemSheet,
             }}
           >
@@ -302,6 +312,8 @@ export default function CategoryDetailPage() {
               notes={newItemNotes}
               onNameChange={setNewItemName}
               onNotesChange={setNewItemNotes}
+              onSubmit={handleSaveItem}
+              nameInputRef={nameInputRef}
             />
           </BottomSheet>
         </>
