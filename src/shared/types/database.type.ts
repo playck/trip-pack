@@ -7,30 +7,10 @@ export type Json =
   | Json[]
 
 export type Database = {
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "13.0.4"
   }
   public: {
     Tables: {
@@ -40,15 +20,16 @@ export type Database = {
           admin_user_id: string
           created_at: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           target_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_user_id: string
           created_at?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           target_user_id?: string | null
         }
         Update: {
@@ -56,7 +37,7 @@ export type Database = {
           admin_user_id?: string
           created_at?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           target_user_id?: string | null
         }
         Relationships: []
@@ -67,6 +48,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           note?: string | null
@@ -89,6 +71,7 @@ export type Database = {
           name: string
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by: string
@@ -138,6 +121,7 @@ export type Database = {
           notes: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           cabin_notes?: string | null
           cabin_policy?: string | null
@@ -184,6 +168,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -222,9 +207,10 @@ export type Database = {
           processed_at: string | null
           provider: string
           provider_event_id: string
-          raw_payload: Json
+          raw_payload: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           created_at?: string
@@ -234,7 +220,7 @@ export type Database = {
           processed_at?: string | null
           provider: string
           provider_event_id: string
-          raw_payload?: Json
+          raw_payload?: NonNullable<Json>
           user_id: string
         }
         Update: {
@@ -246,7 +232,7 @@ export type Database = {
           processed_at?: string | null
           provider?: string
           provider_event_id?: string
-          raw_payload?: Json
+          raw_payload?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -260,6 +246,7 @@ export type Database = {
           tier: Database["public"]["Enums"]["subscription_tier_enum"]
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -278,6 +265,87 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_post_usage: {
+        Row: {
+          day: string
+          extract_count: number
+          refresh_count: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          extract_count?: number
+          refresh_count?: number
+          user_id: string
+        }
+        Update: {
+          day?: string
+          extract_count?: number
+          refresh_count?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_post_usage_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_posts: {
+        Row: {
+          author_name: string | null
+          caption: string | null
+          created_at: string
+          id: string
+          places: NonNullable<Json>
+          source: string
+          source_key: string
+          thumbnail_url: string | null
+          updated_at: string
+          url: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_name?: string | null
+          caption?: string | null
+          created_at?: string
+          id?: string
+          places?: NonNullable<Json>
+          source: string
+          source_key: string
+          thumbnail_url?: string | null
+          updated_at?: string
+          url: string
+          user_id?: string
+        }
+        Update: {
+          author_name?: string | null
+          caption?: string | null
+          created_at?: string
+          id?: string
+          places?: NonNullable<Json>
+          source?: string
+          source_key?: string
+          thumbnail_url?: string | null
+          updated_at?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_posts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shopping_categories: {
         Row: {
           created_at: string | null
@@ -289,6 +357,7 @@ export type Database = {
           name: string
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -341,6 +410,7 @@ export type Database = {
           quantity: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           category_id: string
@@ -403,6 +473,7 @@ export type Database = {
           name: string
           template_id: string
         }
+        ComputedFields: never
         Insert: {
           category_type?: string
           created_at?: string | null
@@ -443,6 +514,7 @@ export type Database = {
           price: number | null
           quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string | null
@@ -486,6 +558,7 @@ export type Database = {
           name: string
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -530,6 +603,7 @@ export type Database = {
           member_id: string
           todo_item_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -573,6 +647,7 @@ export type Database = {
           notes: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           checked_by?: string | null
@@ -642,6 +717,7 @@ export type Database = {
           trip_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           amount_in_krw?: number | null
@@ -715,6 +791,7 @@ export type Database = {
           scheduled_time: string | null
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           airline?: string
           arrival_airport?: string
@@ -759,6 +836,7 @@ export type Database = {
           is_active: boolean | null
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string
@@ -802,6 +880,7 @@ export type Database = {
           trip_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           joined_at?: string | null
@@ -855,6 +934,7 @@ export type Database = {
           updated_at: string | null
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           amount?: number | null
@@ -940,6 +1020,7 @@ export type Database = {
           updated_at: string | null
           visit_order: number
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
@@ -1001,6 +1082,7 @@ export type Database = {
           trip_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
@@ -1057,6 +1139,7 @@ export type Database = {
           trip_types: Json | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           budget?: number | null
           companion_type?: string | null
@@ -1113,6 +1196,14 @@ export type Database = {
           out_trip_title: string
         }[]
       }
+      bump_saved_post_refresh_usage: {
+        Args: { p_limit: number; p_user_id: string }
+        Returns: boolean
+      }
+      bump_saved_post_usage: {
+        Args: { p_limit: number; p_user_id: string }
+        Returns: boolean
+      }
       convert_schedule_to_wishlist: {
         Args: { p_schedule_id: string }
         Returns: string
@@ -1133,8 +1224,11 @@ export type Database = {
         Args: { reason?: string; target_user_id: string }
         Returns: undefined
       }
-      get_my_owned_trip_ids: { Args: never; Returns: string[] }
-      get_my_trip_ids: { Args: never; Returns: string[] }
+      get_my_owned_trip_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      get_my_trip_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       get_trips_with_check_progress: {
         Args: { p_user_id: string }
         Returns: {
@@ -1155,6 +1249,10 @@ export type Database = {
       manual_refund: {
         Args: { reason?: string; target_user_id: string }
         Returns: undefined
+      }
+      prepare_account_deletion: {
+        Args: { p_user_id: string }
+        Returns: string[]
       }
       transfer_trip_ownership: {
         Args: { p_new_owner_id: string; p_trip_id: string }
@@ -1187,12 +1285,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1216,11 +1314,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1241,11 +1339,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1266,11 +1364,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1283,11 +1381,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1297,13 +1395,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {
       subscription_tier_enum: ["free", "premium"],
     },
   },
 } as const
-
