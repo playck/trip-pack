@@ -78,6 +78,11 @@ export default function PlaceRow({
               </>
             )}
           </Text>
+          {place.reason && (
+            <Text fontSize="xs" color={textColors.tertiary} lineClamp={2}>
+              {place.reason}
+            </Text>
+          )}
         </VStack>
         {!isConfirmed && !isEditing && (
           <Box color={textColors.subtle} flexShrink={0}>

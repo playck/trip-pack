@@ -61,7 +61,7 @@ export default function SavedPostCard({
       w="full"
       aspectRatio={3 / 4}
       overflow="hidden"
-      bg="gray.100"
+      bg="white"
       _active={{ opacity: 0.7 }}
       onClick={() => onClick(post)}
     >

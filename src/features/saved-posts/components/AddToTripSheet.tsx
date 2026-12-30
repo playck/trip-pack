@@ -1,7 +1,6 @@
 import { Suspense, useCallback, useState } from "react";
 import { Box, Button, Text, VStack } from "@chakra-ui/react";
 import { useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
 import BottomSheet from "@/shared/components/BottomSheet";
 import LoadingSpinner from "@/shared/components/LoadingSpinner";
 import { toaster } from "@/shared/components/ui/toaster";
@@ -9,24 +8,21 @@ import { textColors } from "@/shared/constants/colors";
 import { formatTripDateRange } from "@/shared/utiles/date";
 import { useTripList } from "@/features/main/hooks/useTripList";
 import type { Trip } from "@/features/main/types";
-import { createWishlist } from "@/features/schedule/services/wishlistApi";
-import type { ConfirmedPlace } from "../types";
-import { toWishlistParams } from "../utils/savedPlaces";
+import { useAddPlacesToTrip } from "../hooks/useAddPlacesToTrip";
+import type { PlaceToAdd } from "../types";
 
 interface AddToTripSheetProps {
   isOpen: boolean;
   onClose: () => void;
-  places: ConfirmedPlace[];
-  postUrl: string;
+  places: PlaceToAdd[];
 }
 
 function TripPicker({
   places,
-  postUrl,
   onClose,
 }: Omit<AddToTripSheetProps, "isOpen">) {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const addPlaces = useAddPlacesToTrip();
   const { currentTrips, futureTrips } = useTripList();
   const [savingTripId, setSavingTripId] = useState<string | null>(null);
 
@@ -35,22 +31,7 @@ function TripPicker({
   const handlePick = useCallback(
     async (trip: Trip) => {
       setSavingTripId(trip.id);
-
-      // 정렬 순서를 서버 기준으로 하나씩 계산하므로 차례로 넣는다.
-      let failed = 0;
-      for (const place of places) {
-        try {
-          await createWishlist(toWishlistParams(trip.id, place, postUrl));
-        } catch {
-          failed += 1;
-        }
-      }
-
-      // 그 여행의 '가고 싶은 곳'이 열려 있지 않으면 다음에 열 때 새로 읽는다.
-      await queryClient.invalidateQueries({
-        queryKey: ["tripWishlists", trip.id],
-      });
-
+      const failed = await addPlaces(trip.id, places);
       setSavingTripId(null);
 
       if (failed > 0) {
@@ -69,7 +50,7 @@ function TripPicker({
       });
       onClose();
     },
-    [onClose, places, postUrl, queryClient],
+    [addPlaces, onClose, places],
   );
 
   if (trips.length === 0) {
@@ -122,12 +103,11 @@ export default function AddToTripSheet({
   isOpen,
   onClose,
   places,
-  postUrl,
 }: AddToTripSheetProps) {
   return (
     <BottomSheet isOpen={isOpen} onClose={onClose} title="여행에 담기">
       <Suspense fallback={<LoadingSpinner />}>
-        <TripPicker places={places} postUrl={postUrl} onClose={onClose} />
+        <TripPicker places={places} onClose={onClose} />
       </Suspense>
     </BottomSheet>
   );

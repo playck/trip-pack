@@ -1,6 +1,11 @@
 import { supabase } from "@/shared/service/supabase/cilent";
 import type { Database, Json } from "@/shared/types/database.type";
-import type { ExtractPostResult, SavedPlace, SavedPost } from "../types";
+import type {
+  ExtractPostResult,
+  ReextractResult,
+  SavedPlace,
+  SavedPost,
+} from "../types";
 import { parsePlaces } from "../utils/savedPlaces";
 
 type SavedPostRow = Database["public"]["Tables"]["saved_posts"]["Row"];
@@ -23,6 +28,7 @@ export const getSavedPosts = async (): Promise<SavedPost[]> => {
 };
 
 const EXTRACT_FAILED = "게시물을 추가하지 못했습니다.";
+const REEXTRACT_FAILED = "장소를 다시 찾지 못했습니다.";
 
 export const extractPost = async (params: {
   url: string;
@@ -67,6 +73,32 @@ export const refreshThumbnail = async (
   return data?.ok === true && data.post
     ? toSavedPost(data.post as SavedPostRow)
     : null;
+};
+
+/** 저장된 캡션에서 장소를 다시 뽑는다. 확정한 위치는 서버가 지켜 준다. */
+export const reextractPlaces = async (
+  postId: string,
+): Promise<ReextractResult> => {
+  const { data, error } = await supabase.functions.invoke("extract-post", {
+    body: { action: "reextract", postId },
+  });
+
+  if (error) throw new Error(error.message || REEXTRACT_FAILED);
+
+  // 추출 결과(extraction)가 없으면 이 동작을 모르는 예전 서버의 응답이다.
+  if (data?.ok === true && data.post && data.extraction) {
+    return {
+      ok: true,
+      post: toSavedPost(data.post as SavedPostRow),
+      extraction: data.extraction,
+    };
+  }
+
+  if (data?.ok === false && typeof data.code === "string") {
+    return { ok: false, code: data.code };
+  }
+
+  throw new Error(REEXTRACT_FAILED);
 };
 
 /** `select("id")` 로 0행을 에러로 만든다 — 권한이 없거나 이미 지워진 게시물. */

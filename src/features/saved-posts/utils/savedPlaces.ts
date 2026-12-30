@@ -1,5 +1,11 @@
 import type { CreateWishlistParams } from "@/features/schedule/types";
-import type { ConfirmedPlace, SavedPlace } from "../types";
+import { mapGoogleTypesToIconKey } from "@/features/schedule/memoIcons";
+import type {
+  ConfirmedPlace,
+  PlaceCandidate,
+  PlaceToAdd,
+  SavedPlace,
+} from "../types";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -37,6 +43,9 @@ export function parsePlaces(value: unknown): SavedPlace[] {
         id: item.id,
         name: item.name,
         hint: toNullableString(item.hint),
+        reason: toNullableString(item.reason),
+        country: toNullableString(item.country),
+        city: toNullableString(item.city),
         place: parseConfirmed(item.place),
       },
     ];
@@ -44,9 +53,24 @@ export function parsePlaces(value: unknown): SavedPlace[] {
 }
 
 export function buildSearchQuery(
-  place: Pick<SavedPlace, "name" | "hint">,
+  place: Pick<SavedPlace, "name" | "hint" | "city">,
 ): string {
-  return [place.name, place.hint].filter(Boolean).join(" ");
+  return [place.name, place.hint ?? place.city].filter(Boolean).join(" ");
+}
+
+/** 이름은 구글에서 받지 않고(상위 과금 등급) 게시물의 이름을 쓴다. */
+export function toConfirmedPlace(
+  name: string,
+  candidate: PlaceCandidate,
+): ConfirmedPlace {
+  return {
+    placeId: candidate.placeId,
+    name,
+    address: candidate.address,
+    lat: candidate.lat,
+    lng: candidate.lng,
+    category: mapGoogleTypesToIconKey(candidate.types) ?? null,
+  };
 }
 
 export function confirmPlace(
@@ -75,8 +99,7 @@ export function countPlaces(places: SavedPlace[]): {
 
 export function toWishlistParams(
   tripId: string,
-  place: ConfirmedPlace,
-  postUrl: string,
+  { place, reason, postUrl }: PlaceToAdd,
 ): CreateWishlistParams {
   return {
     tripId,
@@ -85,7 +108,7 @@ export function toWishlistParams(
     ...(place.address ? { placeAddress: place.address } : {}),
     ...(place.lat !== null ? { latitude: place.lat } : {}),
     ...(place.lng !== null ? { longitude: place.lng } : {}),
-    notes: postUrl,
+    notes: reason ? `${reason}\n${postUrl}` : postUrl,
     ...(place.category ? { category: place.category } : {}),
   };
 }

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   deleteSavedPost,
   extractPost,
+  reextractPlaces,
   refreshThumbnail,
   updatePostPlaces,
 } from "./api";
@@ -42,6 +43,20 @@ export function useUpdatePostPlaces() {
       if (context?.previous) {
         queryClient.setQueryData(savedPostKeys.all, context.previous);
       }
+    },
+  });
+}
+
+export function useReextractPlaces() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: reextractPlaces,
+    onSuccess: (result) => {
+      if (!result.ok) return;
+      queryClient.setQueryData<SavedPost[]>(savedPostKeys.all, (prev = []) =>
+        prev.map((post) => (post.id === result.post.id ? result.post : post)),
+      );
     },
   });
 }

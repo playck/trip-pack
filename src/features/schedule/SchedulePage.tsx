@@ -376,6 +376,7 @@ function SchedulePageContent() {
         tripStartDate={tripInfo.startDate}
         tripEndDate={tripInfo.endDate}
         countryCode={countryCode}
+        regionId={tripInfo.regionId}
       />
 
       {/* 메모 바텀시트 */}

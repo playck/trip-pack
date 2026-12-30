@@ -17,7 +17,26 @@ export interface SavedPlace {
   id: string;
   name: string;
   hint: string | null;
+  /** 게시물이 추천한 이유 한 줄. 나라·도시와 함께 추출 때 받는다. */
+  reason: string | null;
+  /** ISO 두 글자 국가 코드 */
+  country: string | null;
+  /** 한국어 도시 이름 */
+  city: string | null;
   place: ConfirmedPlace | null;
+}
+
+/** 어느 게시물의 어느 장소인지. */
+export interface PostPlace {
+  post: SavedPost;
+  place: SavedPlace;
+}
+
+/** 여행의 '가고 싶은 곳'에 담을 한 곳. */
+export interface PlaceToAdd {
+  place: ConfirmedPlace;
+  reason: string | null;
+  postUrl: string;
 }
 
 export type SavedPost = Omit<SavedPostRow, "places"> & { places: SavedPlace[] };
@@ -37,6 +56,10 @@ export type ExtractPostResult =
       existing: boolean;
     }
   | { ok: false; code: ExtractPostFailureCode };
+
+export type ReextractResult =
+  | { ok: true; post: SavedPost; extraction: ExtractionStatus }
+  | { ok: false; code: "DAILY_LIMIT" | "NOT_FOUND" };
 
 /**
  * 장소 검색 후보 한 건. 구글의 공식 이름(displayName)은 상위 과금 등급이라 받지 않는다 —

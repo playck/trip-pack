@@ -6,6 +6,7 @@ import BottomSheet from "@/shared/components/BottomSheet";
 import ConfirmDialog from "@/shared/components/ConfirmDialog";
 import { toaster } from "@/shared/components/ui/toaster";
 import { textColors } from "@/shared/constants/colors";
+import SavedPlaceSuggestions from "@/features/saved-posts/components/SavedPlaceSuggestions";
 import WishlistItem from "./WishlistItem";
 import PlaceActionSheet from "../modals/PlaceActionSheet";
 import OpenInMapSheet from "../modals/OpenInMapSheet";
@@ -30,6 +31,7 @@ interface WishlistBottomSheetProps {
   tripStartDate: string;
   tripEndDate: string;
   countryCode?: string;
+  regionId?: string | null;
 }
 
 export default function WishlistBottomSheet({
@@ -39,6 +41,7 @@ export default function WishlistBottomSheet({
   tripStartDate,
   tripEndDate,
   countryCode,
+  regionId,
 }: WishlistBottomSheetProps) {
   const { data: wishlists = [] } = useTripWishlists(
     isOpen ? tripId : undefined,
@@ -124,6 +127,11 @@ export default function WishlistBottomSheet({
         }}
       >
         <VStack align="stretch" gap={0} px={2} pb={4}>
+          <SavedPlaceSuggestions
+            tripId={tripId}
+            regionId={regionId}
+            wishlists={wishlists}
+          />
           {wishlists.length === 0 ? (
             <Box p={6} textAlign="center">
               <Text fontSize="sm" color={textColors.subtle}>

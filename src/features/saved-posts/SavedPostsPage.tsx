@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Button, Center, Grid, HStack, Text, VStack } from "@chakra-ui/react";
 import PageLayout from "@/shared/components/layout/PageLayout";
 import LoadingSpinner from "@/shared/components/LoadingSpinner";
@@ -10,7 +10,9 @@ import SavedPostCard from "./components/SavedPostCard";
 import AddPostSheet from "./components/AddPostSheet";
 import PostDetailSheet from "./components/PostDetailSheet";
 import AddToTripSheet from "./components/AddToTripSheet";
-import type { ConfirmedPlace, SavedPost } from "./types";
+import PostFilterBar from "./components/PostFilterBar";
+import type { PlaceToAdd } from "./types";
+import { filterPosts, listCountries } from "./utils/savedPostFilters";
 
 const GUIDE_STEPS = [
   "인스타그램 게시물에서 공유를 누르고",
@@ -31,17 +33,19 @@ export default function SavedPostsPage() {
   const selectedPost = posts.find((post) => post.id === selectedPostId) ?? null;
   const closeDetail = useCallback(() => setSelectedPostId(null), []);
 
-  const [tripTarget, setTripTarget] = useState<{
-    postUrl: string;
-    places: ConfirmedPlace[];
-  } | null>(null);
+  const [placesToAdd, setPlacesToAdd] = useState<PlaceToAdd[] | null>(null);
+  const closeTripSheet = useCallback(() => setPlacesToAdd(null), []);
 
-  const handleAddToTrip = useCallback(
-    (post: SavedPost, places: ConfirmedPlace[]) =>
-      setTripTarget({ postUrl: post.url, places }),
-    [],
+  const [query, setQuery] = useState("");
+  const [country, setCountry] = useState<string | null>(null);
+  const countryOptions = useMemo(() => listCountries(posts), [posts]);
+  // 고른 나라의 마지막 게시물을 지우면 전체로 돌아간다.
+  const activeCountry =
+    countryOptions.find((option) => option.code === country)?.code ?? null;
+  const visiblePosts = useMemo(
+    () => filterPosts(posts, { country: activeCountry, query }),
+    [activeCountry, posts, query],
   );
-  const closeTripSheet = useCallback(() => setTripTarget(null), []);
 
   // 썸네일 주소는 며칠 뒤 만료된다. 안 뜬 게시물만, 이번 실행에서 한 번씩만 다시 받는다.
   const { mutate: refreshThumbnail } = useRefreshThumbnail();
@@ -106,9 +110,25 @@ export default function SavedPostsPage() {
           </Center>
         )}
 
+        {posts.length > 0 && (
+          <PostFilterBar
+            query={query}
+            onQueryChange={setQuery}
+            countries={countryOptions}
+            selectedCountry={activeCountry}
+            onSelectCountry={setCountry}
+          />
+        )}
+
+        {posts.length > 0 && visiblePosts.length === 0 && (
+          <Center h="30vh">
+            <Text color={textColors.muted}>찾는 게시물이 없어요</Text>
+          </Center>
+        )}
+
         {/* 인스타 프로필처럼 3열로, 화면 좌우 끝까지 채운다(PageLayout 의 px 를 되돌린다). */}
         <Grid templateColumns="repeat(3, 1fr)" gap="2px" mx={-3}>
-          {posts.map((post) => (
+          {visiblePosts.map((post) => (
             <SavedPostCard
               key={post.id}
               post={post}
@@ -123,13 +143,12 @@ export default function SavedPostsPage() {
       <PostDetailSheet
         post={selectedPost}
         onClose={closeDetail}
-        onAddToTrip={handleAddToTrip}
+        onAddToTrip={setPlacesToAdd}
       />
       <AddToTripSheet
-        isOpen={tripTarget !== null}
+        isOpen={placesToAdd !== null}
         onClose={closeTripSheet}
-        places={tripTarget?.places ?? []}
-        postUrl={tripTarget?.postUrl ?? ""}
+        places={placesToAdd ?? []}
       />
     </PageLayout>
   );

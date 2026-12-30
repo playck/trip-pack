@@ -18,9 +18,11 @@ const confirmed: ConfirmedPlace = {
   category: "cafe",
 };
 
+const EMPTY = { hint: null, reason: null, country: null, city: null };
+
 const places: SavedPlace[] = [
-  { id: "a", name: "글리치 커피 오사카", hint: "Nakanoshima, Osaka", place: null },
-  { id: "b", name: "아오마 커피", hint: null, place: null },
+  { ...EMPTY, id: "a", name: "글리치 커피 오사카", hint: "Nakanoshima, Osaka", place: null },
+  { ...EMPTY, id: "b", name: "아오마 커피", place: null },
 ];
 
 describe("parsePlaces", () => {
@@ -35,15 +37,15 @@ describe("parsePlaces", () => {
         null,
       ]),
     ).toEqual([
-      { id: "a", name: "글리치", hint: "오사카", place: null },
-      { id: "b", name: "확정", hint: null, place: confirmed },
+      { ...EMPTY, id: "a", name: "글리치", hint: "오사카", place: null },
+      { ...EMPTY, id: "b", name: "확정", place: confirmed },
     ]);
   });
 
   it("place 모양이 어긋나면 미확정으로 되돌린다", () => {
     expect(
       parsePlaces([{ id: "a", name: "글리치", hint: null, place: { name: "x" } }]),
-    ).toEqual([{ id: "a", name: "글리치", hint: null, place: null }]);
+    ).toEqual([{ ...EMPTY, id: "a", name: "글리치", place: null }]);
   });
 
   it("배열이 아니면 빈 배열", () => {
@@ -57,7 +59,13 @@ describe("buildSearchQuery", () => {
     expect(buildSearchQuery(places[0])).toBe("글리치 커피 오사카 Nakanoshima, Osaka");
   });
 
-  it("단서가 없으면 이름만", () => {
+  it("단서가 없으면 도시를 붙인다", () => {
+    expect(buildSearchQuery({ ...places[1], city: "도쿄" })).toBe(
+      "아오마 커피 도쿄",
+    );
+  });
+
+  it("단서도 도시도 없으면 이름만", () => {
     expect(buildSearchQuery(places[1])).toBe("아오마 커피");
   });
 });
@@ -89,7 +97,11 @@ describe("countPlaces", () => {
 describe("toWishlistParams", () => {
   it("'가고 싶은 곳' 추가 입력으로 바꾸고 메모에 게시물 주소를 넣는다", () => {
     expect(
-      toWishlistParams("trip-1", confirmed, "https://www.instagram.com/p/DZ9mTGkzzd4/"),
+      toWishlistParams("trip-1", {
+        place: confirmed,
+        reason: null,
+        postUrl: "https://www.instagram.com/p/DZ9mTGkzzd4/",
+      }),
     ).toEqual({
       tripId: "trip-1",
       placeId: "ChIJ-glitch",
@@ -102,18 +114,18 @@ describe("toWishlistParams", () => {
     });
   });
 
-  it("없는 값은 빼고 넘긴다", () => {
+  it("없는 값은 빼고, 이유는 게시물 주소 앞에 적는다", () => {
     expect(
-      toWishlistParams(
-        "trip-1",
-        { ...confirmed, address: null, lat: null, lng: null, category: null },
-        "https://www.instagram.com/p/x/",
-      ),
+      toWishlistParams("trip-1", {
+        place: { ...confirmed, address: null, lat: null, lng: null, category: null },
+        reason: "융드립이 유명",
+        postUrl: "https://www.instagram.com/p/x/",
+      }),
     ).toEqual({
       tripId: "trip-1",
       placeId: "ChIJ-glitch",
       placeName: "GLITCH COFFEE OSAKA",
-      notes: "https://www.instagram.com/p/x/",
+      notes: "융드립이 유명\nhttps://www.instagram.com/p/x/",
     });
   });
 });
