@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import PageLayout from "@/shared/components/layout/PageLayout";
 import PullToRefresh from "@/shared/components/PullToRefresh";
 import { useAuth } from "@/shared/hooks/useAuth";
+import { useAppTheme } from "@/shared/hooks/useAppTheme";
 import { useToday } from "@/shared/hooks/useToday";
 import { useNetworkStatus } from "@/shared/hooks/useNetworkStatus";
 import { PAYMENT_LIVE, FREE_TRIP_LIMIT } from "@/shared/constants/app";
@@ -14,7 +15,9 @@ import PremiumUpsellSheet from "@/features/subscription/components/PremiumUpsell
 
 import TripList from "./components/TripList";
 import HomeHero from "./components/HomeHero";
+import HomeSummary from "./components/HomeSummary";
 import HomeTopBar from "./components/HomeTopBar";
+import QuickTiles from "./components/QuickTiles";
 import PackingLeadCard from "./components/PackingLeadCard";
 import TodayLeadCard from "./components/TodayLeadCard";
 import EmptyTripState from "./components/EmptyTripState";
@@ -25,6 +28,7 @@ import { getTripStatus } from "./utils/tripStatus";
 export default function MainPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { plain } = useAppTheme();
   const { currentTrips, futureTrips, error, hasPastTrips, ownedTripCount } =
     useTripList();
   // 켜 둔 채 날이 바뀌면 D-day·일차를 다시 그린다
@@ -83,14 +87,15 @@ export default function MainPage() {
 
   return (
     // 그림이 상태 표시줄 뒤까지 올라가게 __root 의 위쪽 여백을 되돌린다
-    <Box mt="calc(-1 * env(safe-area-inset-top))" pb={8}>
+    <Box mt={plain ? 0 : "calc(-1 * env(safe-area-inset-top))"} pb={8}>
       <PullToRefresh onRefresh={handleRefresh}>
-        <HomeHero trip={lead} />
+        {plain ? <HomeSummary trip={lead} /> : <HomeHero trip={lead} />}
         {phase === "during" ? (
           <TodayLeadCard trip={lead} dayNumber={dayNumber} />
         ) : (
           <PackingLeadCard tripId={lead.id} />
         )}
+        {plain && phase === "during" && <QuickTiles tripId={lead.id} />}
         <TripList
           trips={rest}
           hasError={!!error}

@@ -4,9 +4,11 @@ import { Plus } from "lucide-react";
 
 import StaleDataNotice from "@/shared/components/StaleDataNotice";
 import { colors } from "@/shared/constants/colors";
+import { useAppTheme } from "@/shared/hooks/useAppTheme";
 
 import type { Trip } from "../types";
 import TripCard from "./TripCard";
+import TripRow from "./TripRow";
 
 interface TripListProps {
   trips: Trip[];
@@ -23,13 +25,14 @@ export default function TripList({
   onCreateTrip,
 }: TripListProps) {
   const navigate = useNavigate();
+  const { plain } = useAppTheme();
 
   const goToTripPage = (trip: Trip) => {
     navigate({ to: "/packing/list/$tripId", params: { tripId: trip.id } });
   };
 
   return (
-    <VStack align="stretch" gap={3} px={4} mt={6}>
+    <VStack align="stretch" gap={plain === "mono" ? 0 : 3} px={plain === "mono" ? 6 : plain === "widget" ? 3.5 : 4} mt={plain === "mono" ? 9 : 6}>
       {/* 재조회 실패: 캐시된 목록은 그대로 두고 안내만 */}
       {hasError && (
         <StaleDataNotice message="최신 목록을 불러오지 못했어요. 당겨서 새로고침해 주세요." />
@@ -51,9 +54,13 @@ export default function TripList({
           <Plus size={18} strokeWidth={2.5} />새 여행
         </Button>
       </Flex>
-      {trips.map((trip) => (
-        <TripCard key={trip.id} trip={trip} onClick={goToTripPage} />
-      ))}
+      {trips.map((trip) =>
+        plain ? (
+          <TripRow key={trip.id} trip={trip} />
+        ) : (
+          <TripCard key={trip.id} trip={trip} onClick={goToTripPage} />
+        ),
+      )}
     </VStack>
   );
 }

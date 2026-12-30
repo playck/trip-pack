@@ -48,6 +48,15 @@ export function visibleIdFor(kind: ChecklistKind, tab: string): string | null {
   return tab.startsWith(`${kind}:`) ? tab.slice(kind.length + 1) : null;
 }
 
+/** "packing:id" 를 종류와 분류 id 로 나눈다. 전체면 null */
+export function parseTab(
+  tab: string,
+): { kind: ChecklistKind; id: string } | null {
+  if (tab === ALL_TAB) return null;
+  const at = tab.indexOf(":");
+  return { kind: tab.slice(0, at) as ChecklistKind, id: tab.slice(at + 1) };
+}
+
 export function filterVisible<T extends { id: string }>(
   categories: T[],
   visibleId: string | null,

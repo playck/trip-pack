@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef } from "react";
 import { Text, VStack, HStack } from "@chakra-ui/react";
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
 import { Settings, Share2, Minimize2, Maximize2 } from "lucide-react";
@@ -32,6 +32,7 @@ import { checklistTabAtom } from "./store/checklistTabAtom";
 import {
   ALL_TAB,
   buildChips,
+  parseTab,
   resolveTab,
   visibleIdFor,
 } from "./utils/checklistTabs";
@@ -84,6 +85,31 @@ export default function PackingListPage() {
     shoppingRef.current?.toggleAllCategories();
     todoRef.current?.toggleAllCategories();
     setIsAllExpanded((prev) => !prev);
+  };
+
+  const navigate = useNavigate();
+  const picked = parseTab(tab);
+  /** 지금 보는 분류의 추가·편집 화면으로 간다 */
+  const goToAdd = () => {
+    if (!picked) return;
+    if (picked.kind === "packing") {
+      const category = categories.find((c) => c.id === picked.id)?.name;
+      if (!category) return;
+      navigate({
+        to: "/packing/category/$tripId",
+        params: { tripId },
+        search: { category },
+      });
+      return;
+    }
+    navigate({
+      to:
+        picked.kind === "shopping"
+          ? "/shopping/category/$tripId"
+          : "/todo/category/$tripId",
+      params: { tripId },
+      search: { categoryId: picked.id },
+    });
   };
 
   const menuItems: FloatingMenuItem[] = FLOATING_MENU_CONFIG.map(
@@ -211,6 +237,19 @@ export default function PackingListPage() {
         <FloatingAddButton
           menuItems={menuItems}
           ariaLabel="액션 메뉴"
+          mainAction={
+            picked
+              ? {
+                  label:
+                    picked.kind === "todo"
+                      ? "할 일 추가"
+                      : picked.kind === "shopping"
+                        ? "살 것 추가"
+                        : "짐 추가",
+                  onClick: goToAdd,
+                }
+              : undefined
+          }
           topSlot={
             showScrollTop ? (
               <ScrollToTopButton onClick={scrollToTop} />

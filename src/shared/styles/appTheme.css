@@ -1,5 +1,5 @@
 /*
- * 그림 테마 색. Chakra 가 만든 CSS 변수를 덮어써서 컴포넌트는 고치지 않는다.
+ * 테마 색. Chakra 가 만든 CSS 변수를 덮어써서 컴포넌트는 고치지 않는다.
  * 기본 테마는 Chakra 기본값 그대로라 여기 적지 않는다.
  * 테마 고르기 미리보기도 같은 속성을 감싸는 요소에 붙여 쓴다.
  */
@@ -54,8 +54,8 @@ html.light[data-app-theme="art"] {
   --tp-page-bg: #fff8ec;
 }
 
-/* 그림 테마를 쓰는 중에도 기본 테마 미리보기는 기본 값으로 보이게, 미리보기가 쓰는 값만 되돌린다 */
-[data-app-theme="art"] [data-app-theme="basic"] {
+/* 다른 테마를 쓰는 중에도 기본 테마 미리보기는 기본 값으로 보이게, 미리보기가 쓰는 값만 되돌린다 */
+[data-app-theme] [data-app-theme="basic"] {
   --chakra-colors-teal-100: #ccfbf1;
   --chakra-colors-teal-600: #0d9488;
   --chakra-colors-teal-700: #0c5d56;
@@ -64,4 +64,146 @@ html.light[data-app-theme="art"] {
   --chakra-colors-gray-700: #3f3f46;
   --tp-title-font: initial;
   --tp-title-weight: initial;
+}
+
+/* 그림 없이 글자와 배치로 꾸미는 세 테마의 공통 글꼴 */
+html:is([data-app-theme="card"], [data-app-theme="mono"], [data-app-theme="widget"]) {
+  --chakra-fonts-body: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --chakra-fonts-heading: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+[data-app-theme="card"] {
+  --chakra-colors-teal-50: #e6f6f3;
+  --chakra-colors-teal-100: #cdebe6;
+  --chakra-colors-teal-200: #a0d8cf;
+  --chakra-colors-teal-300: #6abfb2;
+  --chakra-colors-teal-400: #33a493;
+  --chakra-colors-teal-500: #0b8f7c;
+  --chakra-colors-teal-600: #08806f;
+  --chakra-colors-teal-700: #066b5d;
+  --chakra-colors-teal-800: #05564b;
+  --chakra-colors-teal-900: #04443b;
+  --chakra-colors-teal-950: #04443b;
+  --tp-teal-50: #e6f6f3;
+  --tp-teal-100: #cdebe6;
+  --tp-teal-200: #a0d8cf;
+  --tp-teal-300: #6abfb2;
+  --tp-teal-400: #33a493;
+  --tp-teal-500: #0b8f7c;
+  --tp-teal-600: #08806f;
+  --tp-teal-700: #066b5d;
+  --tp-teal-800: #05564b;
+  --tp-teal-900: #04443b;
+
+  --chakra-colors-gray-50: #f7f8fa;
+  --chakra-colors-gray-100: #f2f4f6;
+  --chakra-colors-gray-200: #e5e8eb;
+  --chakra-colors-gray-300: #d1d6db;
+  --chakra-colors-gray-400: #b0b8c1;
+  --chakra-colors-gray-500: #7d8896;
+  --chakra-colors-gray-600: #5f6b7a;
+  --chakra-colors-gray-700: #4e5968;
+  --chakra-colors-gray-800: #333d4b;
+  --chakra-colors-gray-900: #191f28;
+
+  --tp-check-radius: 999px;
+}
+html.light[data-app-theme="card"] {
+  --chakra-colors-bg: #f2f4f6;
+  --tp-page-bg: #f2f4f6;
+}
+
+[data-app-theme="mono"] {
+  --chakra-colors-teal-50: #f5f5f5;
+  --chakra-colors-teal-100: #ebebeb;
+  --chakra-colors-teal-200: #d6d6d6;
+  --chakra-colors-teal-300: #a3a3a3;
+  --chakra-colors-teal-400: #6b6b6b;
+  --chakra-colors-teal-500: #333333;
+  --chakra-colors-teal-600: #111111;
+  --chakra-colors-teal-700: #111111;
+  --chakra-colors-teal-800: #0a0a0a;
+  --chakra-colors-teal-900: #000000;
+  --chakra-colors-teal-950: #000000;
+  --tp-teal-50: #f5f5f5;
+  --tp-teal-100: #ebebeb;
+  --tp-teal-200: #d6d6d6;
+  --tp-teal-300: #a3a3a3;
+  --tp-teal-400: #6b6b6b;
+  --tp-teal-500: #333333;
+  --tp-teal-600: #111111;
+  --tp-teal-700: #111111;
+  --tp-teal-800: #0a0a0a;
+  --tp-teal-900: #000000;
+
+  --chakra-colors-gray-50: #f7f7f7;
+  --chakra-colors-gray-100: #f0f0f0;
+  --chakra-colors-gray-200: #e6e6e6;
+  --chakra-colors-gray-300: #cfcfcf;
+  --chakra-colors-gray-400: #adadad;
+  --chakra-colors-gray-500: #757575;
+  --chakra-colors-gray-600: #666666;
+  --chakra-colors-gray-700: #444444;
+  --chakra-colors-gray-800: #1f1f1f;
+  --chakra-colors-gray-900: #111111;
+
+  --tp-check-radius: 999px;
+}
+
+[data-app-theme="widget"] {
+  --chakra-colors-teal-50: #eef7dc;
+  --chakra-colors-teal-100: #dff3b3;
+  --chakra-colors-teal-200: #c9f26b;
+  --chakra-colors-teal-300: #8fcf5a;
+  --chakra-colors-teal-400: #3fae7f;
+  --chakra-colors-teal-500: #1f7f63;
+  --chakra-colors-teal-600: #14211d;
+  --chakra-colors-teal-700: #1b4a3b;
+  --chakra-colors-teal-800: #14211d;
+  --chakra-colors-teal-900: #0d1613;
+  --chakra-colors-teal-950: #0d1613;
+  --tp-teal-50: #eef7dc;
+  --tp-teal-100: #dff3b3;
+  --tp-teal-200: #c9f26b;
+  --tp-teal-300: #8fcf5a;
+  --tp-teal-400: #3fae7f;
+  --tp-teal-500: #1f7f63;
+  --tp-teal-600: #14211d;
+  --tp-teal-700: #1b4a3b;
+  --tp-teal-800: #14211d;
+  --tp-teal-900: #0d1613;
+
+  --chakra-colors-gray-50: #f5f7f4;
+  --chakra-colors-gray-100: #eef1ec;
+  --chakra-colors-gray-200: #e1e7df;
+  --chakra-colors-gray-300: #c9d2c8;
+  --chakra-colors-gray-400: #a3aea5;
+  --chakra-colors-gray-500: #69766e;
+  --chakra-colors-gray-600: #56635b;
+  --chakra-colors-gray-700: #3f4b44;
+  --chakra-colors-gray-800: #25322c;
+  --chakra-colors-gray-900: #14211d;
+
+  --tp-check-radius: 10px;
+}
+html.light[data-app-theme="widget"] {
+  --chakra-colors-bg: #eef1ec;
+  --tp-page-bg: #eef1ec;
+}
+
+/* 위젯 테마의 진한 판. 안에 놓인 글자와 버튼은 고치지 않고 색만 뒤집는다 */
+[data-tp-surface="dark"] {
+  --chakra-colors-gray-900: #ffffff;
+  --chakra-colors-gray-800: #ffffff;
+  --chakra-colors-gray-600: #b4c0b9;
+  --chakra-colors-teal-solid: #c9f26b;
+  --chakra-colors-teal-contrast: #14211d;
+  --chakra-colors-teal-fg: #ffffff;
+  --chakra-colors-teal-subtle: #2b3a35;
+  --chakra-colors-teal-muted: #3a4a44;
+  --chakra-colors-teal-emphasized: #3a4a44;
+  --chakra-colors-bg-muted: #33433d;
+  background: #14211d;
+  color: #ffffff;
 }

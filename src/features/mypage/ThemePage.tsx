@@ -9,8 +9,11 @@ import { triggerHaptic } from "@/shared/utils/nativeMessage";
 import ThemePreview from "./components/ThemePreview";
 
 const OPTIONS: { value: AppTheme; label: string; description: string }[] = [
-  { value: "basic", label: "기본", description: "사진과 깔끔한 카드" },
+  { value: "card", label: "흰 카드", description: "정돈된 카드와 작은 색 아이콘" },
+  { value: "mono", label: "흑백", description: "큰 글자와 넓은 여백" },
+  { value: "widget", label: "위젯", description: "진한 색 판과 큰 숫자" },
   { value: "art", label: "그림", description: "여행지를 그린 그림과 따뜻한 색" },
+  { value: "basic", label: "사진", description: "여행지 사진과 처음부터 쓰던 청록색" },
 ];
 
 export default function ThemePage() {

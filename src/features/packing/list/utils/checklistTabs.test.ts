@@ -4,6 +4,7 @@ import {
   ALL_TAB,
   buildChips,
   filterVisible,
+  parseTab,
   resolveTab,
   visibleIdFor,
 } from "./checklistTabs";
@@ -18,6 +19,11 @@ const chips = buildChips({
   packing: [category("done", true), category("left", true, false)],
   shopping: [category("shop", false)],
   todo: [],
+});
+
+it("parseTab 은 종류와 id 를 나누고 전체는 null", () => {
+  expect(parseTab("shopping:a1")).toEqual({ kind: "shopping", id: "a1" });
+  expect(parseTab(ALL_TAB)).toBeNull();
 });
 
 describe("checklistTabs", () => {

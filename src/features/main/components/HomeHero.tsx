@@ -14,7 +14,7 @@ import HomeTopBar from "./HomeTopBar";
 const regionFontSize = (name: string) =>
   name.length <= 4 ? "68px" : name.length <= 6 ? "50px" : "36px";
 
-/** 홈 맨 위의 큰 여행 그림(그림 테마) 또는 사진(기본 테마). */
+/** 홈 맨 위의 큰 여행 그림(그림 테마) 또는 사진(`basic` 테마). */
 export default function HomeHero({ trip }: { trip: Trip }) {
   const isArt = useAtomValue(appThemeAtom) === "art";
   const notice = useDeclarationNotice(trip);

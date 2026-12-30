@@ -1,16 +1,16 @@
-import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
+import { Box, Text } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Navigation } from "lucide-react";
 
 import OpenInMapSheet from "@/features/schedule/components/modals/OpenInMapSheet";
 import { useFindWay } from "@/features/schedule/hooks/useFindWay";
 import { getTripSchedules } from "@/features/schedule/services/api";
 import { isMemo } from "@/features/schedule/utils/scheduleHelpers";
-import { colors } from "@/shared/constants/colors";
+import { useAppTheme } from "@/shared/hooks/useAppTheme";
 
 import type { Trip } from "../types";
 import LeadCard from "./LeadCard";
+import TodayPlaceRow from "./TodayPlaceRow";
 
 const VISIBLE_PLACES = 3;
 
@@ -22,6 +22,7 @@ interface TodayLeadCardProps {
 /** 여행 중 홈 카드: 오늘 갈 곳과 길찾기. */
 export default function TodayLeadCard({ trip, dayNumber }: TodayLeadCardProps) {
   const navigate = useNavigate();
+  const { plain } = useAppTheme();
   const { findWay, mapPlace, closeMapSheet } = useFindWay(
     trip.country_code === "KR",
   );
@@ -49,42 +50,38 @@ export default function TodayLeadCard({ trip, dayNumber }: TodayLeadCardProps) {
     <>
       <LeadCard
         title={title}
-        aside={`${dayNumber}일차`}
+        // 위에 이미 큰 글자로 오늘이 며칠째인지 나온다
+        hideTitle={(plain === "mono" || plain === "widget") && places.length > 0}
+        aside={plain ? undefined : `${dayNumber}일차`}
         primary={{
           label: schedules && places.length === 0 ? "일정 넣기" : "일정 보기",
           onClick: () =>
             navigate({ to: "/schedule/$tripId", params: { tripId: trip.id } }),
         }}
-        secondary={{
-          label: "지출 적기",
-          onClick: () =>
-            navigate({ to: "/expense/$tripId", params: { tripId: trip.id } }),
-        }}
+        secondary={
+          // 카드·위젯 테마는 바로 아래 "오늘 쓴 돈"이 같은 곳으로 간다
+          plain && plain !== "mono"
+            ? undefined
+            : {
+                label: "지출 적기",
+                onClick: () =>
+                  navigate({
+                    to: "/expense/$tripId",
+                    params: { tripId: trip.id },
+                  }),
+              }
+        }
       >
         {places.length > 0 && (
           <Box as="ul" listStyleType="none" mt={2}>
-            {places.slice(0, VISIBLE_PLACES).map((place) => (
-              <Flex as="li" key={place.id} align="center" gap={3} minH="48px">
-                <Text
-                  flex={1}
-                  minW={0}
-                  fontSize="md"
-                  fontWeight="medium"
-                  color="gray.800"
-                  lineClamp={1}
-                >
-                  {place.place_name}
-                </Text>
-                <IconButton
-                  aria-label={`${place.place_name} 길찾기`}
-                  boxSize="44px"
-                  variant="ghost"
-                  colorPalette={colors.primary.palette}
-                  onClick={() => findWay(place)}
-                >
-                  <Navigation size={20} />
-                </IconButton>
-              </Flex>
+            {places.slice(0, VISIBLE_PLACES).map((place, index) => (
+              <TodayPlaceRow
+                key={place.id}
+                name={place.place_name}
+                category={place.category}
+                order={index + 1}
+                onFindWay={() => findWay(place)}
+              />
             ))}
           </Box>
         )}

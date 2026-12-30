@@ -3,7 +3,13 @@ import { Link } from "@tanstack/react-router";
 import { User } from "lucide-react";
 
 /** 홈은 공용 머리글 대신 그림·사진 위에 얹는 이 줄을 쓴다. */
-export default function HomeTopBar({ onImage = false }: { onImage?: boolean }) {
+export default function HomeTopBar({
+  onImage = false,
+  title = "TRIP PACK",
+}: {
+  onImage?: boolean;
+  title?: string;
+}) {
   const color = onImage ? "white" : "gray.900";
 
   return (
@@ -13,8 +19,9 @@ export default function HomeTopBar({ onImage = false }: { onImage?: boolean }) {
         fontFamily="var(--tp-title-font, inherit)"
         fontWeight="var(--tp-title-weight, 700)"
         color={color}
+        truncate
       >
-        TRIP PACK
+        {title}
       </Text>
       <IconButton
         asChild

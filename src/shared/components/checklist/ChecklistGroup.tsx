@@ -3,6 +3,7 @@ import { Box, Button, Flex, Text } from "@chakra-ui/react";
 import { ChevronDown, ChevronRight, type LucideIcon } from "lucide-react";
 
 import { colors } from "@/shared/constants/colors";
+import { useAppTheme } from "@/shared/hooks/useAppTheme";
 
 interface ChecklistGroupProps {
   name: string;
@@ -31,11 +32,21 @@ export default function ChecklistGroup({
   isEmpty,
   children,
 }: ChecklistGroupProps) {
+  const { plain } = useAppTheme();
+  const isCard = plain === "card" || plain === "widget";
   const Chevron = isExpanded ? ChevronDown : ChevronRight;
 
   return (
     <Box
       as="section"
+      // 카드·위젯 테마는 이름까지 한 카드에 담고, 흑백은 카드 없이 줄만 남긴다
+      {...(isCard && {
+        bg: "white",
+        borderRadius: plain === "widget" ? "28px" : "24px",
+        px: 5,
+        py: 3,
+      })}
+      {...(plain === "mono" && { px: 3 })}
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 200px" }}
     >
       <Flex align="center" justify="space-between" gap={2}>
@@ -49,10 +60,17 @@ export default function ChecklistGroup({
           cursor="pointer"
           onClick={onToggleExpand}
         >
-          <Box color={colors.primary.solid} flexShrink={0}>
-            <Icon size={20} />
-          </Box>
-          <Text fontSize="md" fontWeight="bold" color="gray.900" truncate>
+          {!plain && (
+            <Box color={colors.primary.solid} flexShrink={0}>
+              <Icon size={20} />
+            </Box>
+          )}
+          <Text
+            fontSize={plain ? "lg" : "md"}
+            fontWeight="bold"
+            color="gray.900"
+            truncate
+          >
             {name}
           </Text>
           <Text fontSize="sm" color="gray.600" flexShrink={0}>
@@ -78,11 +96,13 @@ export default function ChecklistGroup({
 
       {isExpanded && (
         <Box
-          bg="white"
-          borderRadius="2xl"
-          borderWidth="1px"
-          borderColor="gray.200"
-          px={4}
+          {...(!plain && {
+            bg: "white",
+            borderRadius: "2xl",
+            borderWidth: "1px",
+            borderColor: "gray.200",
+            px: 4,
+          })}
         >
           {isEmpty ? (
             <Text py={4} fontSize="sm" color="gray.600">
