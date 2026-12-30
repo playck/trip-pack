@@ -10,6 +10,10 @@ export interface WeatherData {
   forecast: Array<{
     date: string;
     avgTemp: number;
+    minTemp: number;
+    maxTemp: number;
+    /** 하루 중 가장 높은 강수확률 (0~1) */
+    rainChance: number;
     description: string;
     icon: string;
   }>;
@@ -64,6 +68,7 @@ export const getForecastByCoords = async (
         date: string;
         tempMax: number;
         tempMin: number;
+        rainChance: number;
         description: string;
         icon: string;
         temps: number[];
@@ -81,6 +86,7 @@ export const getForecastByCoords = async (
           date,
           tempMax: item.main.temp_max,
           tempMin: item.main.temp_min,
+          rainChance: item.pop ?? 0,
           description: item.weather[0].description,
           icon: item.weather[0].icon,
           temps: [item.main.temp],
@@ -91,6 +97,7 @@ export const getForecastByCoords = async (
         if (existing) {
           existing.tempMax = Math.max(existing.tempMax, item.main.temp_max);
           existing.tempMin = Math.min(existing.tempMin, item.main.temp_min);
+          existing.rainChance = Math.max(existing.rainChance, item.pop ?? 0);
           existing.temps.push(item.main.temp);
         }
       }
@@ -104,6 +111,9 @@ export const getForecastByCoords = async (
           forecast.temps.reduce((a: number, b: number) => a + b, 0) /
             forecast.temps.length
         ),
+        minTemp: Math.round(forecast.tempMin),
+        maxTemp: Math.round(forecast.tempMax),
+        rainChance: forecast.rainChance,
         description: forecast.description,
         icon: forecast.icon,
       }));

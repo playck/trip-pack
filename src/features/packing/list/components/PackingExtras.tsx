@@ -10,6 +10,7 @@ import { getTripCountdown } from "../utils/tripCountdown";
 import CoupangPrepNudge from "./CoupangPrepNudge";
 import CoupangShoppingSheet from "./CoupangShoppingSheet";
 import TravelRequirementCards from "./TravelRequirementCards";
+import WeatherSuggestions from "./WeatherSuggestions";
 
 interface PackingExtrasProps {
   tripId: string;
@@ -77,6 +78,12 @@ export default function PackingExtras({
           endDate={endDate}
         />
       )}
+      <WeatherSuggestions
+        tripId={tripId}
+        regionName={regionName}
+        startDate={startDate}
+        endDate={endDate}
+      />
 
       {suggestedDeal && daysUntilTrip >= 0 && (
         <CoupangPrepNudge deal={suggestedDeal} onClick={shoppingSheet.onOpen} />

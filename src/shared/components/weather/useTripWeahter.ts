@@ -15,9 +15,12 @@ interface TripWeatherRequest {
   endDate: string;
 }
 
-interface TripWeatherDay {
+export interface TripWeatherDay {
   date: string;
   avgTemp: number;
+  minTemp: number;
+  maxTemp: number;
+  rainChance: number;
   description: string;
   icon: string;
   isToday?: boolean;
@@ -73,6 +76,9 @@ export const useTripWeather = ({
         const forecast: TripWeatherDay[] = tripForecast.map((day) => ({
           date: day.date,
           avgTemp: day.avgTemp,
+          minTemp: day.minTemp,
+          maxTemp: day.maxTemp,
+          rainChance: day.rainChance,
           description: day.description,
           icon: day.icon,
           isToday: dayjs(day.date).isSame(now, "day"),
