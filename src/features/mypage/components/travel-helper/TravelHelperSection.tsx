@@ -6,6 +6,7 @@ import { ParkingLookupSheet } from "@/features/airport-parking/components";
 import MenuItem from "../MenuItem";
 import BaggageRuleSearchSheet from "./BaggageRuleSearch";
 import ExchangeRateSheet from "./ExchangeRateSheet";
+import { cardSurface } from "@/shared/constants/surface";
 
 export default function TravelHelperSection() {
   const [isSearchSheetOpen, setIsSearchSheetOpen] = useState(false);
@@ -16,18 +17,11 @@ export default function TravelHelperSection() {
   return (
     <>
       <Box>
-        <Text fontSize="sm" fontWeight="bold" color="gray.500" mb={2} px={1}>
+        <Text fontSize="sm" fontWeight="bold" color="gray.700" mb={2} px={1}>
           여행 도우미
         </Text>
 
-        <VStack
-          gap={0}
-          bg="white"
-          borderRadius="xl"
-          px={4}
-          borderWidth="1px"
-          borderColor="gray.200"
-        >
+        <VStack {...cardSurface} gap={0} px={4}>
           <MenuItem
             icon={Search}
             label="수하물 규정 검색"

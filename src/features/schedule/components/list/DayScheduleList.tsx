@@ -62,6 +62,7 @@ export default function DayScheduleList({
               date={date}
               formattedDate={formattedDate}
               isToday={dayNumber === todayDayNumber}
+              isOnlyDay={selectedDayNumber !== null}
               onAddSchedule={() => onAddSchedule?.(dayNumber, date)}
               onAddMemo={() => onAddMemo?.(dayNumber, date)}
               startDate={dayNumber === FIRST_DAY ? startDate : undefined}

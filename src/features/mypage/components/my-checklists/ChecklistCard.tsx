@@ -2,6 +2,7 @@ import { Box, HStack, VStack, Text, IconButton } from "@chakra-ui/react";
 import { ClipboardList, Trash2 } from "lucide-react";
 import type { Tables } from "@/shared/types/database.type";
 import { colors, statusColors } from "@/shared/constants/colors";
+import { cardSurface } from "@/shared/constants/surface";
 
 type ChecklistTemplate = Tables<"checklist_templates">;
 
@@ -23,13 +24,9 @@ export default function ChecklistCard({
 
   return (
     <Box
+      {...cardSurface}
       as="button"
-      bg="white"
-      borderRadius="xl"
       p={4}
-      border="1px solid"
-      borderColor="gray.200"
-      shadow="xs"
       w="full"
       onClick={() => onClick(template.id)}
     >

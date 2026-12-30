@@ -1,9 +1,9 @@
 import { Box, Button, Text } from "@chakra-ui/react";
-import { useAtom, useAtomValue } from "jotai";
+import { useAtom } from "jotai";
 import { ArrowLeftRight } from "lucide-react";
 
 import { colors } from "@/shared/constants/colors";
-import { appThemeAtom } from "@/shared/store/appThemeStore";
+import { useAppTheme } from "@/shared/hooks/useAppTheme";
 
 import { useTripCurrency } from "../hooks/useTripCurrency";
 import { showLocalCurrencyAtom } from "../store/currencyStore";
@@ -25,7 +25,9 @@ export default function ExpenseHero({
   label,
   expenses,
 }: ExpenseHeroProps) {
-  const isArt = useAtomValue(appThemeAtom) === "art";
+  const { theme, plain } = useAppTheme();
+  const isArt = theme === "art";
+  const isWidget = plain === "widget";
   const [showLocalCurrency, setShowLocalCurrency] = useAtom(
     showLocalCurrencyAtom,
   );
@@ -35,7 +37,10 @@ export default function ExpenseHero({
   const total = expenses
     .filter((expense) => !expense.isPersonal)
     .reduce((sum, expense) => sum + expense.amount, 0);
-  const amountText = formatAmount(total, { ...currency, showLocalCurrency }).full;
+  const amountText = formatAmount(total, {
+    ...currency,
+    showLocalCurrency,
+  }).full;
   const otherText = formatAmount(total, {
     ...currency,
     showLocalCurrency: !showLocalCurrency,
@@ -46,14 +51,16 @@ export default function ExpenseHero({
     <Box
       as="section"
       aria-label={label}
+      // 위젯 테마는 홈·짐과 같은 진한 숫자판을 쓴다
+      data-tp-surface={isWidget ? "dark" : undefined}
       mx={isArt ? -3 : 0}
       mt={isArt ? 0 : 2}
       mb={1}
       px={5}
       py={4}
       minH={isArt ? "184px" : undefined}
-      borderRadius={isArt ? undefined : "2xl"}
-      bgColor={isArt ? "#FFC93C" : "teal.50"}
+      borderRadius={isArt ? undefined : isWidget ? "28px" : "2xl"}
+      bgColor={isArt ? "#FFC93C" : isWidget ? undefined : "teal.50"}
       bgImage={isArt ? "url(/trip-art/hero/money.svg)" : undefined}
       bgSize="cover"
       backgroundPosition="right bottom"
@@ -67,7 +74,7 @@ export default function ExpenseHero({
         lineHeight="1.2"
         fontFamily="var(--tp-title-font, inherit)"
         fontWeight="var(--tp-title-weight, 700)"
-        color={isArt ? undefined : colors.primary.fg}
+        color={isArt ? undefined : isWidget ? "teal.200" : colors.primary.fg}
       >
         {amountText}
       </Text>
@@ -87,7 +94,7 @@ export default function ExpenseHero({
         </Button>
       )}
       {hasPersonal && (
-        <Text fontSize="sm" color="gray.700">
+        <Text fontSize="sm" color={isWidget ? "gray.600" : "gray.700"}>
           개인 지출은 뺐어요
         </Text>
       )}

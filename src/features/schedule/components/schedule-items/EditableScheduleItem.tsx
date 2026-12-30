@@ -28,7 +28,7 @@ export default function EditableScheduleItem({
         <Timeline.Separator />
         <Timeline.Indicator
           mt={isScheduleMemo ? "6px" : schedule.notes ? "0" : "5px"}
-          bg="white"
+          bg="transparent"
         >
           <ItemIcon size={14} />
         </Timeline.Indicator>
@@ -42,7 +42,7 @@ export default function EditableScheduleItem({
             </Timeline.Title>
 
             {!isScheduleMemo && schedule.notes && (
-              <Text fontSize="sm" color={textColors.subtle} mt={1}>
+              <Text fontSize="sm" color={textColors.muted} mt={1}>
                 {schedule.notes}
               </Text>
             )}

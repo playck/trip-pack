@@ -1,5 +1,6 @@
 import { Box, Flex, HStack, Text, VStack } from "@chakra-ui/react";
 import type { CategoryBucket } from "../utils/reportAggregations";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface CategoryReportCardProps {
   buckets: CategoryBucket[];
@@ -13,13 +14,7 @@ export default function CategoryReportCard({
   if (buckets.length === 0) return null;
 
   return (
-    <Box
-      bg="white"
-      border="1px solid"
-      borderColor="gray.200"
-      borderRadius="xl"
-      p={4}
-    >
+    <Box {...cardSurface} p={4}>
       <Text fontSize="sm" fontWeight="semibold" color="gray.700" mb={3}>
         카테고리별 지출
       </Text>

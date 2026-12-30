@@ -191,7 +191,7 @@ export default function TodoDetailPage() {
   };
 
   return (
-    <Box bg="gray.50" minH="100vh">
+    <Box bg="var(--tp-page-bg, {colors.gray.50})" minH="100vh">
       <Container maxW="6xl" py={0} px={0}>
         <VStack gap={0} align="stretch">
           {/* 헤더 */}
@@ -203,7 +203,7 @@ export default function TodoDetailPage() {
             py={2}
             position="sticky"
             top={`${HEADER_HEIGHT}px`}
-            boxShadow="0 1px 2px rgba(0, 0, 0, 0.1)"
+            boxShadow="0 1px 2px var(--tp-header-line, rgba(0, 0, 0, 0.1))"
             zIndex={100}
           >
             <HStack gap={2} align="center" justify="space-between">
@@ -248,8 +248,8 @@ export default function TodoDetailPage() {
                     as="button"
                     px={3}
                     py={1.5}
-                    bg={isEditMode ? colors.primary.palette : "gray.100"}
-                    color={isEditMode ? "white" : "gray.600"}
+                    bg={isEditMode ? colors.primary.solid : "var(--tp-page-tile, {colors.gray.200})"}
+                    color={isEditMode ? "white" : "gray.700"}
                     fontWeight="medium"
                     fontSize="sm"
                     borderRadius="md"

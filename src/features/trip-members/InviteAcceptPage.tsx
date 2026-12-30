@@ -69,7 +69,12 @@ export default function InviteAcceptPage() {
           message={`${acceptMutation.error.message} 초대한 일행에게 새 링크를 요청해 주세요.`}
           centered
         />
-        <Button variant="outline" onClick={() => navigate({ to: "/main" })}>
+        <Button
+          variant="outline"
+          bg="var(--tp-card-bg)"
+          borderRadius="var(--tp-button-radius)"
+          onClick={() => navigate({ to: "/main" })}
+        >
           홈으로 가기
         </Button>
       </VStack>

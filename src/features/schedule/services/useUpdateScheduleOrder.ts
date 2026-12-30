@@ -4,6 +4,8 @@ import { updateScheduleOrder } from "./api";
 
 interface UpdateOrderParams {
   updates: Array<{ id: string; visitOrder: number }>;
+  /** 주면 저장 알림에 "되돌리기"를 붙인다 */
+  undoUpdates?: Array<{ id: string; visitOrder: number }>;
 }
 
 interface UseUpdateScheduleOrderOptions {
@@ -16,10 +18,10 @@ export const useUpdateScheduleOrder = (
 ) => {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: ({ updates }: UpdateOrderParams) =>
       updateScheduleOrder(updates),
-    onSuccess: () => {
+    onSuccess: (_, { undoUpdates }) => {
       queryClient.invalidateQueries({
         queryKey: ["tripSchedules", tripId],
       });
@@ -27,7 +29,11 @@ export const useUpdateScheduleOrder = (
       toaster.create({
         title: "일정 순서가 저장되었습니다",
         type: "success",
-        duration: 2000,
+        duration: undoUpdates ? 6000 : 2000,
+        action: undoUpdates && {
+          label: "되돌리기",
+          onClick: () => mutation.mutate({ updates: undoUpdates }),
+        },
       });
 
       options?.onSuccess?.();
@@ -41,4 +47,6 @@ export const useUpdateScheduleOrder = (
       });
     },
   });
+
+  return mutation;
 };

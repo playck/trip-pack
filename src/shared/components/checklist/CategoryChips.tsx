@@ -27,7 +27,7 @@ export default function CategoryChips({
   selectedKey,
   onSelect,
 }: CategoryChipsProps) {
-  const { plain } = useAppTheme();
+  const { theme, plain } = useAppTheme();
 
   return (
     <Box
@@ -95,7 +95,7 @@ export default function CategoryChips({
                     value={chip.total ? (chip.completed / chip.total) * 100 : 0}
                     size={38}
                     thickness={6}
-                    color={selected ? "gray.900" : "teal.500"}
+                    color="gray.900"
                     trackColor={selected ? "blackAlpha.200" : "gray.200"}
                   >
                     <Text fontSize="xs" fontWeight="bold">
@@ -110,6 +110,7 @@ export default function CategoryChips({
             }
 
             const isCard = plain === "card";
+            const isArt = theme === "art";
             return (
               <Flex
                 key={chip.key}
@@ -120,13 +121,21 @@ export default function CategoryChips({
                 px={4}
                 borderRadius="xl"
                 borderWidth={isCard ? undefined : "1px"}
-                borderColor={selected ? colors.primary.solid : "gray.200"}
+                borderColor={
+                  isArt
+                    ? "transparent"
+                    : selected
+                      ? colors.primary.solid
+                      : "gray.200"
+                }
                 bg={
                   !selected
                     ? "white"
                     : isCard
                       ? "gray.900"
-                      : colors.primary.solid
+                      : isArt
+                        ? "var(--tp-now-bg)"
+                        : colors.primary.solid
                 }
                 color={selected ? "white" : "gray.800"}
               >

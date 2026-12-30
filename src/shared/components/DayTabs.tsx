@@ -22,10 +22,15 @@ interface DayTabsProps {
 
 /** 일정·경비가 함께 쓰는 날짜 줄. 스크롤해도 머리글 아래에 남는다. */
 export default function DayTabs({ tabs, selected, onSelect }: DayTabsProps) {
-  const isArt = useAtomValue(appThemeAtom) === "art";
+  const theme = useAtomValue(appThemeAtom);
+  const isBoxed = theme === "art" || theme === "widget";
 
-  const selectedStyle = isArt
-    ? { bg: "orange.600", color: "white", borderRadius: "xl" }
+  const selectedStyle = isBoxed
+    ? {
+        bg: "var(--tp-now-bg)",
+        color: "var(--tp-now-fg)",
+        borderRadius: "2xl",
+      }
     : { color: colors.primary.fg, borderColor: colors.primary.solid };
 
   return (
@@ -40,10 +45,8 @@ export default function DayTabs({ tabs, selected, onSelect }: DayTabsProps) {
     >
       <ScrollRow selected={selected} smooth>
         <Flex
-          bg={isArt ? "white" : undefined}
-          borderRadius={isArt ? "2xl" : undefined}
-          borderWidth={isArt ? "1px" : undefined}
-          borderColor="gray.200"
+          bg={isBoxed ? "white" : undefined}
+          borderRadius={isBoxed ? "2xl" : undefined}
         >
           {tabs.map((tab) => {
             const isSelected = tab.value === selected;
@@ -59,7 +62,7 @@ export default function DayTabs({ tabs, selected, onSelect }: DayTabsProps) {
                 h="54px"
                 cursor="pointer"
                 color="gray.700"
-                borderBottomWidth={isArt ? undefined : "3px"}
+                borderBottomWidth={isBoxed ? undefined : "3px"}
                 borderColor="gray.200"
                 {...(isSelected && selectedStyle)}
                 onClick={() => onSelect(tab.value)}
