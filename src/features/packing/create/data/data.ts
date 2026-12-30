@@ -57,15 +57,3 @@ const TRIP_TYPE_LABEL_OVERRIDES: Partial<Record<TripTypeOption, string>> = {
 
 export const tripTypeLabel = (type: TripTypeOption) =>
   TRIP_TYPE_LABEL_OVERRIDES[type] ?? type;
-
-export const TRIP_TYPE_ICONS: Record<TripTypeOption, string> = {
-  미식: "🍽️",
-  자연: "🌿",
-  관광: "📸",
-  출장: "💼",
-  액티비티: "🏄",
-  휴양: "🏖️",
-  쇼핑: "🛍️",
-  운동: "💪",
-  수영: "🏊",
-};
