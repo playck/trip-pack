@@ -53,8 +53,8 @@ const HEADINGS: Partial<Record<StepValue, { title: string; hint: string }>> = {
     hint: "같이 가는 사람의 짐도 챙겨요",
   },
   [Step.TRIP_TYPE]: {
-    title: "가서 무엇을 하세요?",
-    hint: "고르면 준비물을 더해요. 안 골라도 괜찮아요",
+    title: "어떤 여행을 떠나세요?",
+    hint: "고른 여행에 맞는 준비물을 더해 드려요. 건너뛰어도 돼요",
   },
   [Step.STYLE]: {
     title: "짐을 얼마나 챙기세요?",
