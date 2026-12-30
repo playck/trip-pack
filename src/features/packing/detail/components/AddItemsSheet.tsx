@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { BottomSheet } from "@/shared/components";
 import { toaster } from "@/shared/components/ui/toaster";
@@ -27,6 +27,11 @@ export default function AddItemsSheet({
   const [notes, setNotes] = useState("");
   const [pending, setPending] = useState<NewItem[]>([]);
 
+  const existingNames = useMemo(
+    () => [...category.items, ...pending].map((item) => item.name),
+    [category.items, pending],
+  );
+
   const handleClose = () => {
     onClose();
     setName("");
@@ -51,9 +56,7 @@ export default function AddItemsSheet({
       showInputError("아이템 이름을 입력해주세요.");
       return null;
     }
-    if (
-      [...category.items, ...pending].some((i) => isSameName(i.name, typed))
-    ) {
+    if (existingNames.some((existing) => isSameName(existing, typed))) {
       showInputError(`"${typed}"은(는) 이미 있어요.`);
       return null;
     }
@@ -95,6 +98,7 @@ export default function AddItemsSheet({
       <ItemForm
         name={name}
         notes={notes}
+        existingNames={existingNames}
         pending={pending}
         nameInputRef={nameInputRef}
         onNameChange={setName}
