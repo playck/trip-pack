@@ -36,6 +36,7 @@ export default function PostFilterBar({
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           pl={10}
+          bg="var(--tp-field-bg, transparent)"
         />
         <Box
           position="absolute"
@@ -63,6 +64,7 @@ export default function PostFilterBar({
                   borderRadius="full"
                   variant={isSelected ? "solid" : "outline"}
                   colorPalette={isSelected ? "teal" : "gray"}
+                  bg={isSelected ? undefined : "var(--tp-field-bg, transparent)"}
                   aria-pressed={isSelected}
                   onClick={() => onSelectCountry(code)}
                 >
