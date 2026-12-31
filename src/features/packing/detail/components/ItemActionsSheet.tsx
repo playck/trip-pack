@@ -96,7 +96,7 @@ export default function ItemActionsSheet({
         >
           <HStack gap={3} w="full">
             <FolderInput size={18} />
-            <Text>다른 분류로 옮기기</Text>
+            <Text>다른 카테고리로 옮기기</Text>
           </HStack>
         </Button>
 

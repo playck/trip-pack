@@ -234,6 +234,7 @@ export default function CategoryDetailPage() {
               isEditMode={isEditMode}
               isDeleting={deleteItemsMutation.isPending}
               onDeleteItems={handleDeleteItems}
+              onItemsMoved={() => setIsEditMode(false)}
             />
           </Box>
         </VStack>

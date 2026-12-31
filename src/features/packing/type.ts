@@ -69,8 +69,8 @@ export interface UseUpdateItemParams {
   notes?: string;
 }
 
-export interface UseMoveItemParams {
-  itemId: string;
+export interface UseMoveItemsParams {
+  itemIds: string[];
   categoryId: string;
 }
 

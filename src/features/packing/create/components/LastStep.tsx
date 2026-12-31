@@ -200,7 +200,7 @@ export default function LastStep() {
           })}
           {restCount > 0 && (
             <Text py={3} fontSize="14px" color="gray.600">
-              그 밖에 {restCount}가지 분류
+              그 밖에 {restCount}개 카테고리
             </Text>
           )}
         </Box>

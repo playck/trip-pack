@@ -4,7 +4,7 @@ import type {
   TripWithProgress,
   UseCreateItemsParams,
   UseUpdateItemParams,
-  UseMoveItemParams,
+  UseMoveItemsParams,
   UseCreateCategoryParams,
 } from "../../type";
 import {
@@ -171,38 +171,66 @@ export const updateChecklistItem = async (
 /** 유니크 제약 위반 (같은 분류에 같은 이름) */
 const UNIQUE_VIOLATION = "23505";
 
-// 아이템을 다른 카테고리의 맨 끝으로 옮기는 API
-export const moveChecklistItem = async ({
-  itemId,
+/**
+ * 아이템을 다른 카테고리의 맨 끝으로 옮기는 API.
+ * 옮길 곳에 같은 이름이 있는 아이템은 그대로 두고 이름을 돌려준다.
+ */
+export const moveChecklistItems = async ({
+  itemIds,
   categoryId,
-}: UseMoveItemParams): Promise<void> => {
-  const { data: lastItem, error: orderError } = await supabase
-    .from("checklist_items")
-    .select("display_order")
-    .eq("category_id", categoryId)
-    .order("display_order", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+}: UseMoveItemsParams): Promise<{ moved: string[]; skipped: string[] }> => {
+  const [moving, target] = await Promise.all([
+    supabase
+      .from("checklist_items")
+      .select("id, name")
+      .in("id", itemIds)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("checklist_items")
+      .select("name, display_order")
+      .eq("category_id", categoryId),
+  ]);
 
-  if (orderError) {
-    throw new Error(`아이템 이동 실패: ${orderError.message}`);
+  const readError = moving.error ?? target.error;
+  if (readError || !moving.data || !target.data) {
+    throw new Error(`아이템 이동 실패: ${readError?.message}`);
   }
 
-  const { error } = await supabase
-    .from("checklist_items")
-    .update({
+  const movable = pickNewItems(moving.data, target.data);
+  const skipped = moving.data
+    .filter((item) => !movable.includes(item))
+    .map((item) => item.name);
+  if (movable.length === 0) {
+    throw new Error(
+      skipped.length > 0
+        ? "옮길 카테고리에 같은 이름의 아이템이 이미 있어요."
+        : "옮길 아이템을 찾을 수 없습니다.",
+    );
+  }
+
+  const lastOrder = Math.max(
+    0,
+    ...target.data.map((item) => item.display_order ?? 0),
+  );
+  // 아이템마다 순서가 달라 한 번의 update 로는 못 바꾼다. 이미 있는 id 라 upsert 가 수정으로 동작한다
+  const { error } = await supabase.from("checklist_items").upsert(
+    movable.map((item, idx) => ({
+      id: item.id,
+      name: item.name,
       category_id: categoryId,
-      display_order: (lastItem?.display_order ?? 0) + 1,
-    })
-    .eq("id", itemId);
+      display_order: lastOrder + 1 + idx,
+    })),
+  );
 
   if (error) {
     throw new Error(
       error.code === UNIQUE_VIOLATION
-        ? "옮길 분류에 같은 이름의 아이템이 이미 있어요."
+        ? "옮길 카테고리에 같은 이름의 아이템이 이미 있어요."
         : `아이템 이동 실패: ${error.message}`,
     );
   }
+
+  return { moved: movable.map((item) => item.name), skipped };
 };
 
 // 체크리스트 아이템을 일괄 삭제하는 API

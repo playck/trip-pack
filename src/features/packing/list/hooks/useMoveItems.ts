@@ -2,15 +2,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { toaster } from "@/shared/components/ui/toaster";
 
-import { moveChecklistItem } from "../services/api";
+import { moveChecklistItems } from "../services/api";
 import { queryKeys } from "./useTripChecklist";
 
-/** 아이템을 다른 분류로 옮긴다. */
-export function useMoveItem(tripId: string) {
+/** 아이템을 다른 카테고리로 옮긴다. */
+export function useMoveItems(tripId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: moveChecklistItem,
+    mutationFn: moveChecklistItems,
     onSuccess: () =>
       queryClient.invalidateQueries({
         queryKey: queryKeys.tripChecklist(tripId),
