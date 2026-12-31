@@ -86,6 +86,7 @@ export default function AddItemsSheet({
       isOpen={isOpen}
       onClose={handleClose}
       title="새 아이템 추가"
+      size="max"
       // 담아 둔 짐이 있으면 바깥을 잘못 눌러 날리지 않게 한다
       closeOnInteractOutside={pending.length === 0}
       primaryButton={{
