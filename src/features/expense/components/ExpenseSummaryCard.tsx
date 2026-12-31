@@ -17,6 +17,7 @@ import { useUpdateTripBudget } from "../services";
 import ExpenseSummaryItem from "./ExpenseSummaryItem";
 import SetBudgetModal from "./SetBudgetModal";
 import { cardSurface } from "@/shared/constants/surface";
+import { useAppTheme } from "@/shared/hooks/useAppTheme";
 
 interface ExpenseSummaryCardProps {
   totalAmount: number;
@@ -33,6 +34,7 @@ export default function ExpenseSummaryCard({
   maxDayDate,
   tripId,
 }: ExpenseSummaryCardProps) {
+  const { theme } = useAppTheme();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
   const updateBudgetMutation = useUpdateTripBudget(tripId);
@@ -67,6 +69,7 @@ export default function ExpenseSummaryCard({
   };
 
   const hasBudget = budget !== null && budget > 0;
+  const isWhiteHeader = hasBudget || theme === "card";
   const remainingAmount = hasBudget ? budget - totalAmount : 0;
   const usagePercent = hasBudget
     ? Math.min((totalAmount / budget) * 100, 100)
@@ -86,7 +89,7 @@ export default function ExpenseSummaryCard({
           align="center"
           px={4}
           py={3}
-          bg={hasBudget ? "white" : `${colors.primary.palette}.50`}
+          bg={isWhiteHeader ? "white" : `${colors.primary.palette}.50`}
           transition="all 0.2s"
           cursor="pointer"
           onClick={() => setIsExpanded(!isExpanded)}
@@ -95,7 +98,7 @@ export default function ExpenseSummaryCard({
             <Box
               p={2}
               borderRadius="full"
-              bg={hasBudget ? `${colors.primary.palette}.50` : "white"}
+              bg={isWhiteHeader ? `${colors.primary.palette}.50` : "white"}
             >
               {hasBudget ? (
                 <Wallet size={20} color={colors.primary.hex[600]} />

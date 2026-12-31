@@ -28,6 +28,8 @@ export default function ExpenseHero({
   const { theme, plain } = useAppTheme();
   const isArt = theme === "art";
   const isWidget = plain === "widget";
+  // 회색 바탕 위의 옅은 청록은 탁해 보여서, 흰 카드 테마는 다른 카드처럼 흰색으로 둔다
+  const plainBg = theme === "card" ? "white" : "teal.50";
   const [showLocalCurrency, setShowLocalCurrency] = useAtom(
     showLocalCurrencyAtom,
   );
@@ -60,7 +62,7 @@ export default function ExpenseHero({
       py={4}
       minH={isArt ? "184px" : undefined}
       borderRadius={isArt ? undefined : isWidget ? "28px" : "2xl"}
-      bgColor={isArt ? "#FFC93C" : isWidget ? undefined : "teal.50"}
+      bgColor={isArt ? "#FFC93C" : isWidget ? undefined : plainBg}
       bgImage={isArt ? "url(/trip-art/hero/money.svg)" : undefined}
       bgSize="cover"
       backgroundPosition="right bottom"

@@ -127,6 +127,7 @@ html:is([data-app-theme="card"], [data-app-theme="mono"], [data-app-theme="widge
   --tp-card-line: transparent;
   --tp-card-radius: 20px;
   --tp-button-radius: 16px;
+  --tp-link-bg: #ffffff;
 
   --chakra-colors-teal-50: #e6f6f3;
   --chakra-colors-teal-100: #cdebe6;
