@@ -98,7 +98,7 @@ export default function PackingListPage() {
       navigate({
         to: "/packing/category/$tripId",
         params: { tripId },
-        search: { category },
+        search: { category, add: true },
       });
       return;
     }

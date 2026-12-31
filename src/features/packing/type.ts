@@ -53,16 +53,25 @@ export interface TripWithProgress {
   progress_percentage: number;
 }
 
-export interface UseCreateItemParams {
-  categoryId: string;
+export interface NewItem {
   name: string;
   notes?: string;
+}
+
+export interface UseCreateItemsParams {
+  categoryId: string;
+  items: NewItem[];
 }
 
 export interface UseUpdateItemParams {
   itemId: string;
   name: string;
   notes?: string;
+}
+
+export interface UseMoveItemsParams {
+  itemIds: string[];
+  categoryId: string;
 }
 
 export interface UseCreateCategoryParams {

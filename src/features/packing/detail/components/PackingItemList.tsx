@@ -18,6 +18,7 @@ import { findEssentialGuide } from "@/shared/data/essentialItemGuides";
 import PackingItem from "./PackingItem";
 import ItemActionsSheet from "./ItemActionsSheet";
 import EditItemSheet from "./EditItemSheet";
+import MoveItemsSheet from "./MoveItemsSheet";
 import CoupangCollectRow from "../../list/components/CoupangCollectRow";
 import CoupangShoppingSheet from "../../list/components/CoupangShoppingSheet";
 import EssentialItemGuideSheet from "../../list/components/EssentialItemGuideSheet";
@@ -33,6 +34,7 @@ interface PackingItemListProps {
   isEditMode?: boolean;
   isDeleting?: boolean;
   onDeleteItems?: (itemIds: string[]) => void;
+  onItemsMoved?: () => void;
 }
 
 export default function PackingItemList({
@@ -44,6 +46,7 @@ export default function PackingItemList({
   isEditMode = false,
   isDeleting = false,
   onDeleteItems,
+  onItemsMoved,
 }: PackingItemListProps) {
   const { tripId } = useParams({ from: "/packing/category/$tripId" });
   const updateItemCheckedMutation = useUpdateItemCheckedStatus(tripId);
@@ -73,6 +76,7 @@ export default function PackingItemList({
     onClose: onGuideClose,
   } = useDisclosure();
   const shoppingSheet = useDisclosure();
+  const moveSheet = useDisclosure();
 
   // 이 카테고리의 안 챙긴(미체크) 꿀템 (중복 제거)
   const categoryDeals = useMemo<CoupangDeal[]>(() => {
@@ -176,6 +180,11 @@ export default function PackingItemList({
     onEditOpen();
   }, [onActionsClose, onEditOpen]);
 
+  const handleMoveFromActions = () => {
+    onActionsClose();
+    moveSheet.onOpen();
+  };
+
   const isAllSelected =
     filteredItems.length > 0 && selectedIds.size === filteredItems.length;
 
@@ -273,6 +282,7 @@ export default function PackingItemList({
             itemName={activeItem.name}
             tripId={tripId}
             onEdit={handleEditFromActions}
+            onMove={handleMoveFromActions}
             onClose={onActionsClose}
           />
 
@@ -285,10 +295,39 @@ export default function PackingItemList({
         </>
       )}
 
+      {/* 메뉴에서는 그 아이템 하나, 편집 모드에서는 고른 아이템을 모두 옮긴다 */}
+      <MoveItemsSheet
+        isOpen={moveSheet.open}
+        itemIds={
+          isEditMode ? [...selectedIds] : activeItem ? [activeItem.id] : []
+        }
+        currentCategoryId={category.id}
+        tripId={tripId}
+        onMoved={onItemsMoved}
+        onClose={moveSheet.onClose}
+      />
+
       {isEditMode && selectedIds.size > 0 && (
-        <Box position="fixed" bottom={6} left={4} right={4} zIndex={10}>
+        <HStack
+          position="fixed"
+          bottom={6}
+          left={4}
+          right={4}
+          zIndex={10}
+          gap={3}
+        >
           <Button
-            w="full"
+            flex={1}
+            variant="outline"
+            bg="white"
+            size="lg"
+            aria-label={`선택한 ${selectedIds.size}개 아이템 옮기기`}
+            onClick={moveSheet.onOpen}
+          >
+            {selectedIds.size}개 옮기기
+          </Button>
+          <Button
+            flex={1}
             colorPalette={statusColors.error.palette}
             size="lg"
             aria-label={`선택한 ${selectedIds.size}개 아이템 삭제`}
@@ -296,7 +335,7 @@ export default function PackingItemList({
           >
             {selectedIds.size}개 삭제
           </Button>
-        </Box>
+        </HStack>
       )}
 
       <ConfirmDialog

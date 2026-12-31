@@ -5,6 +5,7 @@ import type { CategoryWithItems } from "../../type";
 
 interface CreateCategoriesResult {
   successCount: number;
+  mergedItemCount: number;
   totalCount: number;
   failedCategories: string[];
   skippedCategories: string[];
@@ -36,33 +37,39 @@ export const useCreateCategoriesFromCheckList = (
         queryKey: ["todoChecklist", tripId],
       });
 
-      const { successCount, skippedCategories, failedCategories } = result;
+      const {
+        successCount,
+        mergedItemCount,
+        skippedCategories,
+        failedCategories,
+      } = result;
 
-      if (successCount > 0 && skippedCategories.length === 0) {
+      const added = [
+        successCount > 0 && `카테고리 ${successCount}개`,
+        mergedItemCount > 0 && `기존 카테고리에 아이템 ${mergedItemCount}개`,
+      ].filter(Boolean);
+
+      if (failedCategories.length > 0) {
         toaster.create({
-          title: `${successCount}개 카테고리가 추가되었습니다!`,
-          type: "success",
-          duration: 2000,
-        });
-      } else if (successCount > 0 && skippedCategories.length > 0) {
-        toaster.create({
-          title: `${successCount}개 추가, ${skippedCategories.length}개 중복 건너뜀`,
-          description: `중복: ${skippedCategories.join(", ")}`,
-          type: "success",
-          duration: 3000,
-        });
-      } else if (successCount === 0 && skippedCategories.length > 0) {
-        toaster.create({
-          title: "이미 존재하는 카테고리입니다",
-          description: skippedCategories.join(", "),
-          type: "warning",
-          duration: 3000,
-        });
-      } else if (failedCategories.length > 0) {
-        toaster.create({
-          title: "카테고리 추가 실패",
+          title:
+            added.length > 0
+              ? "일부 카테고리를 추가하지 못했습니다"
+              : "카테고리 추가 실패",
           description: `실패: ${failedCategories.join(", ")}`,
           type: "error",
+          duration: 3000,
+        });
+      } else if (added.length > 0) {
+        toaster.create({
+          title: `${added.join(", ")}를 추가했습니다`,
+          type: "success",
+          duration: 3000,
+        });
+      } else if (skippedCategories.length > 0) {
+        toaster.create({
+          title: "이미 모두 목록에 있습니다",
+          description: skippedCategories.join(", "),
+          type: "warning",
           duration: 3000,
         });
       }

@@ -199,7 +199,7 @@ export default function ImportTextSheet({
             </Text>
           </HStack>
           <Text fontSize="xs" color="gray.500">
-            동일한 이름의 카테고리가 이미 있다면 자동으로 건너뜁니다.
+            이미 있는 카테고리에는 없는 아이템만 더합니다.
           </Text>
 
           <VStack
