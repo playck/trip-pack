@@ -26,9 +26,9 @@ export default function MyPage() {
             isPremium={PAYMENT_LIVE && isPremium}
           />
           <ActivitySection />
-          <ScreenSection />
           <MyInfoSection />
           <TravelHelperSection />
+          <ScreenSection />
           <NotificationSection />
           <AccountSection isPremium={isPremium} />
         </VStack>
