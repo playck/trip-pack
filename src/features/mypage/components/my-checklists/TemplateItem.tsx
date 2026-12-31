@@ -6,6 +6,7 @@ import { colors } from "@/shared/constants/colors";
 import TemplateItemActionsSheet from "./TemplateItemActionsSheet";
 import TemplateEditItemSheet from "./TemplateEditItemSheet";
 import TemplateShoppingItemSheet from "./TemplateShoppingItemSheet";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface TemplateItemProps {
   item: TemplateItemType;
@@ -71,11 +72,11 @@ export default function TemplateItem({
   return (
     <Box
       p={3}
-      bg="white"
-      borderRadius="md"
-      border={isSelected ? "2px solid" : "1px solid"}
-      borderColor={isSelected ? `${colors.primary.palette}.500` : "gray.200"}
-      shadow="xs"
+      {...cardSurface}
+      borderWidth={isSelected ? "2px" : "1px"}
+      borderColor={
+        isSelected ? colors.primary.solid : cardSurface.borderColor
+      }
       onClick={isEditMode ? handleCheckboxChange : undefined}
       cursor={isEditMode ? "pointer" : "default"}
     >

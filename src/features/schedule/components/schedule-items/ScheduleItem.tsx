@@ -8,6 +8,7 @@ import { useScheduleContext } from "../../context";
 import { getCategoryArt, getMemoIcon, getPlaceIcon } from "../../memoIcons";
 import type { Schedule } from "../../types";
 import { isMemo } from "../../utils/scheduleHelpers";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface ScheduleItemProps {
   schedule: Schedule;
@@ -26,6 +27,7 @@ export default function ScheduleItem({ schedule }: ScheduleItemProps) {
 
   return (
     <Flex
+      {...cardSurface}
       as="li"
       align="center"
       gap={1}
@@ -33,10 +35,6 @@ export default function ScheduleItem({ schedule }: ScheduleItemProps) {
       pr={1}
       py={2}
       minH="64px"
-      bg="white"
-      borderRadius="2xl"
-      borderWidth="1px"
-      borderColor="gray.200"
     >
       <Flex
         flex={1}

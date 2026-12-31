@@ -98,7 +98,7 @@ function SchedulePageContent() {
     return parseRegionId(tripInfo?.regionId)?.countryCode;
   }, [tripInfo?.regionId]);
   const isDomestic = countryCode === "KR";
-  const { findWay, mapPlace, closeMapSheet } = useFindWay(isDomestic);
+  const { findWay, mapRoute, closeMapSheet } = useFindWay(isDomestic);
 
   // 일정 추가
   const {
@@ -451,8 +451,8 @@ function SchedulePageContent() {
         </>
       )}
 
-      {mapPlace && (
-        <OpenInMapSheet isOpen onClose={closeMapSheet} place={mapPlace} />
+      {mapRoute && (
+        <OpenInMapSheet isOpen onClose={closeMapSheet} {...mapRoute} />
       )}
 
       {/* 일정 삭제 확인 다이얼로그 */}

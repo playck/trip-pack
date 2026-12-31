@@ -164,7 +164,7 @@ export function TripDateEditModal({
                     </Text>
                   </Flex>
                   {isTripStarted && (
-                    <Text fontSize="xs" color="orange.500">
+                    <Text fontSize="xs" color="orange.700">
                       ※ 지금은 종료일만 변경 가능합니다
                     </Text>
                   )}

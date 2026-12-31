@@ -42,7 +42,7 @@ export default function WishlistItem({
             </Text>
           )}
           {wishlist.notes && (
-            <Text fontSize="sm" color={textColors.subtle} lineClamp={1}>
+            <Text fontSize="sm" color={textColors.muted} lineClamp={1}>
               {wishlist.notes}
             </Text>
           )}

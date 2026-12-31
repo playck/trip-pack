@@ -23,7 +23,7 @@ interface TodayLeadCardProps {
 export default function TodayLeadCard({ trip, dayNumber }: TodayLeadCardProps) {
   const navigate = useNavigate();
   const { plain } = useAppTheme();
-  const { findWay, mapPlace, closeMapSheet } = useFindWay(
+  const { findWay, mapRoute, closeMapSheet } = useFindWay(
     trip.country_code === "KR",
   );
   // 실패해도 홈은 떠야 하므로 suspense 를 쓰지 않는다. 캐시는 일정 화면과 같다.
@@ -92,8 +92,8 @@ export default function TodayLeadCard({ trip, dayNumber }: TodayLeadCardProps) {
         )}
       </LeadCard>
 
-      {mapPlace && (
-        <OpenInMapSheet isOpen onClose={closeMapSheet} place={mapPlace} />
+      {mapRoute && (
+        <OpenInMapSheet isOpen onClose={closeMapSheet} {...mapRoute} />
       )}
     </>
   );

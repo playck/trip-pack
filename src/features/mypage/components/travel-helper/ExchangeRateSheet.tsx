@@ -207,7 +207,7 @@ export default function ExchangeRateSheet({
         <VStack py={10}>
           <Spinner color={colors.primary.fg} />
           <Text fontSize="sm" color="gray.500">
-            환율 정보를 불러오는 중\u2026
+            환율 정보를 불러오는 중…
           </Text>
         </VStack>
       ) : selectedCurrency ? (

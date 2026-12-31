@@ -3,6 +3,7 @@ import { ShoppingCart, ChevronRight } from "lucide-react";
 
 import { colors, customPalette, hexColors } from "@/shared/constants/colors";
 import type { CoupangDeal } from "@/shared/data/coupangDeals";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface CoupangCollectRowProps {
   /** 추천할 (랜덤으로 뽑힌) 이 카테고리의 안 챙긴 꿀템 */
@@ -21,15 +22,11 @@ export default function CoupangCollectRow({
 }: CoupangCollectRowProps) {
   return (
     <Box
+      {...cardSurface}
       as="button"
       onClick={onClick}
       w="full"
       p={3}
-      bg="white"
-      borderRadius="md"
-      border="1px solid"
-      borderColor="gray.200"
-      shadow="xs"
       textAlign="left"
       transition="all 0.15s"
     >

@@ -3,23 +3,17 @@ import { useNavigate } from "@tanstack/react-router";
 import { Palette } from "lucide-react";
 
 import MenuItem from "./MenuItem";
+import { cardSurface } from "@/shared/constants/surface";
 
 export default function ScreenSection() {
   const navigate = useNavigate();
 
   return (
     <Box>
-      <Text fontSize="sm" fontWeight="bold" color="gray.500" mb={2} px={1}>
+      <Text fontSize="sm" fontWeight="bold" color="gray.700" mb={2} px={1}>
         화면
       </Text>
-      <VStack
-        gap={0}
-        bg="white"
-        borderRadius="xl"
-        px={4}
-        borderWidth="1px"
-        borderColor="gray.200"
-      >
+      <VStack {...cardSurface} gap={0} px={4}>
         <MenuItem
           icon={Palette}
           label="화면 테마"

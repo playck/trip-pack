@@ -134,7 +134,7 @@ export default function WishlistBottomSheet({
           />
           {wishlists.length === 0 ? (
             <Box p={6} textAlign="center">
-              <Text fontSize="sm" color={textColors.subtle}>
+              <Text fontSize="sm" color={textColors.muted}>
                 아직 담아둔 곳이 없어요
                 <br />
                 일정이 정해지면 원하는 일차로 옮길 수 있어요

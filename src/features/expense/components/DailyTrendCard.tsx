@@ -1,6 +1,7 @@
 import { Box, Flex, HStack, Text, VStack } from "@chakra-ui/react";
 import { colors } from "@/shared/constants/colors";
 import type { DailyBucket } from "../utils/reportAggregations";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface DailyTrendCardProps {
   buckets: DailyBucket[];
@@ -25,13 +26,7 @@ export default function DailyTrendCard({
   const primary = colors.primary.palette;
 
   return (
-    <Box
-      bg="white"
-      border="1px solid"
-      borderColor="gray.200"
-      borderRadius="xl"
-      p={4}
-    >
+    <Box {...cardSurface} p={4}>
       <Flex justify="space-between" align="center" mb={3}>
         <Text fontSize="sm" fontWeight="semibold" color="gray.700">
           일자별 지출 트렌드

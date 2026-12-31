@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import {
   Text,
   Box,
@@ -12,7 +12,6 @@ import {
 import { Plus, StickyNote, Edit, Plane, PlaneLanding } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  colors,
   borderColors,
   textColors,
   hexColors,
@@ -24,9 +23,12 @@ import {
 import { AddFlightSheet } from "@/features/flight/components";
 import type { TripFlight } from "@/features/flight/types";
 import { useSchedulesByDay } from "../../hooks/useSchedulesByDay";
+import { getLegs } from "../../utils/route";
+import LegRow from "../schedule-items/LegRow";
 import ScheduleItem from "../schedule-items/ScheduleItem";
 import FlightScheduleItem from "../schedule-items/FlightScheduleItem";
 import ParkingScheduleItem from "../schedule-items/ParkingScheduleItem";
+import RouteSuggestion from "./RouteSuggestion";
 import FlightActionSheet from "../modals/FlightActionSheet";
 import { getParkingAirport } from "@/features/airport-parking/utils";
 
@@ -36,6 +38,8 @@ interface DayScheduleCardProps {
   date: string;
   formattedDate: string;
   isToday?: boolean;
+  /** 하루만 보는 중. 여러 날이 이어지면 추가 버튼을 옅게 해 날짜와 장소가 먼저 보이게 한다 */
+  isOnlyDay?: boolean;
   onAddSchedule?: () => void;
   onAddMemo?: () => void;
   startDate?: string;
@@ -50,6 +54,7 @@ export default function DayScheduleCard({
   dayNumber,
   formattedDate,
   isToday = false,
+  isOnlyDay = false,
   onAddSchedule,
   onAddMemo,
   startDate,
@@ -60,6 +65,7 @@ export default function DayScheduleCard({
 }: DayScheduleCardProps) {
   const navigate = useNavigate();
   const { schedules, isLoading } = useSchedulesByDay(tripId, dayNumber);
+  const legs = useMemo(() => getLegs(schedules), [schedules]);
   const [isAddFlightOpen, setIsAddFlightOpen] = useState(false);
   const [addFlightType, setAddFlightType] = useState<"departure" | "return">(
     "departure",
@@ -121,9 +127,15 @@ export default function DayScheduleCard({
           </Timeline.Root>
         )}
 
-        {schedules.map((schedule) => (
-          <ScheduleItem key={schedule.id} schedule={schedule} />
-        ))}
+        {schedules.map((schedule) => {
+          const leg = legs.get(schedule.id);
+          return (
+            <Fragment key={schedule.id}>
+              {leg && <LegRow leg={leg} to={schedule} />}
+              <ScheduleItem schedule={schedule} />
+            </Fragment>
+          );
+        })}
 
         {/* 마지막날: 리턴편 */}
         {isLastDay && returnFlight && (
@@ -175,7 +187,8 @@ export default function DayScheduleCard({
               <Badge
                 size="sm"
                 alignSelf="center"
-                colorPalette={colors.primary.palette}
+                bg="var(--tp-now-bg)"
+                color="var(--tp-now-fg)"
               >
                 오늘
               </Badge>
@@ -248,6 +261,8 @@ export default function DayScheduleCard({
 
           {renderTimelineContent()}
 
+          <RouteSuggestion tripId={tripId} schedules={schedules} />
+
           <Button
             mt={2}
             w="full"
@@ -255,8 +270,8 @@ export default function DayScheduleCard({
             fontSize="md"
             fontWeight="bold"
             borderRadius="xl"
-            variant="subtle"
-            colorPalette={colors.primary.palette}
+            bg={isOnlyDay ? "var(--tp-add-bg)" : "var(--tp-link-bg)"}
+            color={isOnlyDay ? "var(--tp-add-fg)" : "var(--tp-link-fg)"}
             onClick={onAddSchedule}
           >
             <Plus size={18} />
@@ -305,7 +320,7 @@ export default function DayScheduleCard({
 
 const TimelineLoading = () => (
   <Box p={6} textAlign="center">
-    <Text fontSize="sm" color={textColors.subtle}>
+    <Text fontSize="sm" color={textColors.muted}>
       일정을 불러오고 있어요...
     </Text>
   </Box>

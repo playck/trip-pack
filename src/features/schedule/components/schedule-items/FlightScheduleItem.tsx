@@ -133,7 +133,7 @@ export default function FlightScheduleItem({
                 >
                   {flight.scheduled_time && (
                     <VStack align="start" gap={0}>
-                      <Text fontSize="2xs" color={textColors.subtle}>
+                      <Text fontSize="2xs" color={textColors.muted}>
                         예정시간
                       </Text>
                       <Text fontSize="sm" fontWeight="medium" color="gray.700">
@@ -143,7 +143,7 @@ export default function FlightScheduleItem({
                   )}
                   {flight.airline && (
                     <VStack align="start" gap={0}>
-                      <Text fontSize="2xs" color={textColors.subtle}>
+                      <Text fontSize="2xs" color={textColors.muted}>
                         항공사
                       </Text>
                       <Text fontSize="sm" fontWeight="medium" color="gray.700">
@@ -167,7 +167,7 @@ export default function FlightScheduleItem({
                 >
                   {hasTimeChange && (
                     <VStack align="start" gap={0}>
-                      <Text fontSize="2xs" color={textColors.subtle}>
+                      <Text fontSize="2xs" color={textColors.muted}>
                         변경시간
                       </Text>
                       <Text
@@ -182,7 +182,7 @@ export default function FlightScheduleItem({
 
                   {status.gatenumber && (
                     <VStack align="start" gap={0}>
-                      <Text fontSize="2xs" color={textColors.subtle}>
+                      <Text fontSize="2xs" color={textColors.muted}>
                         탑승구
                       </Text>
                       <Text fontSize="sm" fontWeight="medium" color="gray.700">
@@ -193,7 +193,7 @@ export default function FlightScheduleItem({
 
                   {status.terminalId && (
                     <VStack align="start" gap={0}>
-                      <Text fontSize="2xs" color={textColors.subtle}>
+                      <Text fontSize="2xs" color={textColors.muted}>
                         터미널
                       </Text>
                       <Text fontSize="sm" fontWeight="medium" color="gray.700">

@@ -1,52 +1,43 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toaster } from "@/shared/components/ui/toaster";
-import { createChecklistItem, updateChecklistItem } from "../services/api";
+import { createChecklistItems, updateChecklistItem } from "../services/api";
 import { queryKeys } from "./useTripChecklist";
-import type { UseCreateItemParams, UseUpdateItemParams } from "../../type";
+import type { UseUpdateItemParams } from "../../type";
 
-interface UseCreateItemOptions {
-  onSuccess?: (data: { id: string }, variables: UseCreateItemParams) => void;
-  onError?: (error: Error, variables: UseCreateItemParams) => void;
-  showToast?: boolean;
+interface UseCreateItemsOptions {
+  onSuccess?: () => void;
 }
 
-export function useCreateItem(tripId?: string, options?: UseCreateItemOptions) {
+/** 아이템 하나 또는 여러 개를 한 번에 추가한다. */
+export function useCreateItems(
+  tripId: string,
+  options?: UseCreateItemsOptions,
+) {
   const queryClient = useQueryClient();
-  const { showToast = true } = options ?? {};
 
   return useMutation({
-    mutationFn: ({ categoryId, name, notes }: UseCreateItemParams) => {
-      return createChecklistItem({ categoryId, name, notes });
+    mutationFn: createChecklistItems,
+    onSuccess: (_, { items }) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.tripChecklist(tripId),
+      });
+      toaster.create({
+        title:
+          items.length === 1
+            ? `"${items[0].name}" 아이템을 추가했습니다`
+            : `아이템 ${items.length}개를 추가했습니다`,
+        type: "success",
+        duration: 3000,
+      });
+      options?.onSuccess?.();
     },
-    onSuccess: async (data, variables) => {
-      if (tripId) {
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.tripChecklist(tripId),
-        });
-      }
-
-      if (showToast) {
-        toaster.create({
-          title: "아이템이 추가되었습니다",
-          description: `"${variables.name}" 아이템이 성공적으로 추가되었습니다.`,
-          type: "success",
-          duration: 3000,
-        });
-      }
-
-      options?.onSuccess?.(data, variables);
-    },
-    onError: async (error, variables) => {
-      if (showToast) {
-        toaster.create({
-          title: "아이템 추가에 실패했습니다",
-          description: error.message,
-          type: "error",
-          duration: 5000,
-        });
-      }
-
-      options?.onError?.(error, variables);
+    onError: (error) => {
+      toaster.create({
+        title: "아이템 추가에 실패했습니다",
+        description: error.message,
+        type: "error",
+        duration: 5000,
+      });
     },
   });
 }

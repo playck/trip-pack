@@ -11,22 +11,17 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 
-import {
-  BottomSheet,
-  EditCategorySheet,
-  FloatingAddButton,
-} from "@/shared/components";
+import { EditCategorySheet, FloatingAddButton } from "@/shared/components";
 import StaleDataNotice from "@/shared/components/StaleDataNotice";
-import { toaster } from "@/shared/components/ui/toaster";
 import { HEADER_HEIGHT } from "@/shared/constants/layout";
 import { colors } from "@/shared/constants/colors";
 import { ESSENTIAL_CATEGORY_NAME } from "@/shared/data/essentialItemGuides";
 import { useTripDetail } from "@/features/main/hooks/useTripDetail";
 
 import PackingItemList from "./components/PackingItemList";
-import { ItemForm, DeleteCategoryModal, SearchBar } from "./components";
+import AddItemsSheet from "./components/AddItemsSheet";
+import { DeleteCategoryModal, SearchBar } from "./components";
 import { useTripChecklist } from "../list/hooks/useTripChecklist";
-import { useCreateItem } from "../list/hooks/useCreateItem";
 import { useDeleteCategory } from "../list/hooks/useDeleteCategory";
 import { useDeleteItems } from "../list/hooks/useDeleteItems";
 import { useUpdateCategory } from "../list/hooks/useUpdateCategory";
@@ -34,7 +29,6 @@ import type { CategoryWithItems } from "../type";
 
 export default function CategoryDetailPage() {
   const navigate = useNavigate();
-  const { open: isOpen, onOpen, onClose } = useDisclosure();
   const {
     open: isDeleteModalOpen,
     onOpen: onDeleteModalOpen,
@@ -51,21 +45,21 @@ export default function CategoryDetailPage() {
   const search = useSearch({
     from: "/packing/category/$tripId",
   });
+  const { category: categoryName = "", add } = search as {
+    category?: string;
+    add?: boolean;
+  };
+  // 목록의 "짐 추가"로 왔으면 추가 창을 바로 연다
+  const {
+    open: isOpen,
+    onOpen,
+    onClose,
+  } = useDisclosure({ defaultOpen: !!add });
   const [searchQuery, setSearchQuery] = useState("");
-  const [newItemName, setNewItemName] = useState("");
-  const [newItemNotes, setNewItemNotes] = useState("");
   const [isEditMode, setIsEditMode] = useState(false);
 
-  const categoryParam = (search as { category?: string }).category || "";
   const { categories, error } = useTripChecklist(tripId || "");
   const { trip } = useTripDetail(tripId || "");
-  const createItemMutation = useCreateItem(tripId, {
-    onSuccess: () => {
-      onClose();
-      setNewItemName("");
-      setNewItemNotes("");
-    },
-  });
   const deleteCategoryMutation = useDeleteCategory(tripId);
   const [pendingCategoryName, setPendingCategoryName] = useState<string | null>(
     null,
@@ -92,7 +86,6 @@ export default function CategoryDetailPage() {
 
   const countryCode = trip?.country_code;
   const tripStartDate = trip?.start_date;
-  const categoryName = decodeURIComponent(categoryParam);
   const category = categories?.find(
     (cat: CategoryWithItems) => cat.name === categoryName,
   );
@@ -147,42 +140,8 @@ export default function CategoryDetailPage() {
     deleteItemsMutation.mutate(itemIds);
   };
 
-  const handleSaveItem = () => {
-    if (!newItemName.trim()) {
-      toaster.create({
-        title: "입력 오류",
-        description: "아이템 이름을 입력해주세요.",
-        type: "error",
-        duration: 3000,
-      });
-      return;
-    }
-
-    if (!category?.id) {
-      toaster.create({
-        title: "오류가 발생했습니다",
-        description: "카테고리 정보를 찾을 수 없습니다.",
-        type: "error",
-        duration: 3000,
-      });
-      return;
-    }
-
-    createItemMutation.mutate({
-      categoryId: category.id,
-      name: newItemName.trim(),
-      notes: newItemNotes.trim() || undefined,
-    });
-  };
-
-  const handleCloseItemSheet = () => {
-    onClose();
-    setNewItemName("");
-    setNewItemNotes("");
-  };
-
   return (
-    <Box bg="gray.50" minH="100vh">
+    <Box bg="var(--tp-page-bg, {colors.gray.50})" minH="100vh">
       <Container maxW="6xl" py={0} px={0}>
         <VStack gap={0} align="stretch">
           {/* 헤더 */}
@@ -194,7 +153,7 @@ export default function CategoryDetailPage() {
             py={2}
             position="sticky"
             top={`${HEADER_HEIGHT}px`}
-            boxShadow="0 1px 2px rgba(0, 0, 0, 0.1)"
+            boxShadow="0 1px 2px var(--tp-header-line, rgba(0, 0, 0, 0.1))"
             zIndex={100}
           >
             <HStack gap={2} align="center" justify="space-between">
@@ -239,8 +198,12 @@ export default function CategoryDetailPage() {
                     as="button"
                     px={3}
                     py={1.5}
-                    bg={isEditMode ? colors.primary.palette : "gray.100"}
-                    color={isEditMode ? "white" : "gray.600"}
+                    bg={
+                      isEditMode
+                        ? colors.primary.solid
+                        : "var(--tp-page-tile, {colors.gray.200})"
+                    }
+                    color={isEditMode ? "white" : "gray.700"}
                     fontWeight="medium"
                     fontSize="sm"
                     borderRadius="md"
@@ -271,6 +234,7 @@ export default function CategoryDetailPage() {
               isEditMode={isEditMode}
               isDeleting={deleteItemsMutation.isPending}
               onDeleteItems={handleDeleteItems}
+              onItemsMoved={() => setIsEditMode(false)}
             />
           </Box>
         </VStack>
@@ -283,27 +247,12 @@ export default function CategoryDetailPage() {
             ariaLabel="새 아이템 추가"
           />
 
-          <BottomSheet
+          <AddItemsSheet
             isOpen={isOpen}
-            onClose={handleCloseItemSheet}
-            title="새 아이템 추가"
-            primaryButton={{
-              text: "저장",
-              onClick: handleSaveItem,
-              isLoading: createItemMutation.isPending,
-            }}
-            secondaryButton={{
-              text: "취소",
-              onClick: handleCloseItemSheet,
-            }}
-          >
-            <ItemForm
-              name={newItemName}
-              notes={newItemNotes}
-              onNameChange={setNewItemName}
-              onNotesChange={setNewItemNotes}
-            />
-          </BottomSheet>
+            tripId={tripId}
+            category={category}
+            onClose={onClose}
+          />
         </>
       )}
 

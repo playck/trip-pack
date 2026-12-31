@@ -9,6 +9,7 @@ import PremiumCard from "@/features/subscription/components/PremiumCard";
 import ConfirmDialog from "@/shared/components/ConfirmDialog";
 import type { DialogConfig, DialogType } from "../type";
 import MenuItem from "./MenuItem";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface AccountSectionProps {
   /** 프리미엄 이용 중이면 업그레이드 카드를 숨긴다(뱃지로 대체). */
@@ -67,21 +68,14 @@ export default function AccountSection({
 
       <Box>
         <HStack gap={1.5} mb={2} px={1} align="baseline">
-          <Text fontSize="sm" fontWeight="bold" color="gray.500">
+          <Text fontSize="sm" fontWeight="bold" color="gray.700">
             앱 정보
           </Text>
           <Text fontSize="xs" color="gray.500">
             v{APP_VERSION}
           </Text>
         </HStack>
-        <VStack
-          gap={0}
-          bg="white"
-          borderRadius="xl"
-          px={4}
-          borderWidth="1px"
-          borderColor="gray.200"
-        >
+        <VStack {...cardSurface} gap={0} px={4}>
           <MenuItem
             icon={Shield}
             label="개인정보 처리방침"
@@ -101,17 +95,10 @@ export default function AccountSection({
       </Box>
 
       <Box>
-        <Text fontSize="sm" fontWeight="bold" color="gray.500" mb={2} px={1}>
+        <Text fontSize="sm" fontWeight="bold" color="gray.700" mb={2} px={1}>
           계정 관리
         </Text>
-        <VStack
-          gap={0}
-          bg="white"
-          borderRadius="xl"
-          px={4}
-          borderWidth="1px"
-          borderColor="gray.200"
-        >
+        <VStack {...cardSurface} gap={0} px={4}>
           <MenuItem
             icon={LogOut}
             label="로그아웃"

@@ -5,8 +5,9 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { HEADER_HEIGHT } from "@/shared/constants/layout";
 import { useAuth } from "@/shared/hooks/useAuth";
 
-/** 자기 머리글을 쓰는 화면: 홈(HomeTopBar), 짐·일정·경비(TripInfoHeader) */
-const OWN_HEADER_PATH = /^\/(main|(packing\/list|schedule|expense)\/[^/]+)\/?$/;
+/** 자기 머리글을 쓰는 화면: 홈(HomeTopBar), 여행 만들기(CreateTopBar), 짐·일정·경비(TripInfoHeader) */
+const OWN_HEADER_PATH =
+  /^\/(main|packing\/create|(packing\/list|schedule|expense)\/[^/]+)\/?$/;
 
 interface HeaderProps {
   showBackButton?: boolean;
@@ -28,9 +29,9 @@ export default function Header({
       as="header"
       w="full"
       h={`${HEADER_HEIGHT}px`}
-      bg="bg.panel"
+      bg="var(--tp-page-bg, {colors.bg.panel})"
       borderBottomWidth="1px"
-      borderColor="border.muted"
+      borderColor="var(--tp-header-line, {colors.border.muted})"
       position="sticky"
       top="0"
       zIndex="sticky"
