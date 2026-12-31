@@ -90,7 +90,7 @@ export default function ThemePreview({ theme }: { theme: AppTheme }) {
     <Box
       data-app-theme={theme}
       aria-hidden="true"
-      bg={isArt ? "gray.50" : "white"}
+      bg={isArt ? "#F8EAD0" : "white"}
       p={3}
       borderBottomWidth="1px"
       borderColor="gray.200"
