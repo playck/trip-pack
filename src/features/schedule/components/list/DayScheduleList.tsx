@@ -59,7 +59,6 @@ export default function DayScheduleList({
             <DayScheduleCard
               tripId={tripId}
               dayNumber={dayNumber}
-              date={date}
               formattedDate={formattedDate}
               isToday={dayNumber === todayDayNumber}
               isOnlyDay={selectedDayNumber !== null}

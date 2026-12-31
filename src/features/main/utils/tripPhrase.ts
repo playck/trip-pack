@@ -1,7 +1,8 @@
 import dayjs from "dayjs";
 
+import { WEEKDAYS } from "@/shared/utiles/date";
+
 const ORDINALS = ["첫", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 interface PhraseParams {
   region: string | null;

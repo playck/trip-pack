@@ -10,6 +10,12 @@ import type { Trip } from "../types";
 import TripCard from "./TripCard";
 import TripRow from "./TripRow";
 
+const LIST_STYLE = {
+  card: {},
+  mono: { gap: 0, px: 6, mt: 9 },
+  widget: { px: 3.5 },
+};
+
 interface TripListProps {
   trips: Trip[];
   hasError: boolean;
@@ -32,7 +38,7 @@ export default function TripList({
   };
 
   return (
-    <VStack align="stretch" gap={plain === "mono" ? 0 : 3} px={plain === "mono" ? 6 : plain === "widget" ? 3.5 : 4} mt={plain === "mono" ? 9 : 6}>
+    <VStack align="stretch" gap={3} px={4} mt={6} {...(plain && LIST_STYLE[plain])}>
       {/* 재조회 실패: 캐시된 목록은 그대로 두고 안내만 */}
       {hasError && (
         <StaleDataNotice message="최신 목록을 불러오지 못했어요. 당겨서 새로고침해 주세요." />

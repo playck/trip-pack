@@ -149,8 +149,8 @@ export default function SelectRegion({ onSelect }: SelectRegionProps) {
           </Text>
           <Grid
             templateColumns={`repeat(${plain === "mono" ? 2 : 3}, minmax(0, 1fr))`}
-            gap={plain === "mono" ? 0 : 2}
             columnGap={plain === "mono" ? 5 : 2}
+            rowGap={plain === "mono" ? 0 : 2}
           >
             {popularRegions.map((region) =>
               plain === "mono" ? (

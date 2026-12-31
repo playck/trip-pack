@@ -7,36 +7,30 @@ import { getTripBackgroundImage } from "@/shared/utiles/tripImage";
 
 const PREVIEW_REGION = "오사카";
 
-const PLAIN_PREVIEW: Record<
-  PlainTheme,
-  { bg: string; panel: string; text: string; sub: string; check: string; mark: string }
-> = {
-  card: { bg: "#F2F4F6", panel: "#FFFFFF", text: "#191F28", sub: "#5F6B7A", check: "#08806F", mark: "#FFFFFF" },
-  mono: { bg: "#FFFFFF", panel: "#FFFFFF", text: "#111111", sub: "#666666", check: "#111111", mark: "#FFFFFF" },
-  widget: { bg: "#E4E8E3", panel: "#14211D", text: "#FFFFFF", sub: "#B4C0B9", check: "#C9F26B", mark: "#14211D" },
-};
-
 /** 그림 없는 테마 미리보기: 짐 목록 머리와 체크 줄 하나. */
 function PlainPreview({ theme }: { theme: PlainTheme }) {
-  const look = PLAIN_PREVIEW[theme];
   const isMono = theme === "mono";
+  const isWidget = theme === "widget";
+  const check = isWidget ? "teal.200" : "teal.600";
 
   return (
     <Box
+      data-app-theme={theme}
       aria-hidden="true"
-      bg={look.bg}
+      bg="var(--tp-page-bg)"
       p={isMono ? 5 : 3}
       borderBottomWidth="1px"
       borderColor="gray.200"
     >
       <Box
-        bg={look.panel}
-        color={look.text}
+        data-tp-surface={isWidget ? "dark" : undefined}
+        bg="white"
+        color="gray.900"
         borderRadius="20px"
         px={isMono ? 0 : 4}
         py={isMono ? 0 : 4}
       >
-        <Text fontSize="xs" color={look.sub}>
+        <Text fontSize="xs" color="gray.600">
           오사카 우정여행
         </Text>
         <Text
@@ -48,7 +42,7 @@ function PlainPreview({ theme }: { theme: PlainTheme }) {
           {theme === "card" ? "짐 15개만 더 챙기면 돼요" : isMono ? "15" : "15개"}
         </Text>
         <Box h={isMono ? "3px" : "8px"} mt={3} borderRadius="full" bg="rgba(128,140,135,0.28)">
-          <Box h="full" w="44%" borderRadius="full" bg={look.check} />
+          <Box h="full" w="44%" borderRadius="full" bg={check} />
         </Box>
         <Flex
           mt={3}
@@ -59,9 +53,9 @@ function PlainPreview({ theme }: { theme: PlainTheme }) {
         >
           <Flex
             boxSize={5}
-            borderRadius={theme === "widget" ? "7px" : "full"}
-            bg={look.check}
-            color={look.mark}
+            borderRadius={isWidget ? "7px" : "full"}
+            bg={check}
+            color={isWidget ? "teal.600" : "white"}
             align="center"
             justify="center"
           >
@@ -90,7 +84,7 @@ export default function ThemePreview({ theme }: { theme: AppTheme }) {
     <Box
       data-app-theme={theme}
       aria-hidden="true"
-      bg={isArt ? "#F8EAD0" : "white"}
+      bg="var(--tp-page-bg)"
       p={3}
       borderBottomWidth="1px"
       borderColor="gray.200"

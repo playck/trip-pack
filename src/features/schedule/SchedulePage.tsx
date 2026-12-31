@@ -407,7 +407,7 @@ function SchedulePageContent() {
                 label: "경비 추가하기",
                 onClick: handleOpenExpenseSheet,
               },
-              // 메모는 장소가 아니므로 지도로 열 수 없다
+              // 메모는 장소가 아니므로 지도로 열거나 보관함으로 옮길 수 없다
               ...(isMemo(selectedSchedule)
                 ? []
                 : [
@@ -416,11 +416,6 @@ function SchedulePageContent() {
                       label: isDomestic ? "지도 앱에서 열기" : "구글 지도로 길찾기",
                       onClick: () => findWay(selectedSchedule),
                     },
-                  ]),
-              // 메모는 장소가 아니므로 보관함으로 옮길 수 없다
-              ...(isMemo(selectedSchedule)
-                ? []
-                : [
                     {
                       icon: Heart,
                       label: "가고 싶은 곳으로 옮기기",

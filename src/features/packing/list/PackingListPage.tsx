@@ -48,6 +48,12 @@ import ShoppingSection from "./components/ShoppingSection";
 import TodoSection from "./components/TodoSection";
 import type { SectionHandle } from "./components/PackingSection";
 
+const ADD_LABEL = {
+  packing: "짐 추가",
+  shopping: "살 것 추가",
+  todo: "할 일 추가",
+};
+
 export default function PackingListPage() {
   const sheets = usePackingSheets();
   const { tripId } = useParams({ from: "/packing/list/$tripId" });
@@ -240,12 +246,7 @@ export default function PackingListPage() {
           mainAction={
             picked
               ? {
-                  label:
-                    picked.kind === "todo"
-                      ? "할 일 추가"
-                      : picked.kind === "shopping"
-                        ? "살 것 추가"
-                        : "짐 추가",
+                  label: ADD_LABEL[picked.kind],
                   onClick: goToAdd,
                 }
               : undefined
