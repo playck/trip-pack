@@ -22,7 +22,7 @@
   --tp-now-fg: var(--chakra-colors-teal-fg);
   --tp-add-bg: var(--chakra-colors-teal-subtle);
   --tp-add-fg: var(--chakra-colors-teal-fg);
-  --tp-link-bg: var(--chakra-colors-teal-subtle);
+  --tp-link-bg: var(--chakra-colors-teal-50);
   --tp-link-fg: var(--chakra-colors-teal-fg);
 }
 
@@ -127,7 +127,10 @@ html:is([data-app-theme="card"], [data-app-theme="mono"], [data-app-theme="widge
   --tp-card-line: transparent;
   --tp-card-radius: 20px;
   --tp-button-radius: 16px;
+  /* 회색 바탕 위에 옅은 청록을 깔면 둘 다 흐려 보인다. 청록은 누르는 버튼과 숫자에만 쓴다 */
   --tp-link-bg: #ffffff;
+  --tp-add-bg: #08806f;
+  --tp-add-fg: #ffffff;
 
   --chakra-colors-teal-50: #e6f6f3;
   --chakra-colors-teal-100: #cdebe6;
@@ -181,6 +184,7 @@ html.light[data-app-theme="card"] {
   --chakra-radii-l3: 16px;
 
   --tp-button-radius: 999px;
+  --tp-link-bg: #ebebeb;
   --tp-pick-bg: #111111;
   --tp-pick-fg: #ffffff;
   --tp-pick-line: #111111;
