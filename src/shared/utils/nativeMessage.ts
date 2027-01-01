@@ -53,6 +53,16 @@ interface PremiumProductRequestMessage {
   nonce?: string;
 }
 
+interface SharedLinksRequestMessage {
+  type: "SHARED_LINKS_REQUEST";
+  nonce?: string;
+}
+
+interface SharedLinksDoneMessage {
+  type: "SHARED_LINKS_DONE";
+  links: string[];
+}
+
 type NativeMessage =
   | TripNotificationMessage
   | NotificationPermissionMessage
@@ -62,7 +72,9 @@ type NativeMessage =
   | KakaoSignInRequestMessage
   | PremiumPurchaseRequestMessage
   | RestorePurchasesMessage
-  | PremiumProductRequestMessage;
+  | PremiumProductRequestMessage
+  | SharedLinksRequestMessage
+  | SharedLinksDoneMessage;
 
 export interface AppleSignInBridgeResult {
   identityToken: string;
@@ -153,7 +165,7 @@ export function isReactNativeWebView(): boolean {
 }
 
 /** RN 앱이 지원하는 브릿지 커맨드 이름(앱 저장소 utils/webview.ts NATIVE_CAPABILITIES와 맞춘다). */
-export type NativeCapability = "premiumProduct" | "kakaoLogin";
+export type NativeCapability = "premiumProduct" | "kakaoLogin" | "sharedLinks";
 
 /**
  * 현재 앱 바이너리가 해당 브릿지 커맨드를 지원하는지.
@@ -438,4 +450,27 @@ export function requestPremiumProduct(): Promise<PremiumProductInfo | null> {
     timeoutMs: PREMIUM_PRODUCT_TIMEOUT_MS,
     timeoutMessage: "상품 정보 응답 시간이 초과되었습니다",
   });
+}
+
+interface SharedLinksResultDetail extends NativeResultDetail {
+  links?: string[];
+}
+
+/**
+ * 다른 앱의 공유 버튼으로 들어와 기기에 쌓인 글(링크)을 가져온다.
+ * 네이티브는 finishSharedLinks 로 끝났다고 알린 것만 지운다 — 도중에 앱이 꺼져도 잃지 않는다.
+ * 호출 전에 hasNativeCapability("sharedLinks")로 걸러야 한다.
+ */
+export function requestSharedLinks(): Promise<string[]> {
+  return awaitNativeResult<SharedLinksResultDetail, string[]>({
+    resultEvent: "shared-links-result",
+    buildMessage: (nonce) => ({ type: "SHARED_LINKS_REQUEST", nonce }),
+    mapDetail: (detail) => detail?.links ?? [],
+    timeoutMs: 5_000,
+    timeoutMessage: "공유한 링크를 불러오지 못했습니다",
+  });
+}
+
+export function finishSharedLinks(links: string[]) {
+  postNativeMessage({ type: "SHARED_LINKS_DONE", links });
 }

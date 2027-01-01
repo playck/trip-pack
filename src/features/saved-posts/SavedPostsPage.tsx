@@ -1,5 +1,14 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Button, Center, Grid, HStack, Text, VStack } from "@chakra-ui/react";
+import {
+  Button,
+  Center,
+  Grid,
+  HStack,
+  Spinner,
+  Text,
+  VStack,
+} from "@chakra-ui/react";
+import { useAtomValue } from "jotai";
 import PageLayout from "@/shared/components/layout/PageLayout";
 import LoadingSpinner from "@/shared/components/LoadingSpinner";
 import { useNetworkStatus } from "@/shared/hooks/useNetworkStatus";
@@ -11,13 +20,15 @@ import AddPostSheet from "./components/AddPostSheet";
 import PostDetailSheet from "./components/PostDetailSheet";
 import AddToTripSheet from "./components/AddToTripSheet";
 import PostFilterBar from "./components/PostFilterBar";
+import { savingLinksAtom, useSaveLinks } from "./hooks/useSaveLinks";
 import type { PlaceToAdd } from "./types";
+import { findInstagramLinks } from "./utils/instagramLinks";
 import { filterPosts, listCountries } from "./utils/savedPostFilters";
 
 const GUIDE_STEPS = [
   "인스타그램 게시물에서 공유를 누르고",
   "링크 복사를 누른 뒤",
-  "여기에 붙여넣어 주세요",
+  "여기서 링크 추가를 누르면 바로 저장돼요",
 ] as const;
 
 export default function SavedPostsPage() {
@@ -25,7 +36,25 @@ export default function SavedPostsPage() {
   const { isOnline } = useNetworkStatus();
   const [isAddOpen, setIsAddOpen] = useState(false);
 
-  const openAdd = useCallback(() => setIsAddOpen(true), []);
+  const savingLinks = useAtomValue(savingLinksAtom);
+  const saveLinks = useSaveLinks();
+
+  // 복사해 온 링크가 있으면 시트를 거치지 않고 바로 저장한다.
+  const openAdd = useCallback(async () => {
+    try {
+      const savedKeys = new Set(posts.map((post) => post.source_key));
+      const links = findInstagramLinks(
+        await navigator.clipboard.readText(),
+      ).filter(({ key }) => !savedKeys.has(key));
+      if (links.length > 0) {
+        void saveLinks(links);
+        return;
+      }
+    } catch {
+      // 권한 거부·미지원 — 직접 입력하면 된다
+    }
+    setIsAddOpen(true);
+  }, [posts, saveLinks]);
   const closeAdd = useCallback(() => setIsAddOpen(false), []);
 
   // id 로 들고 있다가 캐시의 최신 행을 찾는다 — 장소를 확정하면 시트 내용이 바로 바뀐다.
@@ -70,7 +99,7 @@ export default function SavedPostsPage() {
             size="sm"
             colorPalette="teal"
             borderRadius="xl"
-            onClick={openAdd}
+            onClick={() => void openAdd()}
             disabled={!isOnline}
           >
             링크 추가
@@ -85,7 +114,7 @@ export default function SavedPostsPage() {
           </Center>
         )}
 
-        {!isLoading && !isError && posts.length === 0 && (
+        {!isLoading && !isError && posts.length === 0 && savingLinks.length === 0 && (
           <Center minH="40vh">
             <VStack gap={3}>
               <Text fontWeight="semibold" color={textColors.secondary}>
@@ -101,7 +130,7 @@ export default function SavedPostsPage() {
               <Button
                 colorPalette="teal"
                 borderRadius="xl"
-                onClick={openAdd}
+                onClick={() => void openAdd()}
                 disabled={!isOnline}
               >
                 링크 추가
@@ -128,6 +157,14 @@ export default function SavedPostsPage() {
 
         {/* 인스타 프로필처럼 3열로, 화면 좌우 끝까지 채운다(PageLayout 의 px 를 되돌린다). */}
         <Grid templateColumns="repeat(3, 1fr)" gap="2px" mx={-3}>
+          {savingLinks.map((link) => (
+            <VStack key={link.key} aspectRatio={3 / 4} bg="white" justify="center">
+              <Spinner color="teal.500" />
+              <Text fontSize="xs" color={textColors.muted}>
+                저장하는 중이에요
+              </Text>
+            </VStack>
+          ))}
           {visiblePosts.map((post) => (
             <SavedPostCard
               key={post.id}

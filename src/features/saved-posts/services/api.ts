@@ -33,6 +33,8 @@ const REEXTRACT_FAILED = "장소를 다시 찾지 못했습니다.";
 export const extractPost = async (params: {
   url: string;
   text?: string;
+  /** 캡션을 못 읽어도 링크만 저장한다 */
+  keepLink?: boolean;
 }): Promise<ExtractPostResult> => {
   const { data, error } = await supabase.functions.invoke("extract-post", {
     body: params,

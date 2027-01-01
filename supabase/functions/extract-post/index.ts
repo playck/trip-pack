@@ -152,7 +152,13 @@ Deno.serve(async (req) => {
   } = await admin.auth.getUser(authHeader.replace(/^Bearer /, ""));
   if (authError || !user) return json({ error: "unauthorized" }, 401);
 
-  let body: { url?: unknown; text?: unknown; action?: unknown; postId?: unknown };
+  let body: {
+    url?: unknown;
+    text?: unknown;
+    keepLink?: unknown;
+    action?: unknown;
+    postId?: unknown;
+  };
   try {
     body = await req.json();
   } catch {
@@ -291,10 +297,13 @@ Deno.serve(async (req) => {
   let thumbnailUrl: string | null = null;
   if (!pastedText) {
     const meta = await fetchPostMeta(link.url);
-    if (!meta) return json({ ok: false, code: "CAPTION_UNAVAILABLE" });
-    author = meta.author;
-    caption = meta.caption;
-    thumbnailUrl = meta.image;
+    // 공유로 저장할 때는 캡션을 물어볼 화면이 없다. 링크라도 남긴다.
+    if (!meta && body.keepLink !== true) {
+      return json({ ok: false, code: "CAPTION_UNAVAILABLE" });
+    }
+    author = meta?.author ?? null;
+    caption = meta?.caption ?? "";
+    thumbnailUrl = meta?.image ?? null;
   }
 
   let extraction: "ok" | "empty" | "failed" = "empty";

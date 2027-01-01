@@ -2,6 +2,7 @@ import { Outlet, createRootRoute } from "@tanstack/react-router";
 
 import Header from "../shared/components/layout/Header";
 import { PAGE_MAX_WIDTH } from "../shared/constants/layout";
+import SharedLinksReceiver from "../features/saved-posts/components/SharedLinksReceiver";
 import OfflineBanner from "../shared/components/OfflineBanner";
 
 export const Route = createRootRoute({
@@ -19,6 +20,7 @@ function RootComponent() {
         paddingBottom: "env(safe-area-inset-bottom)",
       }}
     >
+      <SharedLinksReceiver />
       <OfflineBanner />
       <Header />
       <Outlet />

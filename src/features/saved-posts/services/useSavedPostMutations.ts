@@ -18,10 +18,11 @@ export function useExtractPost() {
     mutationFn: extractPost,
     onSuccess: (result) => {
       if (!result.ok || result.existing) return;
-      queryClient.setQueryData<SavedPost[]>(savedPostKeys.all, (prev = []) => [
-        result.post,
-        ...prev,
-      ]);
+      // 목록을 아직 안 받았으면 그대로 둔다. 새 게시물 하나만 든 목록이 최신으로 굳는다.
+      queryClient.setQueryData<SavedPost[]>(
+        savedPostKeys.all,
+        (prev) => prev && [result.post, ...prev],
+      );
     },
   });
 }
