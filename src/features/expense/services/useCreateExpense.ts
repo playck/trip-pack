@@ -8,7 +8,7 @@ import {
 
 // getExpensesByTrip 정렬(expense_date asc, created_at asc)을 캐시에서도 유지하는 비교자.
 // setQueryData가 캐시를 정확히 재구성하므로 추가 invalidate(서버 재조회)가 불필요해진다.
-function compareExpenseRows(a: ExpenseRow, b: ExpenseRow): number {
+export function compareExpenseRows(a: ExpenseRow, b: ExpenseRow): number {
   if (a.expense_date !== b.expense_date) {
     return a.expense_date < b.expense_date ? -1 : 1;
   }

@@ -74,6 +74,8 @@ export default function ExpenseItem({
       memo: options?.memo,
       scheduleId,
       isPersonal: options?.isPersonal,
+      expenseDate: options?.date,
+      dayNumber: options?.dayNumber,
     });
 
   const handleDeleteClick = () => {
