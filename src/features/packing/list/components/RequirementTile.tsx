@@ -12,6 +12,8 @@ interface RequirementTileProps {
   isSubAttention?: boolean;
   /** 없으면 누를 수 없는 칸 */
   onClick?: () => void;
+  /** 글 길이에 맞춘 칸 너비 비율 */
+  grow: number;
 }
 
 /** 출발 전에 볼 정보 한 칸: 이름, 짧은 값, 보조 설명. 자세한 내용은 눌러서 시트로 본다. */
@@ -22,15 +24,20 @@ export default function RequirementTile({
   isValueAttention,
   isSubAttention,
   onClick,
+  grow,
 }: RequirementTileProps) {
   return (
     <chakra.button
       type="button"
       disabled={!onClick}
       onClick={onClick}
-      flex={1}
+      display="flex"
+      flexDirection="column"
+      alignItems="stretch"
+      justifyContent="flex-start"
+      flex={`${grow} 1 0`}
       minW={0}
-      px={3}
+      px={2.5}
       py={2}
       textAlign="left"
       cursor={onClick ? "pointer" : "default"}
@@ -45,7 +52,7 @@ export default function RequirementTile({
         outlineOffset: "-2px",
       }}
     >
-      <Text fontSize="xs" lineHeight="1.4" color={textColors.muted}>
+      <Text fontSize="xs" lineHeight="1.4" color={textColors.muted} truncate>
         {label}
       </Text>
       <HStack
@@ -66,6 +73,7 @@ export default function RequirementTile({
         lineHeight="1.4"
         letterSpacing="-0.02em"
         wordBreak="keep-all"
+        lineClamp={2}
         color={isSubAttention ? "orange.700" : textColors.muted}
       >
         {sub}

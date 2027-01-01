@@ -40,8 +40,9 @@ const compactBaggageText = (value: string) => {
     .replace(/^1개\s*\/\s*/, "") // 1개는 기본값이라 생략 (2개 이상은 유지)
     .replace(/개인휴대품/g, "휴대품")
     .replace(/\s*([/~+])\s*/g, "$1")
-    .replace(/\s*[Xx]\s*(?=\d)/, "X") // "2개 X 23KG" → "2개X23KG"
-    .replace(/(\d)\s*개\s*합계\s*/, "$1개 ")
+    .replace(/^(\d개)\s*[Xx]\s*(.+)$/, "$2씩 $1") // "2개 X 23KG" → "23KG씩 2개"
+    .replace(/KG~/, "~") // "10KG~20KG" → "10~20KG"
+    .replace(/^(\d)\s*개\s*합계\s*(.+)$/, "총 $2") // "2개 합계 7KG" → "총 7KG"
     .replace(/^운임\s+/, "") // "운임 등급별 상이" → "등급별 상이"
     .replace(/\s*(필수|필요)$/, "") // "유료 구매 필수" → "유료 구매"
     .trim();
@@ -179,12 +180,17 @@ export default function TravelRequirementCards({
   const baggage =
     matchedBaggagePolicies.length === 1
       ? {
+          label: matchedBaggagePolicies[0].airline.replace(/\(.*/, ""),
           value: `기내 ${compactBaggageText(matchedBaggagePolicies[0].cabinBaggage)}`,
           sub: `위탁 ${compactBaggageText(matchedBaggagePolicies[0].checkedBaggage)}`,
         }
       : matchedBaggagePolicies.length > 1
-        ? { value: `항공사 ${matchedBaggagePolicies.length}곳`, sub: "규정 보기" }
-        : { value: "규정 보기", sub: "항공사별" };
+        ? {
+            label: "수하물",
+            value: `항공사 ${matchedBaggagePolicies.length}곳`,
+            sub: matchedBaggagePolicies.map((p) => p.airline).join(", "),
+          }
+        : { label: "수하물", value: "규정 보기", sub: "항공사별" };
 
   return (
     <>
@@ -198,6 +204,7 @@ export default function TravelRequirementCards({
         {visa && (
           <RequirementTile
             label="비자"
+            grow={4}
             value={visa.text}
             sub={visa.badge ?? "입국 정보"}
             isValueAttention={visa.needsAction}
@@ -206,7 +213,7 @@ export default function TravelRequirementCards({
           />
         )}
         <RequirementTile
-          label="수하물"
+          grow={5}
           {...baggage}
           onClick={baggageSheet.onOpen}
         />

@@ -128,8 +128,8 @@ export default function AirlineBaggagePolicySheet({
 
                 <VStack align="stretch" gap={2}>
                   {airlines.map((airline) => {
-                    const isExpanded =
-                      country === TRIP_GROUP || expandedId === airline.id;
+                    const isMine = country === TRIP_GROUP;
+                    const isExpanded = isMine || expandedId === airline.id;
 
                     return (
                       <Box
@@ -156,13 +156,15 @@ export default function AirlineBaggagePolicySheet({
                               {airline.airline}
                             </Text>
                           </HStack>
-                          <Box color="gray.400">
-                            {isExpanded ? (
-                              <ChevronDown size={16} />
-                            ) : (
-                              <ChevronRight size={16} />
-                            )}
-                          </Box>
+                          {!isMine && (
+                            <Box color="gray.400">
+                              {isExpanded ? (
+                                <ChevronDown size={16} />
+                              ) : (
+                                <ChevronRight size={16} />
+                              )}
+                            </Box>
+                          )}
                         </HStack>
 
                         {isExpanded && (
@@ -179,16 +181,16 @@ export default function AirlineBaggagePolicySheet({
                               <Box color="cyan.500">
                                 <Briefcase size={15} />
                               </Box>
-                              <Text fontSize="xs" color="gray.600">
-                                기내: {airline.cabinBaggage}
+                              <Text fontSize="sm" color="gray.800" wordBreak="keep-all">
+                                기내 {airline.cabinBaggage}
                               </Text>
                             </HStack>
                             <HStack gap={2}>
                               <Box color="purple.500">
                                 <Luggage size={15} />
                               </Box>
-                              <Text fontSize="xs" color="gray.600">
-                                위탁: {airline.checkedBaggage}
+                              <Text fontSize="sm" color="gray.800" wordBreak="keep-all">
+                                위탁 {airline.checkedBaggage}
                               </Text>
                             </HStack>
                           </VStack>

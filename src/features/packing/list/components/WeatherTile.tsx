@@ -18,6 +18,8 @@ import { borderColors, textColors } from "@/shared/constants/colors";
 import { useTripWeather, WEATHER_OPEN_DAYS } from "../hooks/useTripWeather";
 import RequirementTile from "./RequirementTile";
 
+const WEATHER_GROW = 3;
+
 const WEATHER = {
   "01": { Icon: Sun, name: "맑음" },
   "02": { Icon: CloudSun, name: "구름 조금" },
@@ -56,8 +58,9 @@ export default function WeatherTile({
     return (
       <RequirementTile
         label="날씨"
+        grow={WEATHER_GROW}
         value="예보 전"
-        sub={`출발 ${WEATHER_OPEN_DAYS}일 전부터`}
+        sub={`${WEATHER_OPEN_DAYS}일 전부터`}
       />
     );
   }
@@ -65,7 +68,8 @@ export default function WeatherTile({
     return (
       <RequirementTile
         label="날씨"
-        value="못 불러왔어요"
+        grow={WEATHER_GROW}
+        value="못 불러옴"
         sub="다시 시도"
         onClick={() => refetch()}
       />
@@ -75,6 +79,7 @@ export default function WeatherTile({
     return (
       <RequirementTile
         label="날씨"
+        grow={WEATHER_GROW}
         value={<Skeleton h="16px" w="48px" />}
         sub="불러오는 중"
       />
@@ -93,6 +98,7 @@ export default function WeatherTile({
     <>
       <RequirementTile
         label="날씨"
+        grow={WEATHER_GROW}
         value={
           <>
             <Icon size={16} aria-label={name} />
