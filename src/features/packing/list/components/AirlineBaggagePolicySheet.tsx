@@ -17,11 +17,17 @@ import { BAGGAGE_POLICY_BY_AIR } from "@/shared/data/baggagePolicyByAir";
 interface AirlineBaggagePolicySheetProps {
   isOpen: boolean;
   onClose: () => void;
+  /** 이 여행에 등록한 항공편의 규정. 맨 위에 펼쳐서 보여준다 */
+  tripPolicies?: typeof BAGGAGE_POLICY_BY_AIR;
 }
+
+const TRIP_GROUP = "내 항공편";
+const NO_POLICIES: typeof BAGGAGE_POLICY_BY_AIR = [];
 
 export default function AirlineBaggagePolicySheet({
   isOpen,
   onClose,
+  tripPolicies = NO_POLICIES,
 }: AirlineBaggagePolicySheetProps) {
   const [search, setSearch] = useState("");
   const [keyword, setKeyword] = useState("");
@@ -41,13 +47,16 @@ export default function AirlineBaggagePolicySheet({
 
   const grouped = useMemo(() => {
     const map = new Map<string, typeof filtered>();
+    if (!keyword.trim() && tripPolicies.length > 0) {
+      map.set(TRIP_GROUP, tripPolicies);
+    }
     for (const airline of filtered) {
       const list = map.get(airline.country) ?? [];
       list.push(airline);
       map.set(airline.country, list);
     }
     return map;
-  }, [filtered]);
+  }, [filtered, keyword, tripPolicies]);
 
   const handleToggle = (id: number) => {
     setExpandedId((prev) => (prev === id ? null : id));
@@ -119,7 +128,8 @@ export default function AirlineBaggagePolicySheet({
 
                 <VStack align="stretch" gap={2}>
                   {airlines.map((airline) => {
-                    const isExpanded = expandedId === airline.id;
+                    const isExpanded =
+                      country === TRIP_GROUP || expandedId === airline.id;
 
                     return (
                       <Box

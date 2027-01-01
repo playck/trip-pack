@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { useDisclosure } from "@chakra-ui/react";
 
-import WeatherCard from "@/shared/components/weather/weatherCard";
 import { findCoupangDeal } from "@/shared/data/coupangDeals";
 import type { CoupangDeal } from "@/shared/data/coupangDeals";
 
@@ -12,15 +11,13 @@ import CoupangShoppingSheet from "./CoupangShoppingSheet";
 
 interface PackingExtrasProps {
   tripId: string;
-  regionName?: string | null;
   startDate: string;
   endDate: string;
 }
 
-/** 짐 목록 아래의 참고 정보: 날씨, 준비물 추천. */
+/** 짐 목록 아래의 참고 정보: 준비물 추천. */
 export default function PackingExtras({
   tripId,
-  regionName,
   startDate,
   endDate,
 }: PackingExtrasProps) {
@@ -48,19 +45,8 @@ export default function PackingExtras({
     return coupangDeals[Math.floor(Math.random() * coupangDeals.length)];
   }, [coupangDeals]);
 
-  const isShowWeatherCard = regionName && startDate && endDate;
-
   return (
     <>
-      {/* 여행지 날씨 정보 */}
-      {isShowWeatherCard && (
-        <WeatherCard
-          cityName={regionName || ""}
-          startDate={startDate}
-          endDate={endDate}
-        />
-      )}
-
       {suggestedDeal && daysUntilTrip >= 0 && (
         <CoupangPrepNudge deal={suggestedDeal} onClick={shoppingSheet.onOpen} />
       )}

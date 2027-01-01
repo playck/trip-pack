@@ -186,6 +186,7 @@ export default function PackingListPage() {
               tripId={tripId}
               countryCode={tripInfo.countryCode}
               regionId={tripInfo.regionId}
+              regionName={tripInfo.regionName}
               startDate={tripInfo.startDate}
               endDate={tripInfo.endDate}
               baggageSheet={sheets.baggage}
@@ -265,7 +266,6 @@ export default function PackingListPage() {
 
             <PackingExtras
               tripId={tripId}
-              regionName={tripInfo.regionName}
               startDate={tripInfo.startDate}
               endDate={tripInfo.endDate}
             />
