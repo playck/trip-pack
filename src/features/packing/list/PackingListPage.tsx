@@ -47,6 +47,7 @@ import PackingHero from "./components/PackingHero";
 import PackingSection from "./components/PackingSection";
 import ShoppingSection from "./components/ShoppingSection";
 import TodoSection from "./components/TodoSection";
+import TravelRequirementCards from "./components/TravelRequirementCards";
 import ViewModeToggle from "./components/ViewModeToggle";
 import type { SectionHandle } from "./components/PackingSection";
 
@@ -179,6 +180,17 @@ export default function PackingListPage() {
               <ViewModeToggle viewMode={viewMode} onViewModeChange={setViewMode} />
             </Box>
           </Box>
+          {/* 놓치면 안 되는 정보라 두 보기 방식 모두 목록보다 위에 둔다 */}
+          <Box mt={3}>
+            <TravelRequirementCards
+              tripId={tripId}
+              countryCode={tripInfo.countryCode}
+              regionId={tripInfo.regionId}
+              startDate={tripInfo.startDate}
+              endDate={tripInfo.endDate}
+              baggageSheet={sheets.baggage}
+            />
+          </Box>
           {!isGrid && (
             <CategoryChips
               chips={chips}
@@ -253,12 +265,9 @@ export default function PackingListPage() {
 
             <PackingExtras
               tripId={tripId}
-              countryCode={tripInfo.countryCode}
-              regionId={tripInfo.regionId}
               regionName={tripInfo.regionName}
               startDate={tripInfo.startDate}
               endDate={tripInfo.endDate}
-              baggageSheet={sheets.baggage}
             />
           </VStack>
         </PullToRefresh>

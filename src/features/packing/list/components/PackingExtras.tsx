@@ -9,27 +9,20 @@ import { useTripChecklist } from "../hooks/useTripChecklist";
 import { getTripCountdown } from "../utils/tripCountdown";
 import CoupangPrepNudge from "./CoupangPrepNudge";
 import CoupangShoppingSheet from "./CoupangShoppingSheet";
-import TravelRequirementCards from "./TravelRequirementCards";
 
 interface PackingExtrasProps {
   tripId: string;
-  countryCode?: string | null;
-  regionId?: string | null;
   regionName?: string | null;
   startDate: string;
   endDate: string;
-  baggageSheet: { isOpen: boolean; onOpen: () => void; onClose: () => void };
 }
 
-/** 짐 목록 아래의 참고 정보: 비자·수하물 규정, 날씨, 준비물 추천. */
+/** 짐 목록 아래의 참고 정보: 날씨, 준비물 추천. */
 export default function PackingExtras({
   tripId,
-  countryCode,
-  regionId,
   regionName,
   startDate,
   endDate,
-  baggageSheet,
 }: PackingExtrasProps) {
   const { categories } = useTripChecklist(tripId);
   const shoppingSheet = useDisclosure();
@@ -59,16 +52,6 @@ export default function PackingExtras({
 
   return (
     <>
-      {/* 비자·입국신고·항공사 수하물 규정 요약 */}
-      <TravelRequirementCards
-        tripId={tripId}
-        countryCode={countryCode}
-        regionId={regionId}
-        startDate={startDate}
-        endDate={endDate}
-        baggageSheet={baggageSheet}
-      />
-
       {/* 여행지 날씨 정보 */}
       {isShowWeatherCard && (
         <WeatherCard
