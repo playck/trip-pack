@@ -11,13 +11,8 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 
-import {
-  BottomSheet,
-  EditCategorySheet,
-  FloatingAddButton,
-} from "@/shared/components";
+import { EditCategorySheet, FloatingAddButton } from "@/shared/components";
 import StaleDataNotice from "@/shared/components/StaleDataNotice";
-import { toaster } from "@/shared/components/ui/toaster";
 import { HEADER_HEIGHT } from "@/shared/constants/layout";
 import { colors } from "@/shared/constants/colors";
 import { useAuth } from "@/shared/hooks/useAuth";
@@ -27,14 +22,13 @@ import { DeleteCategoryModal } from "@/features/packing/detail/components";
 import { useTripMembers } from "@/features/trip-members/hooks/useTripMembers";
 import { useTodoChecklist } from "../list/hooks/useTodoChecklist";
 import {
-  useCreateTodoItem,
   useUpdateTodoCategory,
   useDeleteTodoCategory,
   useDeleteTodoItems,
 } from "../list/hooks/useTodoMutations";
 import type { TodoCategoryWithItems } from "../type";
 import TodoItemList from "./components/TodoItemList";
-import TodoItemForm from "./components/TodoItemForm";
+import AddTodoItemSheet from "./components/AddTodoItemSheet";
 
 export default function TodoDetailPage() {
   const navigate = useNavigate();
@@ -53,10 +47,6 @@ export default function TodoDetailPage() {
   const search = useSearch({ from: "/todo/category/$tripId" });
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [newItemName, setNewItemName] = useState("");
-  const [newItemNotes, setNewItemNotes] = useState("");
-  const [newItemDueDate, setNewItemDueDate] = useState("");
-  const [selectedAssigneeIds, setSelectedAssigneeIds] = useState<string[]>([]);
   const [isEditMode, setIsEditMode] = useState(false);
   const [showOnlyMine, setShowOnlyMine] = useState(false);
 
@@ -68,14 +58,6 @@ export default function TodoDetailPage() {
   const currentMemberId = members.find(
     (m) => m.user_id === user?.id
   )?.id;
-
-  const createItemMutation = useCreateTodoItem(tripId, {
-    onSuccess: () => {
-      onClose();
-      resetForm();
-    },
-    showToast: true,
-  });
 
   const deleteCategoryMutation = useDeleteTodoCategory(tripId);
   const deleteItemsMutation = useDeleteTodoItems(tripId, {
@@ -91,13 +73,6 @@ export default function TodoDetailPage() {
   const category = categories?.find(
     (cat: TodoCategoryWithItems) => cat.id === categoryIdParam
   );
-
-  const resetForm = () => {
-    setNewItemName("");
-    setNewItemNotes("");
-    setNewItemDueDate("");
-    setSelectedAssigneeIds([]);
-  };
 
   if (!category) {
     return (
@@ -144,50 +119,6 @@ export default function TodoDetailPage() {
 
   const handleDeleteItems = (itemIds: string[]) => {
     deleteItemsMutation.mutate(itemIds);
-  };
-
-  const handleAssigneeToggle = (memberId: string) => {
-    setSelectedAssigneeIds((prev) =>
-      prev.includes(memberId)
-        ? prev.filter((id) => id !== memberId)
-        : [...prev, memberId]
-    );
-  };
-
-  const handleSaveItem = () => {
-    if (!newItemName.trim()) {
-      toaster.create({
-        title: "입력 오류",
-        description: "할일 이름을 입력해주세요.",
-        type: "error",
-        duration: 3000,
-      });
-      return;
-    }
-
-    if (!category?.id) {
-      toaster.create({
-        title: "오류가 발생했습니다",
-        description: "카테고리 정보를 찾을 수 없습니다.",
-        type: "error",
-        duration: 3000,
-      });
-      return;
-    }
-
-    createItemMutation.mutate({
-      categoryId: category.id,
-      name: newItemName.trim(),
-      notes: newItemNotes.trim() || undefined,
-      dueDate: newItemDueDate || undefined,
-      assigneeIds:
-        selectedAssigneeIds.length > 0 ? selectedAssigneeIds : undefined,
-    });
-  };
-
-  const handleCloseItemSheet = () => {
-    onClose();
-    resetForm();
   };
 
   return (
@@ -294,32 +225,12 @@ export default function TodoDetailPage() {
             ariaLabel="새 할일 추가"
           />
 
-          <BottomSheet
+          <AddTodoItemSheet
             isOpen={isOpen}
-            onClose={handleCloseItemSheet}
-            title="새 할일 추가"
-            primaryButton={{
-              text: "저장",
-              onClick: handleSaveItem,
-              isLoading: createItemMutation.isPending,
-            }}
-            secondaryButton={{
-              text: "취소",
-              onClick: handleCloseItemSheet,
-            }}
-          >
-            <TodoItemForm
-              name={newItemName}
-              notes={newItemNotes}
-              dueDate={newItemDueDate}
-              selectedAssigneeIds={selectedAssigneeIds}
-              members={members}
-              onNameChange={setNewItemName}
-              onNotesChange={setNewItemNotes}
-              onDueDateChange={setNewItemDueDate}
-              onAssigneeToggle={handleAssigneeToggle}
-            />
-          </BottomSheet>
+            tripId={tripId}
+            category={category}
+            onClose={onClose}
+          />
         </>
       )}
 

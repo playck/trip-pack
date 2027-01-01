@@ -42,18 +42,12 @@ export default function CategoryDetailPage() {
   const { tripId } = useParams({
     from: "/packing/category/$tripId",
   });
-  const { category: categoryName = "", add } = useSearch({
+  const { category: categoryName = "" } = useSearch({
     from: "/packing/category/$tripId",
   }) as {
     category?: string;
-    add?: boolean;
   };
-  // 목록의 "짐 추가"로 왔으면 추가 창을 바로 연다
-  const {
-    open: isOpen,
-    onOpen,
-    onClose,
-  } = useDisclosure({ defaultOpen: !!add });
+  const { open: isOpen, onOpen, onClose } = useDisclosure();
   const [searchQuery, setSearchQuery] = useState("");
   const [isEditMode, setIsEditMode] = useState(false);
 

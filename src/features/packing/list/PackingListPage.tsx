@@ -1,9 +1,15 @@
 import { useState, useCallback, useRef } from "react";
-import { Box, Text, VStack, HStack } from "@chakra-ui/react";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { Box, Text, VStack, HStack, useDisclosure } from "@chakra-ui/react";
+import { useParams } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
-import { Settings, Share2, Minimize2, Maximize2 } from "lucide-react";
+import {
+  Ellipsis,
+  Settings,
+  Share2,
+  Minimize2,
+  Maximize2,
+} from "lucide-react";
 
 import PageLayout from "@/shared/components/layout/PageLayout";
 import PullToRefresh from "@/shared/components/PullToRefresh";
@@ -12,11 +18,12 @@ import CategoryChips from "@/shared/components/checklist/CategoryChips";
 import TripInfoHeader from "@/shared/components/layout/TripInfoHeader";
 import {
   Checkbox,
-  FloatingAddButton,
+  FloatingMenuList,
   ScrollToTopButton,
 } from "@/shared/components";
 import StaleDataNotice from "@/shared/components/StaleDataNotice";
 import type { FloatingMenuItem } from "@/shared/components/FloatingAddButton";
+import { TRIP_INFO_HEADER_HEIGHT } from "@/shared/constants/layout";
 import { useTripInfo } from "@/shared/service/trip/useTripQuery";
 import { useTripGoneRedirect } from "@/shared/hooks/useTripGoneRedirect";
 import { formatTripDateRange } from "@/shared/utiles/date";
@@ -33,7 +40,6 @@ import { getSavedViewMode } from "./store/viewMode";
 import {
   ALL_TAB,
   buildChips,
-  parseTab,
   resolveTab,
   visibleIdFor,
 } from "./utils/checklistTabs";
@@ -42,6 +48,7 @@ import {
   ChecklistSaveSheet,
   TemplateListSheet,
 } from "./components";
+import ChecklistAddButton from "./components/ChecklistAddButton";
 import PackingExtras from "./components/PackingExtras";
 import PackingHero from "./components/PackingHero";
 import PackingSection from "./components/PackingSection";
@@ -50,12 +57,6 @@ import TodoSection from "./components/TodoSection";
 import TravelRequirementCards from "./components/TravelRequirementCards";
 import ViewModeToggle from "./components/ViewModeToggle";
 import type { SectionHandle } from "./components/PackingSection";
-
-const ADD_LABEL = {
-  packing: "짐 추가",
-  shopping: "살 것 추가",
-  todo: "할 일 추가",
-};
 
 export default function PackingListPage() {
   const sheets = usePackingSheets();
@@ -101,31 +102,7 @@ export default function PackingListPage() {
     setIsAllExpanded((prev) => !prev);
   };
 
-  const navigate = useNavigate();
-  const picked = parseTab(tab);
-  /** 지금 보는 분류의 추가·편집 화면으로 간다 */
-  const goToAdd = () => {
-    if (!picked) return;
-    if (picked.kind === "packing") {
-      const category = categories.find((c) => c.id === picked.id)?.name;
-      if (!category) return;
-      navigate({
-        to: "/packing/category/$tripId",
-        params: { tripId },
-        search: { category, add: true },
-      });
-      return;
-    }
-    navigate({
-      to:
-        picked.kind === "shopping"
-          ? "/shopping/category/$tripId"
-          : "/todo/category/$tripId",
-      params: { tripId },
-      search: { categoryId: picked.id },
-    });
-  };
-
+  const menu = useDisclosure();
   const menuItems: FloatingMenuItem[] = FLOATING_MENU_CONFIG.map(
     ({ label, icon: Icon, sheetKey, group, groupLabel }) => ({
       label,
@@ -170,6 +147,11 @@ export default function PackingListPage() {
                   icon={Settings}
                   label="여행 설정"
                   onClick={sheets.settings.onOpen}
+                />
+                <HeaderIconButton
+                  icon={Ellipsis}
+                  label="카테고리 추가, 체크리스트 저장과 가져오기"
+                  onClick={menu.onOpen}
                 />
               </>
             }
@@ -272,17 +254,24 @@ export default function PackingListPage() {
           </VStack>
         </PullToRefresh>
 
-        <FloatingAddButton
-          menuItems={menuItems}
-          ariaLabel="액션 메뉴"
-          mainAction={
-            picked
-              ? {
-                  label: ADD_LABEL[picked.kind],
-                  onClick: goToAdd,
-                }
-              : undefined
-          }
+        <FloatingMenuList
+          items={menuItems}
+          isOpen={menu.open}
+          top={`${TRIP_INFO_HEADER_HEIGHT}px`}
+          onClose={menu.onClose}
+          onItemClick={(open) => {
+            menu.onClose();
+            open();
+          }}
+        />
+
+        <ChecklistAddButton
+          tripId={tripId}
+          tab={tab}
+          packing={categories}
+          shopping={shoppingCategories}
+          todo={todoCategories}
+          onEmpty={sheets.category.onOpen}
           topSlot={
             showScrollTop ? (
               <ScrollToTopButton onClick={scrollToTop} />
