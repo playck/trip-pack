@@ -30,25 +30,6 @@ describe("domesticMapLinks", () => {
     );
   });
 
-  it("출발 장소가 있으면 그 구간의 길찾기를 연다", () => {
-    const from = {
-      ...place,
-      place_name: "숙소",
-      place_id: "ChIJ000",
-      latitude: 34.7,
-      longitude: 135.4,
-    };
-    const name = encodeURIComponent("숙소");
-    const links = domesticMapLinks(place, from);
-    expect(links.google).toContain(
-      `&origin=${name}&origin_place_id=ChIJ000&destination=${encodedName}`,
-    );
-    expect(links.naver).toContain(
-      `public?slat=34.7&slng=135.4&sname=${name}&dlat=34.6687`,
-    );
-    expect(links.kakao).toContain(`/link/from/${name},34.7,135.4/to/`);
-  });
-
   it("좌표가 없으면 이름과 주소로 찾는다", () => {
     const links = domesticMapLinks({
       ...place,

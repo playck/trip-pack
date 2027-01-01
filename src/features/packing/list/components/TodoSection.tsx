@@ -1,8 +1,10 @@
 import { useImperativeHandle, useState } from "react";
 import type { Ref } from "react";
 import { HStack, VStack, useDisclosure } from "@chakra-ui/react";
+import { useNavigate } from "@tanstack/react-router";
 
 import { AddCategorySheet, Checkbox } from "@/shared/components";
+import CategoryGrid from "@/shared/components/checklist/CategoryGrid";
 import { filterVisible } from "../utils/checklistTabs";
 import ImportTextSheet from "./ImportTextSheet";
 import { useAuth } from "@/shared/hooks/useAuth";
@@ -22,6 +24,8 @@ interface TodoSectionProps {
   tripId: string;
   /** 이 분류만 보여준다. `null` 이면 할일을 숨기고, "all" 이면 전부 */
   visibleCategoryId: string | null;
+  /** 카테고리 그리드로 본다. 아니면 리스트 */
+  isGrid: boolean;
   showUncheckedOnly: boolean;
   categorySheet: { isOpen: boolean; onOpen: () => void; onClose: () => void };
 }
@@ -30,9 +34,11 @@ export default function TodoSection({
   ref,
   tripId,
   visibleCategoryId,
+  isGrid,
   showUncheckedOnly,
   categorySheet,
 }: TodoSectionProps) {
+  const navigate = useNavigate();
   const { categories } = useTodoChecklist(tripId);
   const listControls = useTodoListViewControls(categories);
   const updateItemStatus = useUpdateTodoItemChecked(tripId);
@@ -54,7 +60,20 @@ export default function TodoSection({
 
   return (
     <>
-      {visibleCategories.length > 0 && (
+      {visibleCategories.length > 0 && isGrid && (
+        <CategoryGrid
+          title="할 일"
+          categories={visibleCategories}
+          onOpen={({ id }) =>
+            navigate({
+              to: "/todo/category/$tripId",
+              params: { tripId },
+              search: { categoryId: id },
+            })
+          }
+        />
+      )}
+      {visibleCategories.length > 0 && !isGrid && (
         <VStack align="stretch" gap={1}>
           {tripMembers.length > 1 && (
             <HStack justify="flex-end">

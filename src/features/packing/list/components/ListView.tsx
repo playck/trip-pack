@@ -1,7 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { VStack, useDisclosure } from "@chakra-ui/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
 import { Package } from "lucide-react";
 
 import { CabinPolicyIcon } from "@/shared/components";
@@ -56,15 +55,6 @@ export default function ListView({
     onClose: onGuideClose,
   } = useDisclosure();
 
-  const getCompletionCount = (category: CategoryWithItems) => {
-    if (!category.items || category.items.length === 0)
-      return { completed: 0, total: 0 };
-
-    const completed = category.items.filter((item) => item.is_checked).length;
-
-    return { completed, total: category.items.length };
-  };
-
   const handleItemClick = (categoryName: string) => {
     navigate({
       to: "/packing/category/$tripId",
@@ -72,28 +62,6 @@ export default function ListView({
       search: { category: categoryName },
     });
   };
-
-  const sortedItemsByCategory = useMemo(() => {
-    const result: Record<string, { item: ChecklistItem; index: number }[]> = {};
-
-    categories.forEach((category) => {
-      if (!category.items || category.items.length === 0) {
-        result[category.id] = [];
-        return;
-      }
-
-      const items = showUncheckedOnly
-        ? category.items.filter((item) => !item.is_checked)
-        : category.items;
-
-      result[category.id] = items.map((item, index: number) => ({
-        item,
-        index,
-      }));
-    });
-
-    return result;
-  }, [categories, showUncheckedOnly]);
 
   const handlePolicyClick = (e: React.MouseEvent, item: ChecklistItem) => {
     e.stopPropagation();
@@ -111,41 +79,36 @@ export default function ListView({
     <VStack gap={4} align="stretch" w="full">
       <VStack gap={4} align="stretch" w="full">
         {categories.map((category) => {
-          const IconComponent = (
-            category.icon_key
-              ? CATEGORY_ICONS[category.icon_key] || Package
-              : CATEGORY_ICONS[category.name] || Package
-          ) as LucideIcon;
-          const isExpanded = expandedCategories[category.id] ?? true;
           const isEssentialCategory = category.name === ESSENTIAL_CATEGORY_NAME;
-          const { completed, total } = getCompletionCount(category);
-          const sortedItems = sortedItemsByCategory[category.id] || [];
+          const items = category.items ?? [];
+          const unchecked = items.filter((item) => !item.is_checked);
+          const visibleItems = showUncheckedOnly ? unchecked : items;
 
           return (
             <ChecklistGroup
               key={category.id}
               name={category.name}
-              icon={IconComponent}
-              completed={completed}
-              total={total}
-              isExpanded={isExpanded}
+              icon={CATEGORY_ICONS[category.icon_key || category.name] ?? Package}
+              completed={items.length - unchecked.length}
+              total={items.length}
+              isExpanded={expandedCategories[category.id] ?? true}
               onToggleExpand={() => toggleCategory(category.id)}
               onEdit={() => handleItemClick(category.name)}
-              isEmpty={sortedItems.length === 0}
+              isEmpty={visibleItems.length === 0}
               emptyText={
-                showUncheckedOnly && total > 0
+                showUncheckedOnly && items.length > 0
                   ? "모든 항목을 체크했습니다"
                   : "아이템이 없습니다"
               }
             >
-              {sortedItems.map(({ item, index }) => {
+              {visibleItems.map((item) => {
                 const checked = item.is_checked || false;
                 // 상세 화면과 같은 판정 — DB 값만 보면 보조배터리(위탁 금지) 경고가 빠진다
                 const { cabinPolicy } = resolveBaggagePolicy(item, countryCode);
 
                 return (
                   <ChecklistRow
-                    key={item.id || index}
+                    key={item.id}
                     name={item.name}
                     checked={checked}
                     onToggle={() => {

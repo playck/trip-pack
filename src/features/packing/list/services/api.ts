@@ -66,6 +66,10 @@ export const updateItemCheckedStatus = async (
   }
 };
 
+// 맨 끝에 붙일 때의 순서 번호
+const nextOrder = (items: { display_order: number | null }[]) =>
+  Math.max(0, ...items.map((item) => item.display_order ?? 0)) + 1;
+
 // 새로운 체크리스트 아이템을 한 번에 추가하는 API. 한 요청이라 일부만 저장되는 일은 없다
 export const createChecklistItems = async ({
   categoryId,
@@ -89,7 +93,7 @@ export const createChecklistItems = async ({
     );
   }
 
-  const lastOrder = Math.max(0, ...existing.map((e) => e.display_order ?? 0));
+  const startOrder = nextOrder(existing);
   const { error } = await supabase.from("checklist_items").insert(
     items.map((item, idx) => ({
       category_id: categoryId,
@@ -99,7 +103,7 @@ export const createChecklistItems = async ({
       is_checked: false,
       cabin_policy: "allowed",
       cabin_notes: null,
-      display_order: lastOrder + 1 + idx,
+      display_order: startOrder + idx,
     })),
   );
 
@@ -208,17 +212,14 @@ export const moveChecklistItems = async ({
     );
   }
 
-  const lastOrder = Math.max(
-    0,
-    ...target.data.map((item) => item.display_order ?? 0),
-  );
+  const startOrder = nextOrder(target.data);
   // 아이템마다 순서가 달라 한 번의 update 로는 못 바꾼다. 이미 있는 id 라 upsert 가 수정으로 동작한다
   const { error } = await supabase.from("checklist_items").upsert(
     movable.map((item, idx) => ({
       id: item.id,
       name: item.name,
       category_id: categoryId,
-      display_order: lastOrder + 1 + idx,
+      display_order: startOrder + idx,
     })),
   );
 
@@ -539,9 +540,8 @@ const processSectionCategories = async (
         skipped.push(name);
         continue;
       }
-      const nextOrder =
-        Math.max(0, ...target.items.map((i) => i.display_order ?? 0)) + 1;
-      if (await insertItems(type, target.id, newItems, nextOrder, userId)) {
+      const startOrder = nextOrder(target.items);
+      if (await insertItems(type, target.id, newItems, startOrder, userId)) {
         mergedItems += newItems.length;
       } else {
         failed.push(name);

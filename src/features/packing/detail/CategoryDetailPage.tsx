@@ -42,10 +42,9 @@ export default function CategoryDetailPage() {
   const { tripId } = useParams({
     from: "/packing/category/$tripId",
   });
-  const search = useSearch({
+  const { category: categoryName = "", add } = useSearch({
     from: "/packing/category/$tripId",
-  });
-  const { category: categoryName = "", add } = search as {
+  }) as {
     category?: string;
     add?: boolean;
   };

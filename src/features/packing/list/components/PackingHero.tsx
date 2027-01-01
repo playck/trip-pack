@@ -10,6 +10,9 @@ import type { ChecklistProgress } from "../utils/progressCalculator";
 /** 가방 그림은 0~10개가 담긴 11장이다 (`public/trip-art/suitcase`) */
 const SUITCASE_STEPS = 10;
 
+/** 오른쪽 위 보기 방식 버튼(`ViewModeToggle`) 자리 */
+const TOGGLE_SPACE = "112px";
+
 /** 칸이 이보다 많으면 한 칸이 너무 얇아져 막대 하나로 그린다 */
 const MAX_PIPS = 40;
 
@@ -31,11 +34,13 @@ function PlainPackingHero({
     return (
       <Box px={2} pt={2} pb={3}>
         <Text
+          pr={TOGGLE_SPACE}
           fontSize="28px"
           fontWeight="bold"
           lineHeight="1.3"
           color="gray.900"
           whiteSpace="pre-line"
+          wordBreak="keep-all"
         >
           {showNumber ? `짐 ${left}개만 더\n챙기면 돼요` : title}
         </Text>
@@ -71,7 +76,14 @@ function PlainPackingHero({
               </Text>
             </Box>
           ) : (
-            <Text fontSize="30px" fontWeight="bold" color="gray.900">
+            <Text
+              pr={totalItems > 0 ? 0 : TOGGLE_SPACE}
+              fontSize="30px"
+              fontWeight="bold"
+              lineHeight="1.3"
+              wordBreak="keep-all"
+              color="gray.900"
+            >
               {title}
             </Text>
           )}
@@ -100,6 +112,8 @@ function PlainPackingHero({
             </Text>
           )}
           <Text
+            pr={totalItems > 0 ? 0 : TOGGLE_SPACE}
+            wordBreak="keep-all"
             fontSize={showNumber ? "54px" : "28px"}
             fontWeight="800"
             lineHeight="1.1"
@@ -180,7 +194,9 @@ export default function PackingHero({ progress }: { progress: ChecklistProgress 
         color="white"
       >
         <Text
+          pr={TOGGLE_SPACE}
           fontSize="3xl"
+          wordBreak="keep-all"
           lineHeight="1.2"
           fontFamily="var(--tp-title-font, inherit)"
         >
@@ -196,7 +212,7 @@ export default function PackingHero({ progress }: { progress: ChecklistProgress 
   }
 
   return (
-    <Flex align="center" gap={5} px={2} py={4}>
+    <Flex align="center" gap={5} px={2} pt={8} pb={4}>
       <ProgressCircle.Root
         value={progressPercentage}
         colorPalette={colors.primary.palette}

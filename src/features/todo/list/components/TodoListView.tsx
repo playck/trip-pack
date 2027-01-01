@@ -1,7 +1,5 @@
-import { useMemo } from "react";
 import { VStack, Text } from "@chakra-ui/react";
 import { useNavigate } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
 import { Package } from "lucide-react";
 
 import ChecklistGroup from "@/shared/components/checklist/ChecklistGroup";
@@ -41,62 +39,32 @@ export default function TodoListView({
     });
   };
 
-  const sortedItemsByCategory = useMemo(() => {
-    const result: Record<
-      string,
-      { item: TodoCategoryWithItems["items"][0]; index: number }[]
-    > = {};
-
-    categories.forEach((category) => {
-      if (!category.items || category.items.length === 0) {
-        result[category.id] = [];
-        return;
-      }
-
-      let items = [...category.items];
-
-      if (showOnlyMine && currentMemberId) {
-        items = items.filter(
-          (item) =>
-            item.assignees.length === 0 ||
-            item.assignees.some((a) => a.member_id === currentMemberId)
-        );
-      }
-
-      if (showUncheckedOnly) {
-        items = items.filter((item) => !item.is_checked);
-      }
-
-      result[category.id] = items.map((item, index) => ({ item, index }));
-    });
-
-    return result;
-  }, [categories, showUncheckedOnly, showOnlyMine, currentMemberId]);
-
   return (
     <VStack gap={4} align="stretch" w="full">
       {categories.map((category) => {
-        const IconComponent = (
-          category.icon_key
-            ? CATEGORY_ICONS[category.icon_key] || Package
-            : Package
-        ) as LucideIcon;
-        const isExpanded = expandedCategories[category.id] ?? true;
-        const completed = category.items.filter((i) => i.is_checked).length;
         const total = category.items.length;
-        const sortedItems = sortedItemsByCategory[category.id] ?? [];
+        const unchecked = category.items.filter((i) => !i.is_checked);
+        const visibleItems = (
+          showUncheckedOnly ? unchecked : category.items
+        ).filter(
+          ({ assignees }) =>
+            !showOnlyMine ||
+            !currentMemberId ||
+            assignees.length === 0 ||
+            assignees.some((a) => a.member_id === currentMemberId),
+        );
 
         return (
           <ChecklistGroup
             key={category.id}
             name={category.name}
-            icon={IconComponent}
-            completed={completed}
+            icon={CATEGORY_ICONS[category.icon_key ?? ""] ?? Package}
+            completed={total - unchecked.length}
             total={total}
-            isExpanded={isExpanded}
+            isExpanded={expandedCategories[category.id] ?? true}
             onToggleExpand={() => toggleCategory(category.id)}
             onEdit={() => handleCategoryClick(category.id)}
-            isEmpty={sortedItems.length === 0}
+            isEmpty={visibleItems.length === 0}
             emptyText={
               showOnlyMine
                 ? "나에게 할당된 할일이 없습니다"
@@ -105,43 +73,43 @@ export default function TodoListView({
                   : "아이템이 없습니다"
             }
           >
-            {sortedItems.map(({ item, index }) => {
-                const checked = item.is_checked ?? false;
-                const assigneeNames = item.assignees
-                  .map((a) => a.username)
-                  .filter(Boolean) as string[];
-                const dueDateLabel = formatDueDateLabel(item.due_date);
-                const dueDateColor = getDueDateColor(item.due_date, checked);
+            {visibleItems.map((item) => {
+              const checked = item.is_checked ?? false;
+              const assigneeNames = item.assignees
+                .map((a) => a.username)
+                .filter(Boolean) as string[];
+              const dueDateLabel = formatDueDateLabel(item.due_date);
+              const dueDateColor = getDueDateColor(item.due_date, checked);
 
-                return (
-                  <ChecklistRow
-                    key={item.id || index}
-                    name={item.name}
-                    checked={checked}
-                    onToggle={() => {
-                      if (item.id) onToggleItem?.(item.id, !checked);
-                    }}
-                    below={
-                      assigneeNames.length > 0 ? (
-                        <Text fontSize="sm" color="gray.600">
-                          담당 {assigneeNames.join(", ")}
-                        </Text>
-                      ) : undefined
-                    }
-                  >
-                    {dueDateLabel ? (
-                      <Text
-                        fontSize="sm"
-                        color={dueDateColor}
-                        flexShrink={0}
-                        fontWeight="medium"
-                      >
-                        {dueDateLabel}
+              return (
+                <ChecklistRow
+                  key={item.id}
+                  name={item.name}
+                  checked={checked}
+                  onToggle={() => {
+                    if (item.id) onToggleItem?.(item.id, !checked);
+                  }}
+                  below={
+                    assigneeNames.length > 0 ? (
+                      <Text fontSize="sm" color="gray.600">
+                        담당 {assigneeNames.join(", ")}
                       </Text>
-                    ) : null}
-                  </ChecklistRow>
-                );
-              })}
+                    ) : undefined
+                  }
+                >
+                  {dueDateLabel ? (
+                    <Text
+                      fontSize="sm"
+                      color={dueDateColor}
+                      flexShrink={0}
+                      fontWeight="medium"
+                    >
+                      {dueDateLabel}
+                    </Text>
+                  ) : null}
+                </ChecklistRow>
+              );
+            })}
           </ChecklistGroup>
         );
       })}

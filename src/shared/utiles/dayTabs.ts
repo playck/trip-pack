@@ -1,8 +1,7 @@
 import dayjs from "dayjs";
 
 import type { DayTab } from "@/shared/components/DayTabs";
-
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+import { WEEKDAYS } from "@/shared/utiles/date";
 
 /** 맨 앞 "전체"와 여행 날짜들. 달이 바뀌는 날은 "1/1"처럼 달을 붙인다. */
 export function buildDayTabs(

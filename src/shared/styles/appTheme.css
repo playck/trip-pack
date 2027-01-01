@@ -26,13 +26,40 @@
   --tp-link-fg: var(--chakra-colors-teal-fg);
 }
 
-[data-app-theme="art"] {
+/* `basic` 이 아닌 테마가 함께 쓰는 값. 테마마다 다른 것만 아래에서 바꾼다 */
+[data-app-theme]:where(:not([data-app-theme="basic"])) {
   /* 버튼·입력칸 모서리 */
   --chakra-radii-l1: 8px;
   --chakra-radii-l2: 12px;
   --chakra-radii-l3: 16px;
+  --tp-check-radius: 999px;
+  --tp-check-radius-sm: 999px;
 
-  --tp-card-bg: #ffffff;
+  /* constants/colors.ts 의 hexColors.teal 이 읽는 값 */
+  --tp-teal-50: var(--chakra-colors-teal-50);
+  --tp-teal-100: var(--chakra-colors-teal-100);
+  --tp-teal-200: var(--chakra-colors-teal-200);
+  --tp-teal-300: var(--chakra-colors-teal-300);
+  --tp-teal-400: var(--chakra-colors-teal-400);
+  --tp-teal-500: var(--chakra-colors-teal-500);
+  --tp-teal-600: var(--chakra-colors-teal-600);
+  --tp-teal-700: var(--chakra-colors-teal-700);
+  --tp-teal-800: var(--chakra-colors-teal-800);
+  --tp-teal-900: var(--chakra-colors-teal-900);
+}
+
+/* 바탕색 위에 흰 카드를 놓는 테마. 화면에 붙어 있는 머리글이 바탕과 이어지게 한다 */
+html:is([data-app-theme="art"], [data-app-theme="card"], [data-app-theme="widget"]) {
+  --chakra-colors-bg: var(--tp-page-bg);
+  --tp-page-tile: #ffffff;
+  --tp-page-tile-icon: var(--chakra-colors-gray-100);
+  --tp-header-line: transparent;
+  --tp-field-bg: #ffffff;
+}
+
+[data-app-theme="art"] {
+  --tp-page-bg: #f8ead0;
+
   --tp-card-radius: 18px;
 
   --chakra-colors-teal-50: #e9f4f1;
@@ -61,22 +88,8 @@
   --chakra-colors-gray-800: #263336;
   --chakra-colors-gray-900: #1e2b2e;
 
-  /* constants/colors.ts 의 hexColors.teal 이 읽는 값 */
-  --tp-teal-50: #e9f4f1;
-  --tp-teal-100: #d2e9e4;
-  --tp-teal-200: #a9d4cc;
-  --tp-teal-300: #74b5ac;
-  --tp-teal-400: #3f938b;
-  --tp-teal-500: #1f7a74;
-  --tp-teal-600: #13605e;
-  --tp-teal-700: #0f4d4c;
-  --tp-teal-800: #0e4142;
-  --tp-teal-900: #0b3334;
-
   --tp-title-font: "Black Han Sans", sans-serif;
   --tp-title-weight: 400;
-  --tp-check-radius: 999px;
-  --tp-check-radius-sm: 999px;
   --tp-card-line: transparent;
   --tp-op-bg: #4c5759;
   --tp-op-active-bg: #1e2b2e;
@@ -88,17 +101,6 @@
   --tp-link-fg: #0f4d4c;
 }
 
-/* 다크 모드 배경은 Chakra 값을 그대로 쓴다 */
-html.light[data-app-theme="art"] {
-  --chakra-colors-bg: #f8ead0;
-  /* 화면에 붙어 있는 머리글이 배경과 이어지게 한다 */
-  --tp-page-bg: #f8ead0;
-  --tp-page-tile: #ffffff;
-  --tp-page-tile-icon: #f7ecd9;
-  --tp-header-line: transparent;
-  --tp-field-bg: #ffffff;
-}
-
 /* 다른 테마를 쓰는 중에도 기본 테마 미리보기는 기본 값으로 보이게, 미리보기가 쓰는 값만 되돌린다 */
 [data-app-theme] [data-app-theme="basic"] {
   --chakra-colors-teal-100: #ccfbf1;
@@ -107,6 +109,7 @@ html.light[data-app-theme="art"] {
   --chakra-colors-gray-200: #e4e4e7;
   --chakra-colors-gray-600: #52525b;
   --chakra-colors-gray-700: #3f3f46;
+  --tp-page-bg: #ffffff;
   --tp-title-font: initial;
   --tp-title-weight: initial;
 }
@@ -119,10 +122,7 @@ html:is([data-app-theme="card"], [data-app-theme="mono"], [data-app-theme="widge
 }
 
 [data-app-theme="card"] {
-  /* 버튼·입력칸 모서리 */
-  --chakra-radii-l1: 8px;
-  --chakra-radii-l2: 12px;
-  --chakra-radii-l3: 16px;
+  --tp-page-bg: #f2f4f6;
 
   --tp-card-line: transparent;
   --tp-card-radius: 20px;
@@ -143,16 +143,6 @@ html:is([data-app-theme="card"], [data-app-theme="mono"], [data-app-theme="widge
   --chakra-colors-teal-800: #05564b;
   --chakra-colors-teal-900: #04443b;
   --chakra-colors-teal-950: #04443b;
-  --tp-teal-50: #e6f6f3;
-  --tp-teal-100: #cdebe6;
-  --tp-teal-200: #a0d8cf;
-  --tp-teal-300: #6abfb2;
-  --tp-teal-400: #33a493;
-  --tp-teal-500: #0b8f7c;
-  --tp-teal-600: #08806f;
-  --tp-teal-700: #066b5d;
-  --tp-teal-800: #05564b;
-  --tp-teal-900: #04443b;
 
   --chakra-colors-gray-50: #f7f8fa;
   --chakra-colors-gray-100: #f2f4f6;
@@ -164,25 +154,9 @@ html:is([data-app-theme="card"], [data-app-theme="mono"], [data-app-theme="widge
   --chakra-colors-gray-700: #4e5968;
   --chakra-colors-gray-800: #333d4b;
   --chakra-colors-gray-900: #191f28;
-
-  --tp-check-radius: 999px;
-  --tp-check-radius-sm: 999px;
-}
-html.light[data-app-theme="card"] {
-  --chakra-colors-bg: #f2f4f6;
-  --tp-page-bg: #f2f4f6;
-  --tp-page-tile: #ffffff;
-  --tp-page-tile-icon: #f2f4f6;
-  --tp-header-line: transparent;
-  --tp-field-bg: #ffffff;
 }
 
 [data-app-theme="mono"] {
-  /* 버튼·입력칸 모서리 */
-  --chakra-radii-l1: 8px;
-  --chakra-radii-l2: 12px;
-  --chakra-radii-l3: 16px;
-
   --tp-button-radius: 999px;
   --tp-link-bg: #ebebeb;
   --tp-pick-bg: #111111;
@@ -201,16 +175,6 @@ html.light[data-app-theme="card"] {
   --chakra-colors-teal-800: #0a0a0a;
   --chakra-colors-teal-900: #000000;
   --chakra-colors-teal-950: #000000;
-  --tp-teal-50: #f5f5f5;
-  --tp-teal-100: #ebebeb;
-  --tp-teal-200: #d6d6d6;
-  --tp-teal-300: #a3a3a3;
-  --tp-teal-400: #6b6b6b;
-  --tp-teal-500: #333333;
-  --tp-teal-600: #111111;
-  --tp-teal-700: #111111;
-  --tp-teal-800: #0a0a0a;
-  --tp-teal-900: #000000;
 
   --chakra-colors-gray-50: #f7f7f7;
   --chakra-colors-gray-100: #f0f0f0;
@@ -222,14 +186,10 @@ html.light[data-app-theme="card"] {
   --chakra-colors-gray-700: #444444;
   --chakra-colors-gray-800: #1f1f1f;
   --chakra-colors-gray-900: #111111;
-
-  --tp-check-radius: 999px;
-  --tp-check-radius-sm: 999px;
 }
 
 [data-app-theme="widget"] {
-  /* 버튼·입력칸 모서리 */
-  --chakra-radii-l1: 8px;
+  --tp-page-bg: #e4e8e3;
   --chakra-radii-l2: 14px;
   --chakra-radii-l3: 18px;
 
@@ -253,16 +213,6 @@ html.light[data-app-theme="card"] {
   --chakra-colors-teal-800: #14211d;
   --chakra-colors-teal-900: #0d1613;
   --chakra-colors-teal-950: #0d1613;
-  --tp-teal-50: #ecf9cc;
-  --tp-teal-100: #d9f694;
-  --tp-teal-200: #c9f26b;
-  --tp-teal-300: #8fcf5a;
-  --tp-teal-400: #3fae7f;
-  --tp-teal-500: #14211d;
-  --tp-teal-600: #14211d;
-  --tp-teal-700: #1b4a3b;
-  --tp-teal-800: #14211d;
-  --tp-teal-900: #0d1613;
 
   --chakra-colors-gray-50: #f4f6f3;
   --chakra-colors-gray-100: #edf0ec;
@@ -276,6 +226,7 @@ html.light[data-app-theme="card"] {
   --chakra-colors-gray-900: #14211d;
 
   --tp-check-radius: 10px;
+  --tp-check-radius-sm: 6px;
   --tp-op-bg: #39433d;
   --tp-op-active-bg: #14211d;
   --tp-now-bg: #c9f26b;
@@ -284,14 +235,6 @@ html.light[data-app-theme="card"] {
   --tp-add-fg: #ffffff;
   --tp-link-bg: #ffffff;
   --tp-link-fg: #14211d;
-}
-html.light[data-app-theme="widget"] {
-  --chakra-colors-bg: #e4e8e3;
-  --tp-page-bg: #e4e8e3;
-  --tp-page-tile: #ffffff;
-  --tp-page-tile-icon: #edf0ec;
-  --tp-header-line: transparent;
-  --tp-field-bg: #ffffff;
 }
 
 /* 위젯 테마의 진한 판. 안에 놓인 글자와 버튼은 고치지 않고 색만 뒤집는다 */

@@ -32,10 +32,14 @@ import RouteSuggestion from "./RouteSuggestion";
 import FlightActionSheet from "../modals/FlightActionSheet";
 import { getParkingAirport } from "@/features/airport-parking/utils";
 
+const FLIGHT_BUTTONS = [
+  { type: "departure", icon: Plane, label: "출발 항공편 등록하기" },
+  { type: "return", icon: PlaneLanding, label: "리턴 항공편 등록하기" },
+] as const;
+
 interface DayScheduleCardProps {
   tripId: string;
   dayNumber: number;
-  date: string;
   formattedDate: string;
   isToday?: boolean;
   /** 하루만 보는 중. 여러 날이 이어지면 추가 버튼을 옅게 해 날짜와 장소가 먼저 보이게 한다 */
@@ -160,8 +164,10 @@ export default function DayScheduleCard({
     return false;
   };
 
-  const canAddDeparture = isFirstDay && !departureFlight;
-  const canAddReturn = isLastDay && !returnFlight;
+  const canAddFlight = {
+    departure: isFirstDay && !departureFlight,
+    return: isLastDay && !returnFlight,
+  };
 
   const handleOpenAddFlight = (type: "departure" | "return") => {
     setEditFlight(undefined);
@@ -218,43 +224,29 @@ export default function DayScheduleCard({
 
         <Box>
           {/* 항공편 등록 버튼 */}
-          {(canAddDeparture || canAddReturn) && (
+          {(canAddFlight.departure || canAddFlight.return) && (
             <Box mb={2.5} display="flex" flexDirection="column" gap={2}>
-              {canAddDeparture && (
-                <Button
-                  w="full"
-                  h="44px"
-                  variant="outline"
-                  borderColor={borderColors.emphasized}
-                  borderWidth="1px"
-                  borderRadius="xl"
-                  bg="white"
-                  borderStyle="dashed"
-                  onClick={() => handleOpenAddFlight("departure")}
-                >
-                  <Plane size={14} color={hexColors.teal[500]} />
-                  <Text ml={1} fontSize="sm">
-                    출발 항공편 등록하기
-                  </Text>
-                </Button>
-              )}
-              {canAddReturn && (
-                <Button
-                  w="full"
-                  h="44px"
-                  variant="outline"
-                  borderColor={borderColors.emphasized}
-                  borderWidth="1px"
-                  borderRadius="xl"
-                  bg="white"
-                  borderStyle="dashed"
-                  onClick={() => handleOpenAddFlight("return")}
-                >
-                  <PlaneLanding size={14} color={hexColors.teal[500]} />
-                  <Text ml={1} fontSize="sm">
-                    리턴 항공편 등록하기
-                  </Text>
-                </Button>
+              {FLIGHT_BUTTONS.map(
+                ({ type, icon: Icon, label }) =>
+                  canAddFlight[type] && (
+                    <Button
+                      key={type}
+                      w="full"
+                      h="44px"
+                      variant="outline"
+                      borderColor={borderColors.emphasized}
+                      borderWidth="1px"
+                      borderRadius="xl"
+                      bg="white"
+                      borderStyle="dashed"
+                      onClick={() => handleOpenAddFlight(type)}
+                    >
+                      <Icon size={14} color={hexColors.teal[500]} />
+                      <Text ml={1} fontSize="sm">
+                        {label}
+                      </Text>
+                    </Button>
+                  ),
               )}
             </Box>
           )}

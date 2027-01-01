@@ -4,9 +4,9 @@ import dayjs from "dayjs";
 
 import type { TravelDates } from "@/shared/components/Calendar";
 import { TRIP_INFO_HEADER_HEIGHT } from "@/shared/constants/layout";
+import { WEEKDAYS } from "@/shared/utiles/date";
 import { isKoreanHoliday } from "@/shared/utiles/holiday";
 
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 const FIRST_MONTHS = 6;
 const MORE_MONTHS = 6;
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useMemo, useCallback } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Box, Flex, Text } from "@chakra-ui/react";
 import { useAtom } from "jotai";
@@ -58,38 +58,30 @@ export default function LastStep() {
     return () => clearInterval(timer);
   }, []);
 
-  const handleSuccess = useCallback(
-    (_: unknown, tripId: string) => {
-      setStatus("done");
+  const handleSuccess = (_: unknown, tripId: string) => {
+    setStatus("done");
 
-      const tripTitle = packingCreateState.region?.name ?? "";
-      const startDate = packingCreateState.dates.startDate;
+    const tripTitle = completePackingState.tripTitle;
+    const startDate = packingCreateState.dates.startDate;
 
-      if (startDate) {
-        scheduleTripNotification({
-          tripId,
-          tripTitle,
-          // toISOString()은 UTC라 KST 로컬 자정이 전날로 바뀐다 — DB 저장(tripAdapter)과 같은 로컬 포맷 사용
-          startDate: dayjs(startDate).format("YYYY-MM-DD"),
-        });
-      }
+    if (startDate) {
+      scheduleTripNotification({
+        tripId,
+        tripTitle,
+        // toISOString()은 UTC라 KST 로컬 자정이 전날로 바뀐다 — DB 저장(tripAdapter)과 같은 로컬 포맷 사용
+        startDate: dayjs(startDate).format("YYYY-MM-DD"),
+      });
+    }
 
-      setTimeout(() => {
-        setPackingCreateState(INITIAL_PACKING_CREATE_STATE);
-        navigate({
-          to: "/packing/list/$tripId",
-          params: { tripId },
-          search: { tripTitle },
-        });
-      }, 1500);
-    },
-    [
-      setPackingCreateState,
-      navigate,
-      packingCreateState.region?.name,
-      packingCreateState.dates.startDate,
-    ],
-  );
+    setTimeout(() => {
+      setPackingCreateState(INITIAL_PACKING_CREATE_STATE);
+      navigate({
+        to: "/packing/list/$tripId",
+        params: { tripId },
+        search: { tripTitle },
+      });
+    }, 1500);
+  };
 
   const { mutate: createTripMutation } = useCreateTrip({
     packingCreateState: completePackingState,

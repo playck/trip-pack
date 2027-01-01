@@ -17,11 +17,17 @@ import { BAGGAGE_POLICY_BY_AIR } from "@/shared/data/baggagePolicyByAir";
 interface AirlineBaggagePolicySheetProps {
   isOpen: boolean;
   onClose: () => void;
+  /** 이 여행에 등록한 항공편의 규정. 맨 위에 펼쳐서 보여준다 */
+  tripPolicies?: typeof BAGGAGE_POLICY_BY_AIR;
 }
+
+const TRIP_GROUP = "내 항공편";
+const NO_POLICIES: typeof BAGGAGE_POLICY_BY_AIR = [];
 
 export default function AirlineBaggagePolicySheet({
   isOpen,
   onClose,
+  tripPolicies = NO_POLICIES,
 }: AirlineBaggagePolicySheetProps) {
   const [search, setSearch] = useState("");
   const [keyword, setKeyword] = useState("");
@@ -41,13 +47,16 @@ export default function AirlineBaggagePolicySheet({
 
   const grouped = useMemo(() => {
     const map = new Map<string, typeof filtered>();
+    if (!keyword.trim() && tripPolicies.length > 0) {
+      map.set(TRIP_GROUP, tripPolicies);
+    }
     for (const airline of filtered) {
       const list = map.get(airline.country) ?? [];
       list.push(airline);
       map.set(airline.country, list);
     }
     return map;
-  }, [filtered]);
+  }, [filtered, keyword, tripPolicies]);
 
   const handleToggle = (id: number) => {
     setExpandedId((prev) => (prev === id ? null : id));
@@ -119,7 +128,8 @@ export default function AirlineBaggagePolicySheet({
 
                 <VStack align="stretch" gap={2}>
                   {airlines.map((airline) => {
-                    const isExpanded = expandedId === airline.id;
+                    const isMine = country === TRIP_GROUP;
+                    const isExpanded = isMine || expandedId === airline.id;
 
                     return (
                       <Box
@@ -146,13 +156,15 @@ export default function AirlineBaggagePolicySheet({
                               {airline.airline}
                             </Text>
                           </HStack>
-                          <Box color="gray.400">
-                            {isExpanded ? (
-                              <ChevronDown size={16} />
-                            ) : (
-                              <ChevronRight size={16} />
-                            )}
-                          </Box>
+                          {!isMine && (
+                            <Box color="gray.400">
+                              {isExpanded ? (
+                                <ChevronDown size={16} />
+                              ) : (
+                                <ChevronRight size={16} />
+                              )}
+                            </Box>
+                          )}
                         </HStack>
 
                         {isExpanded && (
@@ -169,16 +181,16 @@ export default function AirlineBaggagePolicySheet({
                               <Box color="cyan.500">
                                 <Briefcase size={15} />
                               </Box>
-                              <Text fontSize="xs" color="gray.600">
-                                기내: {airline.cabinBaggage}
+                              <Text fontSize="sm" color="gray.800" wordBreak="keep-all">
+                                기내 {airline.cabinBaggage}
                               </Text>
                             </HStack>
                             <HStack gap={2}>
                               <Box color="purple.500">
                                 <Luggage size={15} />
                               </Box>
-                              <Text fontSize="xs" color="gray.600">
-                                위탁: {airline.checkedBaggage}
+                              <Text fontSize="sm" color="gray.800" wordBreak="keep-all">
+                                위탁 {airline.checkedBaggage}
                               </Text>
                             </HStack>
                           </VStack>

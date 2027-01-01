@@ -1,8 +1,10 @@
 import { useImperativeHandle } from "react";
 import type { Ref } from "react";
 import { useDisclosure } from "@chakra-ui/react";
+import { useNavigate } from "@tanstack/react-router";
 
 import { AddCategorySheet } from "@/shared/components";
+import CategoryGrid from "@/shared/components/checklist/CategoryGrid";
 import ShoppingListView from "@/features/shopping/list/components/ShoppingListView";
 import {
   useShoppingChecklist,
@@ -20,6 +22,8 @@ interface ShoppingSectionProps {
   tripId: string;
   /** 이 분류만 보여준다. `null` 이면 쇼핑을 숨기고, "all" 이면 전부 */
   visibleCategoryId: string | null;
+  /** 카테고리 그리드로 본다. 아니면 리스트 */
+  isGrid: boolean;
   showUncheckedOnly: boolean;
   categorySheet: { isOpen: boolean; onOpen: () => void; onClose: () => void };
 }
@@ -28,9 +32,11 @@ export default function ShoppingSection({
   ref,
   tripId,
   visibleCategoryId,
+  isGrid,
   showUncheckedOnly,
   categorySheet,
 }: ShoppingSectionProps) {
+  const navigate = useNavigate();
   const { categories } = useShoppingChecklist(tripId);
   const listControls = useShoppingListViewControls(categories);
   const updateItemStatus = useUpdateShoppingItemChecked(tripId);
@@ -47,7 +53,20 @@ export default function ShoppingSection({
 
   return (
     <>
-      {visibleCategories.length > 0 && (
+      {visibleCategories.length > 0 && isGrid && (
+        <CategoryGrid
+          title="쇼핑"
+          categories={visibleCategories}
+          onOpen={({ id }) =>
+            navigate({
+              to: "/shopping/category/$tripId",
+              params: { tripId },
+              search: { categoryId: id },
+            })
+          }
+        />
+      )}
+      {visibleCategories.length > 0 && !isGrid && (
         <ShoppingListView
           categories={visibleCategories}
           tripId={tripId}

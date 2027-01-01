@@ -26,16 +26,11 @@ export default function ExpenseDaySection({
     .filter((e) => !e.isPersonal)
     .reduce((sum, item) => sum + item.amount, 0);
   const showLocalCurrency = useAtomValue(showLocalCurrencyAtom);
-  const { targetCurrency, currencySymbol, isForeignCurrency, exchangeRate } =
-    useTripCurrency(tripId);
-
-  const { full: totalText } = formatAmount(totalAmount, {
+  const currency = useTripCurrency(tripId);
+  const totalText = formatAmount(totalAmount, {
+    ...currency,
     showLocalCurrency,
-    isForeignCurrency,
-    exchangeRate,
-    targetCurrency,
-    currencySymbol,
-  });
+  }).full;
 
   return (
     <VStack align="stretch" gap={2}>
