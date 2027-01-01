@@ -1,17 +1,12 @@
 import { Box, Text, VStack, Flex, Badge, IconButton } from "@chakra-ui/react";
-import dayjs from "dayjs";
 import { CalendarDays, DollarSign } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
-import { getTripBackgroundImage } from "@/shared/utiles/tripImage";
+import { useTripBackground } from "@/shared/hooks/useTripBackground";
 import { colorCombinations, colors } from "@/shared/constants/colors";
-import {
-  getEntryDeclaration,
-  isDeclarationWindowOpen,
-} from "@/shared/data/entryDeclarations";
 import { formatTripDateRange } from "@/shared/utiles/date";
-import { isDeclarationCheckedInCache } from "@/features/packing/list/utils/declarationStatus";
+import { useDeclarationNotice } from "../hooks/useDeclarationNotice";
+import { getTripStatus } from "../utils/tripStatus";
 import type { Trip } from "../types";
 
 interface TripCardProps {
@@ -21,54 +16,16 @@ interface TripCardProps {
 
 export default function TripCard({ trip, onClick }: TripCardProps) {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
-  const backgroundImage = getTripBackgroundImage({
+  const background = useTripBackground({
     id: trip.id,
     regionName: trip.region_name,
     countryCode: trip.country_code,
     imageUrl: trip.image_url,
   });
 
-  const getTripStatus = (
-    startDate: string,
-    endDate: string | null,
-  ): string | null => {
-    const today = dayjs().startOf("day");
-    const tripStartDate = dayjs(startDate);
-    const tripEndDate = endDate ? dayjs(endDate) : tripStartDate;
-
-    const isTripInProgress =
-      !today.isBefore(tripStartDate) && !today.isAfter(tripEndDate);
-
-    if (isTripInProgress) {
-      return "여행중";
-    }
-
-    const isTripEnded = today.isAfter(tripEndDate);
-    if (isTripEnded) {
-      return "여행종료";
-    }
-
-    const diffDays = tripStartDate.diff(today, "day");
-    return `D-${diffDays}`;
-  };
-
-  const tripStatus = getTripStatus(trip.start_date, trip.end_date);
-
-  // 전자 입국신고 작성 창이 열린 기간에만 배지 노출.
-  // 추가 쿼리 없이 날짜·국가 + 이미 캐시된 체크리스트만 읽는다 — 캐시가 없으면
-  // 체크 여부를 모르니 배지를 보여주는 쪽(과경고)으로 동작한다.
-  const declaration = getEntryDeclaration(trip.country_code);
-  const today = dayjs().startOf("day");
-  const daysUntilTrip = dayjs(trip.start_date).startOf("day").diff(today, "day");
-  const daysUntilTripEnd = dayjs(trip.end_date || trip.start_date)
-    .startOf("day")
-    .diff(today, "day");
-  const showDeclarationBadge =
-    !!declaration &&
-    isDeclarationWindowOpen(declaration, daysUntilTrip, daysUntilTripEnd) &&
-    !isDeclarationCheckedInCache(queryClient, trip.id);
+  const { phase, label: tripStatus } = getTripStatus(trip);
+  const declarationNotice = useDeclarationNotice(trip);
 
   const handleScheduleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -101,7 +58,7 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
         left={0}
         right={0}
         bottom={0}
-        bgImage={`url(${backgroundImage})`}
+        bgImage={`url(${background.image})`}
         bgSize="cover"
         backgroundPosition="center"
         borderRadius="xl"
@@ -113,7 +70,7 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
         left={0}
         right={0}
         bottom={0}
-        bg="linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 100%)"
+        bg={background.overlay}
         borderRadius="xl"
       />
 
@@ -154,9 +111,9 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
           {tripStatus && (
             <Badge
               colorPalette={
-                tripStatus === "여행중"
+                phase === "during"
                   ? "orange"
-                  : tripStatus === "여행종료"
+                  : phase === "after"
                     ? "gray"
                     : colors.primary.palette
               }
@@ -170,7 +127,7 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
               {tripStatus}
             </Badge>
           )}
-          {showDeclarationBadge && declaration && (
+          {declarationNotice && (
             <Badge
               colorPalette="orange"
               variant="solid"
@@ -180,7 +137,7 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
               borderRadius="md"
               fontWeight="bold"
             >
-              {declaration.shortName} 작성 기간
+              {declarationNotice}
             </Badge>
           )}
         </Flex>
@@ -188,7 +145,8 @@ export default function TripCard({ trip, onClick }: TripCardProps) {
         <VStack justify="end" align="start" gap="2px" flex={1}>
           <Text
             fontSize="lg"
-            fontWeight="bold"
+            fontFamily="var(--tp-title-font, inherit)"
+            fontWeight="var(--tp-title-weight, 700)"
             color="white"
             lineClamp={2}
             lineHeight="1.3"

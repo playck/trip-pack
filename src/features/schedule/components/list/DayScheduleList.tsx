@@ -3,17 +3,14 @@ import dayjs from "dayjs";
 import "dayjs/locale/ko";
 
 import { getTripDays, getDayDate } from "@/shared/utiles/date";
-import {
-  HEADER_HEIGHT,
-  TRIP_INFO_HEADER_HEIGHT,
-} from "@/shared/constants/layout";
 import DayScheduleCard from "./DayScheduleCard";
 
 interface DayScheduleListProps {
   tripId: string;
   startDate: string;
   endDate: string;
-  isMapCollapsed?: boolean;
+  /** 이 일차만 보여준다. `null` 이면 전체 */
+  selectedDayNumber: number | null;
   regionName?: string;
   hidePastDayNumber?: number;
   todayDayNumber?: number;
@@ -27,7 +24,7 @@ export default function DayScheduleList({
   tripId,
   startDate,
   endDate,
-  isMapCollapsed = false,
+  selectedDayNumber,
   regionName,
   hidePastDayNumber,
   todayDayNumber,
@@ -36,23 +33,17 @@ export default function DayScheduleList({
 }: DayScheduleListProps) {
   const tripDays = getTripDays(startDate, endDate);
 
-  const mapHeight = isMapCollapsed ? 0 : 200;
-  const mapBottomButtonHeight = 32;
-  const curtainHeight = 3.5; // 가림막 높이 근사값
-  const dayScheduleCardStickyTop =
-    HEADER_HEIGHT +
-    TRIP_INFO_HEADER_HEIGHT +
-    mapHeight +
-    mapBottomButtonHeight +
-    curtainHeight;
-
   if (tripDays <= 0) return null;
 
   return (
-    <VStack align="stretch" gap={3}>
+    <VStack align="stretch" gap={6}>
       {Array.from({ length: tripDays }, (_, index) => {
         const dayNumber = index + 1;
-        if (hidePastDayNumber && dayNumber < hidePastDayNumber) return null;
+        if (selectedDayNumber !== null) {
+          if (dayNumber !== selectedDayNumber) return null;
+        } else if (hidePastDayNumber && dayNumber < hidePastDayNumber) {
+          return null;
+        }
 
         const date = getDayDate(startDate, dayNumber);
         const formattedDate = dayjs(date).locale("ko").format("M월 D일 (ddd)");
@@ -68,10 +59,9 @@ export default function DayScheduleList({
             <DayScheduleCard
               tripId={tripId}
               dayNumber={dayNumber}
-              date={date}
               formattedDate={formattedDate}
               isToday={dayNumber === todayDayNumber}
-              cardStickyTop={dayScheduleCardStickyTop}
+              isOnlyDay={selectedDayNumber !== null}
               onAddSchedule={() => onAddSchedule?.(dayNumber, date)}
               onAddMemo={() => onAddMemo?.(dayNumber, date)}
               startDate={dayNumber === FIRST_DAY ? startDate : undefined}

@@ -64,7 +64,7 @@ export default function ChecklistItemView({
         py={2}
         position="sticky"
         top={`${HEADER_HEIGHT}px`}
-        bg="white"
+        bg="var(--tp-page-bg, white)"
         zIndex={100}
       >
         <Box display="flex" alignItems="center" gap={3}>
@@ -91,8 +91,8 @@ export default function ChecklistItemView({
                 as="button"
                 px={3}
                 py={1.5}
-                bg={isEditMode ? colors.primary.palette : "gray.100"}
-                color={isEditMode ? "white" : "gray.600"}
+                bg={isEditMode ? colors.primary.solid : "var(--tp-page-tile, {colors.gray.200})"}
+                color={isEditMode ? "white" : "gray.700"}
                 fontWeight="medium"
                 fontSize="sm"
                 borderRadius="md"

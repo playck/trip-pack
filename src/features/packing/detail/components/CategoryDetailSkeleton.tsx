@@ -4,12 +4,12 @@ import { HEADER_HEIGHT } from "@/shared/constants/layout";
 
 export default function CategoryDetailSkeleton() {
   return (
-    <Box bg="gray.50" minH="100vh">
+    <Box bg="var(--tp-page-bg, {colors.gray.50})" minH="100vh">
       <Container maxW="6xl" py={0} px={0}>
         <VStack gap={0} align="stretch">
           {/* 헤더 자리 (대충) */}
           <Box
-            bg="white"
+            bg="var(--tp-page-bg, white)"
             borderBottom="1px"
             borderColor="gray.200"
             px={4}

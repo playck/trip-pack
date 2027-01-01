@@ -10,6 +10,7 @@ export interface ScheduleContextValue {
   ) => void;
   onScheduleClick?: (schedule: Schedule) => void;
   onOpenActionSheet?: (schedule: Schedule) => void;
+  onFindWay?: (schedule: Schedule, from?: Schedule) => void;
   scheduleExpenses: Record<string, number>;
 }
 

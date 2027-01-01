@@ -1,106 +1,54 @@
 import { useAtomValue } from "jotai";
-import { Box, Flex, Text, VStack, HStack } from "@chakra-ui/react";
-import { colors } from "@/shared/constants/colors";
+import { Box, Text } from "@chakra-ui/react";
 import ExpenseItem from "./ExpenseItem";
 import type { ExpenseItemData } from "../types";
 import { useTripCurrency } from "../hooks/useTripCurrency";
 import { showLocalCurrencyAtom } from "../store/currencyStore";
-import { formatAmount } from "../utils/helper";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface ExpenseListProps {
   expenses: ExpenseItemData[];
   tripId: string;
   selectedDate?: string;
+  readOnly?: boolean;
 }
 
 export default function ExpenseList({
   expenses,
   tripId,
   selectedDate,
+  readOnly = false,
 }: ExpenseListProps) {
-  const total = expenses
-    .filter((item) => !item.isPersonal)
-    .reduce((sum, item) => sum + item.amount, 0);
   const showLocalCurrency = useAtomValue(showLocalCurrencyAtom);
-  const { targetCurrency, currencySymbol, isForeignCurrency, exchangeRate } =
+  const { currencySymbol, isForeignCurrency, exchangeRate } =
     useTripCurrency(tripId);
 
-  const { value: totalValue, unit: totalUnit } = formatAmount(total, {
-    showLocalCurrency,
-    isForeignCurrency,
-    exchangeRate,
-    targetCurrency,
-    currencySymbol,
-  });
+  if (expenses.length === 0) {
+    return (
+      <Text py={6} textAlign="center" color="gray.600" fontSize="md">
+        아직 적은 경비가 없어요
+      </Text>
+    );
+  }
 
   return (
-    <>
-      {/* 총 비용 - 상단 고정 */}
-      {expenses.length > 0 && (
-        <Box
-          position="sticky"
-          top="105px"
-          zIndex={8}
-          py={1}
-          px={3}
-          bg={`${colors.primary.palette}.50`}
-          borderRadius="lg"
-          borderLeft="4px solid"
-          borderColor={colors.primary.solid}
-        >
-          <Flex justify="space-between" align="center" maxW="6xl" mx="auto">
-            <Text fontSize="lg" fontWeight="bold" color="gray.800">
-              지출 합계
-            </Text>
-            <HStack gap={0.5} align="baseline">
-              <Text
-                fontSize="lg"
-                fontWeight="bold"
-                color={colors.primary.palette}
-              >
-                {totalUnit !== "원" && totalUnit}
-                {totalValue}
-              </Text>
-              <Text
-                fontSize="md"
-                fontWeight="bold"
-                color={colors.primary.palette}
-              >
-                {totalUnit === "원" ? "원" : ""}
-              </Text>
-            </HStack>
-          </Flex>
-        </Box>
-      )}
-
-      {/* 경비 목록 */}
-      <VStack align="stretch" gap={0} mt={2}>
-        {expenses.length === 0 ? (
-          <Box py={1} textAlign="center">
-            <Text color="gray.500" fontSize="sm">
-              경비 내역이 없습니다
-            </Text>
-          </Box>
-        ) : (
-          <Box px={2} pr={0}>
-            {expenses.map((expense, index) => (
-              <ExpenseItem
-                key={expense.id}
-                expense={expense}
-                tripId={tripId}
-                showBorder={index < expenses.length - 1}
-                exchangeInfo={{
-                  showLocalCurrency,
-                  exchangeRate: exchangeRate || 0,
-                  currencySymbol,
-                  isForeignCurrency,
-                }}
-                selectedDate={selectedDate}
-              />
-            ))}
-          </Box>
-        )}
-      </VStack>
-    </>
+    <Box {...cardSurface} pl={3} pr={readOnly ? 3 : 1}>
+      {expenses.map((expense, index) => (
+        <ExpenseItem
+          key={expense.id}
+          expense={expense}
+          tripId={tripId}
+          showBorder={index < expenses.length - 1}
+          exchangeInfo={{
+            showLocalCurrency,
+            exchangeRate,
+            currencySymbol,
+            isForeignCurrency,
+          }}
+          selectedDate={selectedDate}
+          readOnly={readOnly}
+        />
+      ))}
+    </Box>
   );
 }

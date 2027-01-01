@@ -2,6 +2,7 @@ import { Box, HStack, Text, Avatar, VStack, Skeleton } from "@chakra-ui/react";
 import { Crown } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { colors } from "@/shared/constants/colors";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface ProfileCardProps {
   user: User | null;
@@ -40,14 +41,7 @@ export default function ProfileCard({
   const email = user?.email || "";
 
   return (
-    <Box
-      bg="white"
-      p={5}
-      borderRadius="2xl"
-      boxShadow="sm"
-      borderWidth="1px"
-      borderColor="gray.100"
-    >
+    <Box {...cardSurface} p={5}>
       <HStack gap={4}>
         {isLoading ? (
           <Skeleton width="12" height="12" borderRadius="full" />

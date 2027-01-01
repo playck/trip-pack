@@ -1,14 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  VStack,
-  Box,
-  HStack,
-  IconButton,
-  Text,
-  Skeleton,
-  useDisclosure,
-} from "@chakra-ui/react";
+import { VStack, Box, Text, Skeleton, useDisclosure } from "@chakra-ui/react";
 import { useParams } from "@tanstack/react-router";
 import { APIProvider } from "@vis.gl/react-google-maps";
 import {
@@ -23,10 +15,17 @@ import {
 
 import PageLayout from "@/shared/components/layout/PageLayout";
 import PullToRefresh from "@/shared/components/PullToRefresh";
+import DayTabs from "@/shared/components/DayTabs";
+import HeaderIconButton from "@/shared/components/layout/HeaderIconButton";
 import TripInfoHeader from "@/shared/components/layout/TripInfoHeader";
 import { useTripInfo } from "@/shared/service/trip/useTripQuery";
 import { useTripGoneRedirect } from "@/shared/hooks/useTripGoneRedirect";
-import { formatTripDateRange } from "@/shared/utiles/date";
+import {
+  formatTripDateRange,
+  getDayDate,
+  getTripDays,
+} from "@/shared/utiles/date";
+import { buildDayTabs } from "@/shared/utiles/dayTabs";
 import { ConfirmDialog, ScrollToTopButton } from "@/shared/components";
 import { useScrollToTop } from "@/shared/hooks";
 import { TripSettingsPanel } from "@/features/trip-settings";
@@ -44,8 +43,6 @@ import {
 } from "./components";
 import PlaceActionSheet from "./components/modals/PlaceActionSheet";
 import OpenInMapSheet from "./components/modals/OpenInMapSheet";
-import { googleMapsUrl } from "./utils/mapLinks";
-import { openExternalUrl } from "@/shared/utils/nativeMessage";
 import PlaceDetailEditSheet from "./components/modals/PlaceDetailEditSheet";
 import {
   useGeocoding,
@@ -56,11 +53,14 @@ import {
   useShareSchedule,
 } from "./hooks";
 import { useScheduleDetailActions } from "./hooks/useScheduleDetailActions";
+import { useFindWay } from "./hooks/useFindWay";
 import { useScheduleMap } from "./hooks/useScheduleMap";
 import { useHidePastSchedule } from "./hooks/useHidePastSchedule";
 import { useConvertScheduleToWishlist } from "./services/useConvertScheduleToWishlist";
 import { isMemo } from "./utils/scheduleHelpers";
 import { ScheduleProvider } from "./context";
+
+const ALL_DAYS = "all";
 
 function SchedulePageContent() {
   const { tripId } = useParams({ from: "/schedule/$tripId" });
@@ -68,7 +68,6 @@ function SchedulePageContent() {
   useTripGoneRedirect(tripId, tripInfo);
   const settingsDrawer = useDisclosure();
   const moveToWishlistConfirm = useDisclosure();
-  const mapAppSheet = useDisclosure();
   const { data: expenses } = useTripExpenses(tripId);
   const { data: allSchedules } = useTripSchedules(tripId);
   const queryClient = useQueryClient();
@@ -99,6 +98,7 @@ function SchedulePageContent() {
     return parseRegionId(tripInfo?.regionId)?.countryCode;
   }, [tripInfo?.regionId]);
   const isDomestic = countryCode === "KR";
+  const { findWay, mapRoute, closeMapSheet } = useFindWay(isDomestic);
 
   // 일정 추가
   const {
@@ -182,6 +182,7 @@ function SchedulePageContent() {
     hidePast,
     toggleHidePast,
     todayDayNumber,
+    isTraveling,
     showToggle: showHidePastToggle,
   } = useHidePastSchedule(tripId, tripInfo?.startDate, tripInfo?.endDate);
 
@@ -199,7 +200,7 @@ function SchedulePageContent() {
     setIsMapFullScreen,
     handleScheduleClick,
     handleToggleCollapse,
-  } = useScheduleMap(allSchedules, regionCoordinates, todayDayNumber);
+  } = useScheduleMap(allSchedules, regionCoordinates, isTraveling ? todayDayNumber : undefined);
 
   const { showScrollTop, scrollToTop } = useScrollToTop();
 
@@ -213,43 +214,49 @@ function SchedulePageContent() {
   if (!tripInfo) return null;
 
   const headerRightAction = (
-    <HStack gap={0}>
-      <IconButton
-        aria-label="가고 싶은 곳"
-        variant="ghost"
-        size="sm"
+    <>
+      <HeaderIconButton
+        icon={Heart}
+        label="가고 싶은 곳"
         onClick={wishlistSheet.onOpen}
-        color="gray.600"
-      >
-        <Heart size={20} />
-      </IconButton>
-      <IconButton
-        aria-label="일정 공유하기"
-        variant="ghost"
-        size="sm"
+      />
+      <HeaderIconButton
+        icon={Share2}
+        label="일정 공유하기"
         onClick={handleShareSchedule}
-        color="gray.600"
-      >
-        <Share2 size={20} />
-      </IconButton>
-      <IconButton
-        aria-label="여행 설정"
-        variant="ghost"
-        size="sm"
+      />
+      <HeaderIconButton
+        icon={Settings}
+        label="여행 설정"
         onClick={settingsDrawer.onOpen}
-        color="gray.600"
-      >
-        <Settings size={20} />
-      </IconButton>
-    </HStack>
+      />
+    </>
   );
+
+  const dayTabs = buildDayTabs(
+    Array.from(
+      { length: getTripDays(tripInfo.startDate, tripInfo.endDate) },
+      (_, index) => ({
+        value: String(index + 1),
+        date: getDayDate(tripInfo.startDate, index + 1),
+      }),
+    ),
+    getDayDate(tripInfo.startDate, todayDayNumber),
+    ALL_DAYS,
+  );
+  const canHidePast = showHidePastToggle && selectedMapDay === null;
 
   return (
     <PageLayout>
       <ScheduleProvider
         value={{
           onEditMemo: handleEditMemo,
-          onScheduleClick: handleScheduleClick,
+          onFindWay: findWay,
+          onScheduleClick: (schedule) => {
+            handleScheduleClick(schedule);
+            // 지도는 위에 있으므로 옮겨 간 모습이 보이게 올라간다
+            if (!isMapCollapsed) window.scrollTo({ top: 0, behavior: "smooth" });
+          },
           onOpenActionSheet: handleOpenActionSheet,
           scheduleExpenses: scheduleExpenseMap,
         }}
@@ -283,12 +290,17 @@ function SchedulePageContent() {
                   height="200px"
                   markers={scheduleMarkers}
                   routes={routesByDay}
-                  dayFilter={{
-                    availableDays,
-                    selectedDay: selectedMapDay,
-                    dayColorMap,
-                    onSelectDay: setSelectedMapDay,
-                  }}
+                  // 평소에는 아래 날짜 줄로 고르고, 전체화면에서만 지도 위에 띄운다
+                  dayFilter={
+                    isMapFullScreen
+                      ? {
+                          availableDays,
+                          selectedDay: selectedMapDay,
+                          dayColorMap,
+                          onSelectDay: setSelectedMapDay,
+                        }
+                      : undefined
+                  }
                   onFullScreenChange={setIsMapFullScreen}
                 />
               ) : (
@@ -301,20 +313,31 @@ function SchedulePageContent() {
                 onToggle={handleToggleCollapse}
                 hidePast={hidePast}
                 onToggleHidePast={
-                  showHidePastToggle ? toggleHidePast : undefined
+                  canHidePast ? toggleHidePast : undefined
                 }
               />
             )}
           </MapWrapper>
 
           {/* 일정표 — 지도 드래그와 겹치지 않게 목록 영역에서만 당겨서 새로고침 */}
-          <Box mt={3} pb="300px" display={isMapFullScreen ? "none" : "block"}>
+          {!isMapFullScreen && (
+            <DayTabs
+              tabs={dayTabs}
+              selected={
+                selectedMapDay === null ? ALL_DAYS : String(selectedMapDay)
+              }
+              onSelect={(value) =>
+                setSelectedMapDay(value === ALL_DAYS ? null : Number(value))
+              }
+            />
+          )}
+          <Box mt={2} pb="120px" display={isMapFullScreen ? "none" : "block"}>
             <PullToRefresh onRefresh={handleRefresh}>
               <DayScheduleList
                 tripId={tripId}
                 startDate={tripInfo.startDate}
                 endDate={tripInfo.endDate}
-                isMapCollapsed={isMapCollapsed}
+                selectedDayNumber={selectedMapDay}
                 regionName={tripInfo.regionName ?? undefined}
                 hidePastDayNumber={
                   showHidePastToggle && hidePast ? todayDayNumber : undefined
@@ -384,25 +407,15 @@ function SchedulePageContent() {
                 label: "경비 추가하기",
                 onClick: handleOpenExpenseSheet,
               },
-              // 메모는 장소가 아니므로 지도로 열 수 없다
+              // 메모는 장소가 아니므로 지도로 열거나 보관함으로 옮길 수 없다
               ...(isMemo(selectedSchedule)
                 ? []
                 : [
                     {
                       icon: Navigation,
                       label: isDomestic ? "지도 앱에서 열기" : "구글 지도로 길찾기",
-                      onClick: isDomestic
-                        ? mapAppSheet.onOpen
-                        : () =>
-                            openExternalUrl(
-                              googleMapsUrl(selectedSchedule),
-                            ),
+                      onClick: () => findWay(selectedSchedule),
                     },
-                  ]),
-              // 메모는 장소가 아니므로 보관함으로 옮길 수 없다
-              ...(isMemo(selectedSchedule)
-                ? []
-                : [
                     {
                       icon: Heart,
                       label: "가고 싶은 곳으로 옮기기",
@@ -418,12 +431,6 @@ function SchedulePageContent() {
             ]}
           />
 
-          <OpenInMapSheet
-            isOpen={mapAppSheet.open}
-            onClose={mapAppSheet.onClose}
-            place={selectedSchedule}
-          />
-
           <PlaceDetailEditSheet
             isOpen={isEditSheetOpen}
             onClose={handleCloseEditSheet}
@@ -436,6 +443,10 @@ function SchedulePageContent() {
             }
           />
         </>
+      )}
+
+      {mapRoute && (
+        <OpenInMapSheet isOpen onClose={closeMapSheet} {...mapRoute} />
       )}
 
       {/* 일정 삭제 확인 다이얼로그 */}

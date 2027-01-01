@@ -7,6 +7,7 @@ import ProfileCard from "./components/ProfileCard";
 import ActivitySection from "./components/ActivitySection";
 import AccountSection from "./components/AccountSection";
 import NotificationSection from "./components/NotificationSection";
+import ScreenSection from "./components/ScreenSection";
 import MyInfoSection from "./components/MyInfoSection";
 import TravelHelperSection from "./components/travel-helper/TravelHelperSection";
 
@@ -27,6 +28,7 @@ export default function MyPage() {
           <ActivitySection />
           <MyInfoSection />
           <TravelHelperSection />
+          <ScreenSection />
           <NotificationSection />
           <AccountSection isPremium={isPremium} />
         </VStack>

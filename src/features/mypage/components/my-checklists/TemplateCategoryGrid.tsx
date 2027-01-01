@@ -116,7 +116,14 @@ export default function TemplateCategoryGrid({
         </HStack>
       )}
 
-      <Box pb="80px">
+      {/* 바탕색이 있는 테마에서는 회색 칸이 묻혀서 흰 칸으로 바꾼다 */}
+      <Box
+        pb="80px"
+        css={{
+          "--tp-tile-bg": "var(--tp-page-tile, {colors.gray.100})",
+          "--tp-tile-icon-bg": "var(--tp-page-tile-icon, white)",
+        }}
+      >
         <VStack align="stretch" gap={0}>
           {packingCategories.length > 0 && (
             <SelectableCategoryGrid

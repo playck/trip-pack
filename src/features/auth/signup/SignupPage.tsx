@@ -203,7 +203,7 @@ export default function SignupPage() {
 
           <Box position="relative" py={1}>
             <Box borderTop="1px solid" borderColor="gray.200" width="full" />
-            <AbsoluteCenter bg="#F8F9FA" px={4}>
+            <AbsoluteCenter bg="var(--tp-page-bg, white)" px={4}>
               <Text fontSize="xs" color="gray.500" fontWeight="medium">
                 또는 이메일로 가입
               </Text>

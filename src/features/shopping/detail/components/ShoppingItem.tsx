@@ -4,6 +4,7 @@ import { Checkbox } from "@/shared/components";
 import { colors } from "@/shared/constants/colors";
 import { formatShoppingInfo } from "../../list/utils/formatPrice";
 import type { ShoppingItem as ShoppingItemType } from "../../type";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface ShoppingItemProps {
   item: ShoppingItemType;
@@ -43,11 +44,9 @@ export default function ShoppingItem({
   return (
     <Box
       p={isSelected ? "11px" : 3}
-      bg="white"
-      borderRadius="md"
-      border={isSelected ? "2px solid" : "1px solid"}
-      borderColor={isSelected ? `${colors.primary.palette}.500` : "gray.200"}
-      shadow="xs"
+      {...cardSurface}
+      borderWidth={isSelected ? "2px" : "1px"}
+      borderColor={isSelected ? colors.primary.solid : cardSurface.borderColor}
       cursor={isEditMode ? "pointer" : "default"}
       onClick={isEditMode ? handleCardClick : undefined}
     >

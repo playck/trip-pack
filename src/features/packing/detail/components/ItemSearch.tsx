@@ -28,10 +28,10 @@ export default function ItemSearch({
     <HStack gap={2} w="full">
       <HStack
         flex={1}
-        bg="gray.50"
-        borderRadius="md"
+        bg="var(--tp-field-bg, {colors.gray.50})"
+        borderRadius="xl"
         px={3}
-        py={1.5}
+        py={2}
         border="1px solid"
         borderColor="gray.200"
         outline="none"
@@ -41,7 +41,7 @@ export default function ItemSearch({
         }}
         transition="all 0.2s"
       >
-        <Search size={16} color="#9CA3AF" />
+        <Search size={16} color="var(--chakra-colors-gray-500)" />
         <Input
           value={searchQuery}
           onChange={handleInputChange}

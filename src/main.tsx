@@ -1,4 +1,5 @@
 import "./shared/styles/global.css";
+import "./shared/styles/appTheme.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
@@ -6,6 +7,7 @@ import * as Sentry from "@sentry/react";
 import { Provider as ChakraProvider } from "./shared/components/ui/provider";
 import LoadingSpinner from "./shared/components/LoadingSpinner";
 import GlobalErrorFallback from "./shared/components/GlobalErrorFallback";
+import NotFound from "./shared/components/NotFound";
 import { supabase } from "./shared/service/supabase/cilent";
 import { initSentryAuthBridge } from "./shared/service/sentry";
 
@@ -20,6 +22,7 @@ const router = createRouter({
   routeTree,
   defaultPendingComponent: () => <LoadingSpinner fullScreen centered />,
   defaultErrorComponent: (props) => <GlobalErrorFallback {...props} />,
+  defaultNotFoundComponent: () => <NotFound />,
   scrollRestoration: true,
 });
 

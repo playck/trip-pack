@@ -3,7 +3,6 @@ import { useParams, useNavigate } from "@tanstack/react-router";
 import { VStack, HStack, Text, Box } from "@chakra-ui/react";
 import { ChevronLeft } from "lucide-react";
 
-import { borderColors, componentColors } from "@/shared/constants/colors";
 import PageLayout from "@/shared/components/layout/PageLayout";
 import LoadingSpinner from "@/shared/components/LoadingSpinner";
 import ConfirmDialog from "@/shared/components/ConfirmDialog";
@@ -21,6 +20,7 @@ import {
   ScheduleActionButtons,
   MoveDateBottomSheet,
 } from "./components";
+import { cardSurface } from "@/shared/constants/surface";
 
 export default function ManageDaySchedulePage() {
   const { tripId, dayNumber } = useParams({
@@ -31,7 +31,7 @@ export default function ManageDaySchedulePage() {
   const { data: tripInfo } = useTripInfo(tripId);
   const { schedules: originalSchedules, isLoading } = useSchedulesByDay(
     tripId,
-    parseInt(dayNumber)
+    parseInt(dayNumber),
   );
 
   const { selectedIds, handleToggleSelect, clearSelection, selectionCount } =
@@ -46,7 +46,7 @@ export default function ManageDaySchedulePage() {
     () => {
       clearSelection();
       closeDialog();
-    }
+    },
   );
 
   const {
@@ -111,9 +111,7 @@ export default function ManageDaySchedulePage() {
       <VStack gap={0} align="stretch" h="100vh">
         {/* 헤더 */}
         <Box
-          borderBottomWidth="1px"
-          borderColor={borderColors.default}
-          bg="white"
+          bg="var(--tp-page-bg, white)"
           position="sticky"
           top={`${HEADER_HEIGHT}px`}
           zIndex={10}
@@ -132,19 +130,15 @@ export default function ManageDaySchedulePage() {
         </Box>
 
         {/* 일정 리스트 */}
-        <Box
-          flex={1}
-          py={4}
-          pb={8}
-          overflowY="auto"
-          bg={componentColors.card.background}
-        >
-          <EditableScheduleList
-            schedules={schedules}
-            selectedIds={selectedIds}
-            onReorder={handleReorder}
-            onToggleSelect={handleToggleSelect}
-          />
+        <Box flex={1} py={3} overflowY="auto">
+          <Box px={3} py={4} {...cardSurface}>
+            <EditableScheduleList
+              schedules={schedules}
+              selectedIds={selectedIds}
+              onReorder={handleReorder}
+              onToggleSelect={handleToggleSelect}
+            />
+          </Box>
         </Box>
 
         <ScheduleActionButtons

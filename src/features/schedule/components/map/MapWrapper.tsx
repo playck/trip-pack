@@ -1,8 +1,4 @@
 import { Box } from "@chakra-ui/react";
-import {
-  HEADER_HEIGHT,
-  TRIP_INFO_HEADER_HEIGHT,
-} from "@/shared/constants/layout";
 
 interface MapWrapperProps {
   isFullScreen: boolean;
@@ -15,10 +11,10 @@ export default function MapWrapper({
 }: MapWrapperProps) {
   return (
     <Box
-      position="sticky"
-      top={isFullScreen ? 0 : `${HEADER_HEIGHT + TRIP_INFO_HEADER_HEIGHT}px`}
+      position={isFullScreen ? "sticky" : "relative"}
+      top={0}
       zIndex={isFullScreen ? 99999 : 10}
-      bg="white"
+      bg={isFullScreen ? "white" : undefined}
       w="full"
     >
       {children}

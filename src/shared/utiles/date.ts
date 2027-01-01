@@ -1,5 +1,8 @@
 import dayjs from "dayjs";
 
+/** `day()` 순서(일요일이 0)의 요일 글자 */
+export const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
 export const formatDateRange = (
   startDate: Date | null,
   endDate: Date | null

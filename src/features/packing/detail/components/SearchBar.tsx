@@ -9,7 +9,7 @@ interface SearchBarProps extends BoxProps {
 export function SearchBar({ onSearch, placeholder, ...boxProps }: SearchBarProps) {
   return (
     <Box
-      bg="white"
+      bg="var(--tp-page-bg, white)"
       borderBottom="1px"
       borderColor="gray.100"
       pt={2}

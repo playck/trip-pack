@@ -1,8 +1,3 @@
-import {
-  HEADER_HEIGHT,
-  TRIP_INFO_HEADER_HEIGHT,
-} from "@/shared/constants/layout";
-
 /**
  * 기본 지도 중심 좌표 (서울)
  */
@@ -20,15 +15,6 @@ export const DEFAULT_MAP_ZOOM = 13;
  * 포커싱 시 지도 줌 레벨
  */
 export const FOCUSED_MAP_ZOOM = 16;
-
-/**
- * 레이아웃 높이 상수
- */
-export const LAYOUT_HEIGHTS = {
-  PAGE_HEADER: HEADER_HEIGHT, // 페이지 기본 헤더 (50px)
-  TRIP_INFO_HEADER: TRIP_INFO_HEADER_HEIGHT, // 여행 정보 헤더 (40px)
-  MAP: 200, // 지도 높이 (200px)
-} as const;
 
 /**
  * 일차별 마커/라우트 색상 팔레트 (8일차 이후 순환)

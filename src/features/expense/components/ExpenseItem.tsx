@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Box, Flex, Text, HStack, IconButton } from "@chakra-ui/react";
-import { MoreVertical, Link2 } from "lucide-react";
+import { MoreHorizontal, MoreVertical, Link2 } from "lucide-react";
+import CategoryThumb from "@/shared/components/CategoryThumb";
 import ConfirmDialog from "@/shared/components/ConfirmDialog";
 import { useAuth } from "@/shared/hooks/useAuth";
 import { useDeleteExpense, useUpdateExpense } from "../services";
@@ -8,6 +9,7 @@ import EditExpenseSheet from "./EditExpenseSheet";
 import ExpenseActionSheet from "./ExpenseActionSheet";
 import type { ExpenseItemData } from "../types";
 import type { ExpenseSaveOptions } from "./AddExpenseSheet";
+import { findCategoryByLabel } from "../constants/categories";
 import { formatAmount } from "../utils/helper";
 
 interface ExchangeInfo {
@@ -95,6 +97,7 @@ export default function ExpenseItem({
         unit: "원",
       };
 
+  const category = findCategoryByLabel(expense.name);
   // 일행의 개인 지출까지 MY 로 보이면 내 지출로 오해한다
   const personalBadge = !expense.isPersonal
     ? null
@@ -117,16 +120,21 @@ export default function ExpenseItem({
         borderBottom={showBorder ? "1px solid" : undefined}
         borderColor="gray.100"
       >
-        <Flex justify="space-between" align="center" pr={readOnly ? 0 : 8}>
+        <Flex justify="space-between" align="center" gap={3} pr={readOnly ? 0 : "40px"}>
+          <CategoryThumb
+            icon={category?.icon ?? MoreHorizontal}
+            art={category?.art}
+            size={44}
+          />
           <Box flex={1} minW={0}>
             <HStack gap={1} align="center">
-              <Text fontSize="15px" color="gray.700">
+              <Text fontSize="md" fontWeight="medium" color="gray.900" lineClamp={2}>
                 {displayName}
               </Text>
               {personalBadge && (
                 <Text
-                  fontSize="2xs"
-                  color="purple.500"
+                  fontSize="xs"
+                  color="purple.700"
                   fontWeight="bold"
                   lineHeight={1}
                   px={1}
@@ -141,7 +149,7 @@ export default function ExpenseItem({
             {expense.scheduleName && (
               <HStack gap={1} mt={0.5}>
                 <Link2 size={11} color="var(--chakra-colors-gray-400)" />
-                <Text fontSize="xs" color="gray.500" lineClamp={1}>
+                <Text fontSize="sm" color="gray.600" lineClamp={1}>
                   {expense.scheduleName}
                 </Text>
               </HStack>
@@ -162,8 +170,10 @@ export default function ExpenseItem({
           <IconButton
             aria-label="경비 관리"
             variant="ghost"
-            size="xs"
-            color="gray.400"
+            boxSize="44px"
+            minW="36px"
+            w="36px"
+            color="gray.500"
             position="absolute"
             right={0}
             top="50%"

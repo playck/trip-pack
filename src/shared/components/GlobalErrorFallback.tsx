@@ -111,6 +111,8 @@ export default function GlobalErrorFallback({
       <Button
         colorPalette="gray"
         variant="outline"
+        bg="var(--tp-card-bg)"
+        borderRadius="var(--tp-button-radius)"
         size="lg"
         w="full"
         onClick={handleRetry}
@@ -118,7 +120,13 @@ export default function GlobalErrorFallback({
         <RotateCw size={20} />
         다시 시도
       </Button>
-      <Button colorPalette="teal" size="lg" w="full" onClick={goToHome}>
+      <Button
+        colorPalette="teal"
+        borderRadius="var(--tp-button-radius)"
+        size="lg"
+        w="full"
+        onClick={goToHome}
+      >
         <Home size={20} />
         홈으로 이동
       </Button>

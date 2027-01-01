@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Box, VStack, HStack, Text, Separator } from "@chakra-ui/react";
 import { motion, AnimatePresence } from "framer-motion";
+import { FIXED_RIGHT } from "@/shared/constants/layout";
 import { hexColors } from "@/shared/constants/colors";
 
 type GroupedEntry =
@@ -69,7 +70,7 @@ export default function FloatingMenuList({
           <MotionBox
             position="fixed"
             bottom="80px"
-            right={6}
+            right={FIXED_RIGHT}
             zIndex={999}
             initial={{ opacity: 0, scale: 0.85, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

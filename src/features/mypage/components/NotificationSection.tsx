@@ -15,6 +15,7 @@ import {
   openAppNotificationSettings,
 } from "@/shared/utils/nativeMessage";
 import { useTripReminderToggle } from "../hooks/useTripReminderToggle";
+import { cardSurface } from "@/shared/constants/surface";
 
 /**
  * 마이페이지 "설정" 그룹 — 여행 리마인더 토글을 시트 없이 바로 켜고 끈다.
@@ -29,19 +30,10 @@ export default function NotificationSection() {
 
   return (
     <Box>
-      <Text fontSize="sm" fontWeight="bold" color="gray.500" mb={2} px={1}>
+      <Text fontSize="sm" fontWeight="bold" color="gray.700" mb={2} px={1}>
         설정
       </Text>
-      <VStack
-        gap={0}
-        align="stretch"
-        bg="white"
-        borderRadius="xl"
-        px={4}
-        py={3}
-        borderWidth="1px"
-        borderColor="gray.200"
-      >
+      <VStack {...cardSurface} gap={0} align="stretch" px={4} py={3}>
         {/* 라벨과 스위치가 한 히트 영역 — 행 어디를 눌러도 토글된다 */}
         <Switch.Root
           checked={enabled}

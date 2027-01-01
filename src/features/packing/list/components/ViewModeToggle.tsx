@@ -1,67 +1,45 @@
-import { HStack, SegmentGroup } from "@chakra-ui/react";
+import { SegmentGroup } from "@chakra-ui/react";
 import { Grid3X3, List } from "lucide-react";
 
-import { STORAGE_KEYS } from "@/shared/constants/stroage";
-import { colors } from "@/shared/constants/colors";
+import { saveViewMode, type ViewMode } from "../store/viewMode";
 
 interface ViewModeToggleProps {
-  viewMode: string;
-  onViewModeChange: (mode: string) => void;
+  viewMode: ViewMode;
+  onViewModeChange: (mode: ViewMode) => void;
 }
 
+/** 짐 목록을 카테고리 그리드로 볼지 리스트로 볼지 고른다. */
 export default function ViewModeToggle({
   viewMode,
   onViewModeChange,
 }: ViewModeToggleProps) {
-  const handleViewModeChange = (details: { value: string | null }) => {
-    if (details.value) {
-      onViewModeChange(details.value);
-      localStorage.setItem(STORAGE_KEYS.TRIP_PACK_VIEW_MODE, details.value);
-    }
-  };
-
   return (
-    <HStack justify="flex-end" align="center">
-      <HStack gap={2}>
-        <SegmentGroup.Root
-          size="sm"
-          value={viewMode}
-          onValueChange={handleViewModeChange}
-        >
-          <SegmentGroup.Indicator />
-          <SegmentGroup.Items
-            items={[
-              {
-                value: "그리드",
-                label: (
-                  <HStack gap={2}>
-                    <Grid3X3
-                      size={18}
-                      color={
-                        viewMode === "그리드" ? colors.primary.hex[500] : "currentColor"
-                      }
-                    />
-                  </HStack>
-                ),
-              },
-              {
-                value: "일렬형식",
-                label: (
-                  <HStack gap={2}>
-                    <List
-                      size={18}
-                      color={
-                        viewMode === "일렬형식" ? colors.primary.hex[500] : "currentColor"
-                      }
-                    />
-                  </HStack>
-                ),
-              },
-            ]}
-          />
-        </SegmentGroup.Root>
-      </HStack>
-    </HStack>
+    <SegmentGroup.Root
+      aria-label="보기 방식"
+      size="md"
+      color="gray.600"
+      value={viewMode}
+      onValueChange={({ value }) => {
+        if (!value) return;
+        saveViewMode(value as ViewMode);
+        onViewModeChange(value as ViewMode);
+      }}
+    >
+      <SegmentGroup.Indicator />
+      <SegmentGroup.Items
+        cursor="pointer"
+        _checked={{ color: "teal.700" }}
+        items={[
+          {
+            value: "그리드",
+            label: <Grid3X3 size={18} aria-label="카테고리 그리드로 보기" />,
+          },
+          {
+            value: "일렬형식",
+            label: <List size={18} aria-label="리스트로 보기" />,
+          },
+        ]}
+      />
+    </SegmentGroup.Root>
   );
 }
-

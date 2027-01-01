@@ -6,6 +6,7 @@ import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { isTripWithinPersistWindow } from "@/shared/utils/persistFilter";
 import { supabase } from "@/shared/service/supabase/cilent";
+import AppThemeSync from "@/shared/components/AppThemeSync";
 import { ColorModeProvider, type ColorModeProviderProps } from "./color-mode";
 import { Toaster } from "./toaster";
 
@@ -74,6 +75,7 @@ export function Provider(props: ColorModeProviderProps) {
       persistOptions={{ persister }}
     >
       <ChakraProvider value={defaultSystem}>
+        <AppThemeSync />
         {/* 색이 밝은 화면 기준으로만 정해져 있어 다크 모드에서 글자가 안 보인다 — 밝은 화면으로 고정 */}
         <ColorModeProvider forcedTheme="light" {...props} />
         <Toaster />

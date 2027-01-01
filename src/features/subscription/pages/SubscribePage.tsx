@@ -25,6 +25,7 @@ import {
   useSubscription,
   subscriptionQueryKey,
 } from "../services/useSubscription";
+import { cardSurface } from "@/shared/constants/surface";
 
 const BENEFITS = [
   "여행 무제한 생성",
@@ -171,7 +172,7 @@ export default function SubscribePage() {
   );
 
   const cta = !PAYMENT_LIVE ? (
-    <Box borderWidth="1px" borderColor="border" borderRadius="lg" p={5}>
+    <Box {...cardSurface} p={5}>
       <VStack gap={2}>
         <Text fontWeight="bold">곧 오픈해요</Text>
         <Text fontSize="sm" color="fg.muted" textAlign="center">
@@ -204,7 +205,7 @@ export default function SubscribePage() {
       </Button>
     </VStack>
   ) : (
-    <Box borderWidth="1px" borderColor="border" borderRadius="lg" p={5}>
+    <Box {...cardSurface} p={5}>
       <VStack gap={2}>
         <Text fontWeight="bold">앱에서 구매할 수 있어요</Text>
         <Text fontSize="sm" color="fg.muted" textAlign="center">

@@ -1,12 +1,10 @@
-import { useImperativeHandle, useMemo } from "react";
+import { useImperativeHandle } from "react";
 import type { Ref } from "react";
 import { Text, Box, useDisclosure } from "@chakra-ui/react";
+import { useNavigate } from "@tanstack/react-router";
 
 import { AddCategorySheet } from "@/shared/components";
-import WeatherCard from "@/shared/components/weather/weatherCard";
-
-import { findCoupangDeal } from "@/shared/data/coupangDeals";
-import type { CoupangDeal } from "@/shared/data/coupangDeals";
+import CategoryGrid from "@/shared/components/checklist/CategoryGrid";
 
 import {
   useTripChecklist,
@@ -14,14 +12,10 @@ import {
 } from "../hooks/useTripChecklist";
 import { useCreateCategory } from "../hooks/useCreateCategory";
 import { useListViewControls } from "../hooks/useListViewControls";
-import { getTripCountdown } from "../utils/tripCountdown";
-import GridView from "./GridView";
+import { filterVisible } from "../utils/checklistTabs";
 import ListView from "./ListView";
-import TravelRequirementCards from "./TravelRequirementCards";
 import ImportTextSheet from "./ImportTextSheet";
 import EmptyPackingCTA from "./EmptyPackingCTA";
-import CoupangPrepNudge from "./CoupangPrepNudge";
-import CoupangShoppingSheet from "./CoupangShoppingSheet";
 
 export interface SectionHandle {
   toggleAllCategories: () => void;
@@ -30,123 +24,73 @@ export interface SectionHandle {
 interface PackingSectionProps {
   ref?: Ref<SectionHandle>;
   tripId: string;
-  viewMode: string;
+  /** 이 분류만 보여준다. `null` 이면 준비물을 숨기고, "all" 이면 전부 */
+  visibleCategoryId: string | null;
+  /** 카테고리 그리드로 본다. 아니면 리스트 */
+  isGrid: boolean;
   showUncheckedOnly: boolean;
   countryCode?: string | null;
-  regionId?: string | null;
-  regionName?: string | null;
   startDate: string;
-  endDate: string;
   categorySheet: { isOpen: boolean; onOpen: () => void; onClose: () => void };
-  baggageSheet: { isOpen: boolean; onOpen: () => void; onClose: () => void };
 }
 
 export default function PackingSection({
   ref,
   tripId,
-  viewMode,
+  visibleCategoryId,
+  isGrid,
   showUncheckedOnly,
   countryCode,
-  regionId,
-  regionName,
   startDate,
-  endDate,
   categorySheet,
-  baggageSheet,
 }: PackingSectionProps) {
-  const { categories, progress } = useTripChecklist(tripId);
+  const navigate = useNavigate();
+  const { categories } = useTripChecklist(tripId);
   const listControls = useListViewControls(categories);
   const updateItemStatus = useUpdateItemCheckedStatus(tripId);
   const textImport = useDisclosure();
-  const shoppingSheet = useDisclosure();
   const createCategoryMutation = useCreateCategory(tripId, {
     onSuccess: () => categorySheet.onClose(),
   });
 
-  // 안 챙긴(미체크) 꿀템 = 쿠팡 모아보기 대상 (중복 제거)
-  const coupangDeals = useMemo<CoupangDeal[]>(() => {
-    const map = new Map<string, CoupangDeal>();
-    categories.forEach((category) => {
-      category.items?.forEach((item) => {
-        if (item.is_checked) return;
-        const deal = findCoupangDeal(item.name);
-        if (deal && !map.has(deal.itemName)) map.set(deal.itemName, deal);
-      });
-    });
-    return Array.from(map.values());
-  }, [categories]);
-
-  const { daysUntilTrip } = getTripCountdown(startDate, endDate);
-
-  // 안 챙긴 꿀템 중 하나를 추천(목록이 바뀔 때만 다시 뽑아 깜빡임 방지)
-  const suggestedDeal = useMemo(() => {
-    if (coupangDeals.length === 0) return null;
-    return coupangDeals[Math.floor(Math.random() * coupangDeals.length)];
-  }, [coupangDeals]);
+  const visibleCategories = filterVisible(categories, visibleCategoryId);
 
   useImperativeHandle(ref, () => ({
     toggleAllCategories: listControls.toggleAllCategories,
   }));
 
-  const isShowWeatherCard = regionName && startDate && endDate;
   const isCanAddMoreCategories = categories.length < 20;
 
   return (
     <>
-      {/* 체크율 프로그레스 */}
-      <Box w="full" h="1.5" bg="gray.200" borderRadius="full" overflow="hidden">
-        <Box
-          h="full"
-          bg="teal.500"
-          borderRadius="full"
-          width={`${progress.progressPercentage}%`}
-          transition="width 0.3s ease"
-        />
-      </Box>
-
-      {/* 여행지 날씨 정보 */}
-      {isShowWeatherCard && (
-        <WeatherCard
-          cityName={regionName || ""}
-          startDate={startDate}
-          endDate={endDate}
+      {/* 본인 카테고리 0개면 빈 상태 CTA */}
+      {categories.length === 0 && visibleCategoryId !== null && (
+        <EmptyPackingCTA tripId={tripId} />
+      )}
+      {visibleCategories.length > 0 && isGrid && (
+        <CategoryGrid
+          categories={visibleCategories}
+          onOpen={({ name }) =>
+            navigate({
+              to: "/packing/category/$tripId",
+              params: { tripId },
+              search: { category: name },
+            })
+          }
         />
       )}
-
-      {/* 비자·입국신고·항공사 수하물 규정 요약 */}
-      <TravelRequirementCards
-        tripId={tripId}
-        countryCode={countryCode}
-        regionId={regionId}
-        startDate={startDate}
-        endDate={endDate}
-        baggageSheet={baggageSheet}
-      />
-
-      {/* 준비물 뷰 (본인 카테고리 0개면 빈 상태 CTA) */}
-      {categories.length === 0 ? (
-        <EmptyPackingCTA tripId={tripId} />
-      ) : (
-        <>
-          {viewMode === "그리드" ? (
-            <GridView categories={categories} />
-          ) : (
-            <ListView
-              categories={categories}
-              onToggleItem={(itemId, isChecked) =>
-                updateItemStatus.mutate({ itemId, isChecked })
-              }
-              countryCode={countryCode}
-              startDate={startDate}
-              showUncheckedOnly={showUncheckedOnly}
-              expandedCategories={listControls.expandedCategories}
-              toggleCategory={listControls.toggleCategory}
-            />
-          )}
-          {suggestedDeal && daysUntilTrip >= 0 && (
-            <CoupangPrepNudge deal={suggestedDeal} onClick={shoppingSheet.onOpen} />
-          )}
-        </>
+      {visibleCategories.length > 0 && !isGrid && (
+        <ListView
+          categories={visibleCategories}
+          onToggleItem={(itemId, isChecked) =>
+            updateItemStatus.mutate({ itemId, isChecked })
+          }
+          countryCode={countryCode}
+          startDate={startDate}
+          showUncheckedOnly={showUncheckedOnly}
+          expandedCategories={listControls.expandedCategories}
+          toggleCategory={listControls.toggleCategory}
+        />
       )}
 
       {!isCanAddMoreCategories && (
@@ -189,11 +133,6 @@ export default function PackingSection({
         defaultType="packing"
       />
 
-      <CoupangShoppingSheet
-        isOpen={shoppingSheet.open}
-        onClose={shoppingSheet.onClose}
-        deals={coupangDeals}
-      />
     </>
   );
 }

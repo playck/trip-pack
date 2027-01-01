@@ -1,18 +1,17 @@
-import { useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import {
-  HStack,
   Text,
   Box,
+  Flex,
   IconButton,
   Timeline,
   Button,
   Badge,
+  VStack,
 } from "@chakra-ui/react";
-import { MapPin, StickyNote, Edit, Plane, PlaneLanding } from "lucide-react";
+import { Plus, StickyNote, Edit, Plane, PlaneLanding } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  colors,
-  componentColors,
   borderColors,
   textColors,
   hexColors,
@@ -24,21 +23,27 @@ import {
 import { AddFlightSheet } from "@/features/flight/components";
 import type { TripFlight } from "@/features/flight/types";
 import { useSchedulesByDay } from "../../hooks/useSchedulesByDay";
+import { getLegs } from "../../utils/route";
+import LegRow from "../schedule-items/LegRow";
 import ScheduleItem from "../schedule-items/ScheduleItem";
-import MemoItem from "../schedule-items/MemoItem";
 import FlightScheduleItem from "../schedule-items/FlightScheduleItem";
 import ParkingScheduleItem from "../schedule-items/ParkingScheduleItem";
+import RouteSuggestion from "./RouteSuggestion";
 import FlightActionSheet from "../modals/FlightActionSheet";
 import { getParkingAirport } from "@/features/airport-parking/utils";
-import { isMemo } from "../../utils/scheduleHelpers";
+
+const FLIGHT_BUTTONS = [
+  { type: "departure", icon: Plane, label: "출발 항공편 등록하기" },
+  { type: "return", icon: PlaneLanding, label: "리턴 항공편 등록하기" },
+] as const;
 
 interface DayScheduleCardProps {
   tripId: string;
   dayNumber: number;
-  date: string;
   formattedDate: string;
   isToday?: boolean;
-  cardStickyTop?: number;
+  /** 하루만 보는 중. 여러 날이 이어지면 추가 버튼을 옅게 해 날짜와 장소가 먼저 보이게 한다 */
+  isOnlyDay?: boolean;
   onAddSchedule?: () => void;
   onAddMemo?: () => void;
   startDate?: string;
@@ -53,7 +58,7 @@ export default function DayScheduleCard({
   dayNumber,
   formattedDate,
   isToday = false,
-  cardStickyTop = 0,
+  isOnlyDay = false,
   onAddSchedule,
   onAddMemo,
   startDate,
@@ -64,6 +69,7 @@ export default function DayScheduleCard({
 }: DayScheduleCardProps) {
   const navigate = useNavigate();
   const { schedules, isLoading } = useSchedulesByDay(tripId, dayNumber);
+  const legs = useMemo(() => getLegs(schedules), [schedules]);
   const [isAddFlightOpen, setIsAddFlightOpen] = useState(false);
   const [addFlightType, setAddFlightType] = useState<"departure" | "return">(
     "departure",
@@ -100,51 +106,55 @@ export default function DayScheduleCard({
   const renderTimelineContent = () => {
     if (isLoading) return <TimelineLoading />;
     if (schedules.length === 0 && !hasFlight())
-      return <TimelineEmpty onAddSchedule={onAddSchedule} />;
+      return <TimelineEmpty />;
 
     return (
-      <Timeline.Root size="sm" variant="subtle" gap={1.5}>
-        {/* 첫째날: 출발편 */}
+      <VStack as="ul" listStyleType="none" align="stretch" gap={2}>
+        {/* 첫째날: 출발편 + 출발 당일 공항 주차장 현황 */}
         {isFirstDay && departureFlight && (
-          <FlightScheduleItem
-            flight={departureFlight}
-            destinationName={regionName}
-            onOpenActionSheet={() => {
-              setActionFlight(departureFlight);
-              setIsFlightActionOpen(true);
-            }}
-          />
+          <Timeline.Root as="li" size="sm" variant="subtle">
+            <FlightScheduleItem
+              flight={departureFlight}
+              destinationName={regionName}
+              onOpenActionSheet={() => {
+                setActionFlight(departureFlight);
+                setIsFlightActionOpen(true);
+              }}
+            />
+            {parkingAirport && (
+              <ParkingScheduleItem
+                airport={parkingAirport}
+                tripStartDate={startDate}
+                tripDays={tripTotalDays}
+              />
+            )}
+          </Timeline.Root>
         )}
 
-        {/* 출발 당일: 출발 공항 주차장 현황 */}
-        {parkingAirport && (
-          <ParkingScheduleItem
-            airport={parkingAirport}
-            tripStartDate={startDate}
-            tripDays={tripTotalDays}
-          />
-        )}
-
-        {schedules.map((schedule) =>
-          isMemo(schedule) ? (
-            <MemoItem key={schedule.id} memo={schedule} />
-          ) : (
-            <ScheduleItem key={schedule.id} schedule={schedule} />
-          ),
-        )}
+        {schedules.map((schedule) => {
+          const leg = legs.get(schedule.id);
+          return (
+            <Fragment key={schedule.id}>
+              {leg && <LegRow leg={leg} to={schedule} />}
+              <ScheduleItem schedule={schedule} />
+            </Fragment>
+          );
+        })}
 
         {/* 마지막날: 리턴편 */}
         {isLastDay && returnFlight && (
-          <FlightScheduleItem
-            flight={returnFlight}
-            destinationName={regionName}
-            onOpenActionSheet={() => {
-              setActionFlight(returnFlight);
-              setIsFlightActionOpen(true);
-            }}
-          />
+          <Timeline.Root as="li" size="sm" variant="subtle">
+            <FlightScheduleItem
+              flight={returnFlight}
+              destinationName={regionName}
+              onOpenActionSheet={() => {
+                setActionFlight(returnFlight);
+                setIsFlightActionOpen(true);
+              }}
+            />
+          </Timeline.Root>
         )}
-      </Timeline.Root>
+      </VStack>
     );
   };
 
@@ -154,8 +164,10 @@ export default function DayScheduleCard({
     return false;
   };
 
-  const canAddDeparture = isFirstDay && !departureFlight;
-  const canAddReturn = isLastDay && !returnFlight;
+  const canAddFlight = {
+    departure: isFirstDay && !departureFlight,
+    return: isLastDay && !returnFlight,
+  };
 
   const handleOpenAddFlight = (type: "departure" | "return") => {
     setEditFlight(undefined);
@@ -168,115 +180,95 @@ export default function DayScheduleCard({
 
   return (
     <>
-      <Box
-        borderWidth="1px"
-        borderColor={borderColors.default}
-        borderTopRadius="lg"
-        bg={componentColors.card.background}
-      >
-        {/* 헤더 */}
-        <HStack
-          px={3}
-          py={1}
-          bg={colors.primary.subtle}
-          borderBottomWidth="1px"
-          borderTopRadius="lg"
-          borderColor={borderColors.default}
-          justify="space-between"
-          align="center"
-          position="sticky"
-          top={`${cardStickyTop}px`}
-          zIndex={5}
-          transition="top 0.3s ease-in-out"
-        >
-          <HStack gap={1.5} align="baseline">
-            <Text fontSize="md" fontWeight="bold" color={colors.primary.fg}>
+      <Box as="section">
+        <Flex align="center" justify="space-between" minH="48px">
+          <Flex align="baseline" gap={2} minW={0}>
+            <Text as="h2" fontSize="lg" fontWeight="bold" color="gray.900">
               {dayNumber}일차
             </Text>
-            <Text fontSize="xs" fontWeight="medium" color={textColors.tertiary}>
+            <Text fontSize="sm" color="gray.600">
               {formattedDate}
             </Text>
             {isToday && (
-              <Badge size="sm" colorPalette={colors.primary.palette}>
+              <Badge
+                size="sm"
+                alignSelf="center"
+                bg="var(--tp-now-bg)"
+                color="var(--tp-now-fg)"
+              >
                 오늘
               </Badge>
             )}
-          </HStack>
-
-          <HStack gap={1}>
+          </Flex>
+          <Flex flexShrink={0}>
             <IconButton
-              size="xs"
               variant="ghost"
-              aria-label="일정 추가"
-              onClick={onAddSchedule}
-              colorPalette={colors.primary.palette}
-              _hover={{ bg: "whiteAlpha.500" }}
-            >
-              <MapPin size={14} />
-            </IconButton>
-            <IconButton
-              size="xs"
-              variant="ghost"
+              boxSize="44px"
+              color="gray.700"
               aria-label="메모 추가"
               onClick={onAddMemo}
-              colorPalette={colors.neutral.palette}
-              _hover={{ bg: "whiteAlpha.500" }}
             >
-              <StickyNote size={14} />
+              <StickyNote size={18} />
             </IconButton>
             <IconButton
-              size="xs"
               variant="ghost"
-              aria-label="일정 관리"
+              boxSize="44px"
+              color="gray.700"
+              aria-label="순서 바꾸기·여러 개 편집"
               onClick={goToEditDayPage}
-              colorPalette={colors.neutral.palette}
-              _hover={{ bg: "whiteAlpha.500" }}
             >
-              <Edit size={14} />
+              <Edit size={18} />
             </IconButton>
-          </HStack>
-        </HStack>
+          </Flex>
+        </Flex>
 
-        <Box p={3} pb={2} minH="80px" borderBottomRadius="lg">
+        <Box>
           {/* 항공편 등록 버튼 */}
-          {(canAddDeparture || canAddReturn) && (
+          {(canAddFlight.departure || canAddFlight.return) && (
             <Box mb={2.5} display="flex" flexDirection="column" gap={2}>
-              {canAddDeparture && (
-                <Button
-                  w="full"
-                  size="sm"
-                  variant="outline"
-                  borderColor={borderColors.emphasized}
-                  borderWidth="2px"
-                  borderStyle="dashed"
-                  onClick={() => handleOpenAddFlight("departure")}
-                >
-                  <Plane size={14} color={hexColors.teal[500]} />
-                  <Text ml={1} fontSize="sm">
-                    출발 항공편 등록하기
-                  </Text>
-                </Button>
-              )}
-              {canAddReturn && (
-                <Button
-                  w="full"
-                  size="sm"
-                  variant="outline"
-                  borderColor={borderColors.emphasized}
-                  borderWidth="2px"
-                  borderStyle="dashed"
-                  onClick={() => handleOpenAddFlight("return")}
-                >
-                  <PlaneLanding size={14} color={hexColors.teal[500]} />
-                  <Text ml={1} fontSize="sm">
-                    리턴 항공편 등록하기
-                  </Text>
-                </Button>
+              {FLIGHT_BUTTONS.map(
+                ({ type, icon: Icon, label }) =>
+                  canAddFlight[type] && (
+                    <Button
+                      key={type}
+                      w="full"
+                      h="44px"
+                      variant="outline"
+                      borderColor={borderColors.emphasized}
+                      borderWidth="1px"
+                      borderRadius="xl"
+                      bg="white"
+                      borderStyle="dashed"
+                      onClick={() => handleOpenAddFlight(type)}
+                    >
+                      <Icon size={14} color={hexColors.teal[500]} />
+                      <Text ml={1} fontSize="sm">
+                        {label}
+                      </Text>
+                    </Button>
+                  ),
               )}
             </Box>
           )}
 
           {renderTimelineContent()}
+
+          <RouteSuggestion tripId={tripId} schedules={schedules} />
+
+          <Button
+            mt={2}
+            w="full"
+            h="48px"
+            fontSize="md"
+            fontWeight="bold"
+            borderRadius="xl"
+            bg={isOnlyDay ? "var(--tp-add-bg)" : "var(--tp-link-bg)"}
+            color={isOnlyDay ? "var(--tp-add-fg)" : "var(--tp-link-fg)"}
+            onClick={onAddSchedule}
+          >
+            <Plus size={18} />
+            장소 추가
+          </Button>
         </Box>
       </Box>
 
@@ -320,25 +312,14 @@ export default function DayScheduleCard({
 
 const TimelineLoading = () => (
   <Box p={6} textAlign="center">
-    <Text fontSize="sm" color={textColors.subtle}>
+    <Text fontSize="sm" color={textColors.muted}>
       일정을 불러오고 있어요...
     </Text>
   </Box>
 );
 
-const TimelineEmpty = ({ onAddSchedule }: { onAddSchedule?: () => void }) => (
-  <Box
-    p={6}
-    borderRadius="md"
-    borderWidth="2px"
-    borderStyle="dashed"
-    borderColor={borderColors.emphasized}
-    textAlign="center"
-    cursor="pointer"
-    onClick={onAddSchedule}
-  >
-    <Text fontSize="sm" color={textColors.subtle}>
-      일정을 추가해주세요
-    </Text>
-  </Box>
+const TimelineEmpty = () => (
+  <Text py={4} fontSize="sm" color="gray.600" textAlign="center">
+    아직 일정이 없어요
+  </Text>
 );

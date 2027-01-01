@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { useAtom } from "jotai";
+import { useAtomValue } from "jotai";
 import { Box, Flex, Text, VStack, HStack, Button } from "@chakra-ui/react";
 import {
   TrendingUp,
   ChevronUp,
   ChevronDown,
   Wallet,
-  ArrowLeftRight,
 } from "lucide-react";
 import { colors, statusColors } from "@/shared/constants/colors";
 import { useAuth } from "@/shared/hooks/useAuth";
@@ -17,6 +16,8 @@ import { formatAmount } from "../utils/helper";
 import { useUpdateTripBudget } from "../services";
 import ExpenseSummaryItem from "./ExpenseSummaryItem";
 import SetBudgetModal from "./SetBudgetModal";
+import { cardSurface } from "@/shared/constants/surface";
+import { useAppTheme } from "@/shared/hooks/useAppTheme";
 
 interface ExpenseSummaryCardProps {
   totalAmount: number;
@@ -33,6 +34,7 @@ export default function ExpenseSummaryCard({
   maxDayDate,
   tripId,
 }: ExpenseSummaryCardProps) {
+  const { theme } = useAppTheme();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
   const updateBudgetMutation = useUpdateTripBudget(tripId);
@@ -40,9 +42,7 @@ export default function ExpenseSummaryCard({
   const { data: members = [] } = useTripMembers(tripId);
   const isOwner = members.find((m) => m.user_id === user?.id)?.role === "owner";
 
-  const [showLocalCurrency, setShowLocalCurrency] = useAtom(
-    showLocalCurrencyAtom,
-  );
+  const showLocalCurrency = useAtomValue(showLocalCurrencyAtom);
 
   const {
     tripInfo,
@@ -69,6 +69,7 @@ export default function ExpenseSummaryCard({
   };
 
   const hasBudget = budget !== null && budget > 0;
+  const isWhiteHeader = hasBudget || theme === "card";
   const remainingAmount = hasBudget ? budget - totalAmount : 0;
   const usagePercent = hasBudget
     ? Math.min((totalAmount / budget) * 100, 100)
@@ -79,10 +80,7 @@ export default function ExpenseSummaryCard({
   return (
     <>
       <Box
-        bg="white"
-        borderRadius="xl"
-        border="1px solid"
-        borderColor="gray.200"
+        {...cardSurface}
         overflow="hidden"
       >
         {/* 헤더 */}
@@ -91,7 +89,7 @@ export default function ExpenseSummaryCard({
           align="center"
           px={4}
           py={3}
-          bg={hasBudget ? "white" : `${colors.primary.palette}.50`}
+          bg={isWhiteHeader ? "white" : `${colors.primary.palette}.50`}
           transition="all 0.2s"
           cursor="pointer"
           onClick={() => setIsExpanded(!isExpanded)}
@@ -100,72 +98,37 @@ export default function ExpenseSummaryCard({
             <Box
               p={2}
               borderRadius="full"
-              bg={hasBudget ? `${colors.primary.palette}.50` : "white"}
+              bg={isWhiteHeader ? `${colors.primary.palette}.50` : "white"}
             >
               {hasBudget ? (
-                <Wallet size={20} color={colors.primary.palette} />
+                <Wallet size={20} color={colors.primary.hex[600]} />
               ) : (
-                <TrendingUp size={20} color={colors.primary.palette} />
+                <TrendingUp size={20} color={colors.primary.hex[600]} />
               )}
             </Box>
 
             <VStack align="flex-start" gap={0} flex={1}>
               <HStack gap={2} align="center">
-                <Text fontSize="xs" color="gray.500" fontWeight="medium">
-                  {hasBudget ? "남은 예산" : "총 지출"}
+                <Text fontSize="sm" color="gray.600" fontWeight="medium">
+                  {hasBudget ? "남은 예산" : "예산"}
                 </Text>
 
-                {/* 환율 정보 (심플하게 표시) */}
                 {isForeignCurrency && !isRateLoading && exchangeRate > 0 && (
-                  <Text fontSize="10px" color="gray.500" lineHeight="shorter">
+                  <Text fontSize="xs" color="gray.600" lineHeight="shorter">
                     {currencySymbol}1 ≈{" "}
                     {Math.round(exchangeRate).toLocaleString()}원
                   </Text>
                 )}
-
-                {/* 현지화 토글 버튼 */}
-                {isForeignCurrency && (
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    color="gray.400"
-                    h="18px"
-                    px={1}
-                    minW="auto"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setShowLocalCurrency(!showLocalCurrency);
-                    }}
-                  >
-                    <HStack gap={1}>
-                      <ArrowLeftRight size={10} />
-                      <Text fontSize="xs" fontWeight="medium">
-                        {showLocalCurrency ? "원화" : "현지화"}
-                      </Text>
-                    </HStack>
-                  </Button>
-                )}
               </HStack>
-              {(() => {
-                const { value, unit } = getFormattedAmount(
-                  hasBudget ? remainingAmount : totalAmount,
-                );
-                return (
-                  <HStack gap={1} align="baseline">
-                    <Text
-                      fontSize="xl"
-                      fontWeight="bold"
-                      color={isOverBudget ? errorColor : "gray.800"}
-                    >
-                      {unit !== "원" && unit}
-                      {value}
-                    </Text>
-                    <Text fontSize="sm" fontWeight="medium" color="gray.500">
-                      {unit === "원" ? "원" : ""}
-                    </Text>
-                  </HStack>
-                );
-              })()}
+              <Text
+                fontSize="xl"
+                fontWeight="bold"
+                color={isOverBudget ? errorColor : "gray.800"}
+              >
+                {hasBudget
+                  ? getFormattedAmount(remainingAmount).full
+                  : "아직 없어요"}
+              </Text>
             </VStack>
           </HStack>
 
@@ -177,9 +140,9 @@ export default function ExpenseSummaryCard({
                   size="xs"
                   variant="surface"
                   colorPalette="teal"
-                  h="24px"
-                  px={2}
-                  fontSize="xs"
+                  h="40px"
+                  px={3}
+                  fontSize="sm"
                   onClick={(e) => {
                     e.stopPropagation();
                     setIsBudgetModalOpen(true);
@@ -212,7 +175,7 @@ export default function ExpenseSummaryCard({
               <Box
                 h="full"
                 w={`${usagePercent}%`}
-                bg={isOverBudget ? errorColor : colors.primary.palette}
+                bg={isOverBudget ? errorColor : colors.primary.solid}
                 transition="width 0.3s ease"
               />
             </Box>

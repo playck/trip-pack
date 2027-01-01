@@ -1,11 +1,10 @@
 import { useImperativeHandle } from "react";
 import type { Ref } from "react";
-import { Text, Box, HStack, useDisclosure } from "@chakra-ui/react";
-import { ShoppingCart } from "lucide-react";
+import { useDisclosure } from "@chakra-ui/react";
+import { useNavigate } from "@tanstack/react-router";
 
 import { AddCategorySheet } from "@/shared/components";
-import { colors } from "@/shared/constants/colors";
-import ShoppingGridView from "@/features/shopping/list/components/ShoppingGridView";
+import CategoryGrid from "@/shared/components/checklist/CategoryGrid";
 import ShoppingListView from "@/features/shopping/list/components/ShoppingListView";
 import {
   useShoppingChecklist,
@@ -15,12 +14,16 @@ import { useCreateShoppingCategory } from "@/features/shopping/list/hooks/useSho
 import { useShoppingListViewControls } from "@/features/shopping/list/hooks/useShoppingListViewControls";
 
 import type { SectionHandle } from "./PackingSection";
+import { filterVisible } from "../utils/checklistTabs";
 import ImportTextSheet from "./ImportTextSheet";
 
 interface ShoppingSectionProps {
   ref?: Ref<SectionHandle>;
   tripId: string;
-  viewMode: string;
+  /** 이 분류만 보여준다. `null` 이면 쇼핑을 숨기고, "all" 이면 전부 */
+  visibleCategoryId: string | null;
+  /** 카테고리 그리드로 본다. 아니면 리스트 */
+  isGrid: boolean;
   showUncheckedOnly: boolean;
   categorySheet: { isOpen: boolean; onOpen: () => void; onClose: () => void };
 }
@@ -28,11 +31,13 @@ interface ShoppingSectionProps {
 export default function ShoppingSection({
   ref,
   tripId,
-  viewMode,
+  visibleCategoryId,
+  isGrid,
   showUncheckedOnly,
   categorySheet,
 }: ShoppingSectionProps) {
-  const { categories, progress } = useShoppingChecklist(tripId);
+  const navigate = useNavigate();
+  const { categories } = useShoppingChecklist(tripId);
   const listControls = useShoppingListViewControls(categories);
   const updateItemStatus = useUpdateShoppingItemChecked(tripId);
   const textImport = useDisclosure();
@@ -40,47 +45,38 @@ export default function ShoppingSection({
     onSuccess: () => categorySheet.onClose(),
   });
 
+  const visibleCategories = filterVisible(categories, visibleCategoryId);
+
   useImperativeHandle(ref, () => ({
     toggleAllCategories: listControls.toggleAllCategories,
   }));
 
   return (
     <>
-      {categories.length > 0 && (
-        <>
-          <HStack gap={2} align="center" mt={4} mb={2}>
-            <Box flex={1} h="1px" bg="gray.300" />
-            <HStack gap={1.5}>
-              <ShoppingCart size={16} color={colors.primary.hex[500]} />
-              <Text fontSize="sm" fontWeight="semibold" color="gray.600">
-                쇼핑
-              </Text>
-              <Text
-                fontSize="sm"
-                fontWeight="semibold"
-                color={colors.primary.fg}
-              >
-                {progress.checkedItems}/{progress.totalItems}
-              </Text>
-            </HStack>
-            <Box flex={1} h="1px" bg="gray.300" />
-          </HStack>
-
-          {viewMode === "그리드" ? (
-            <ShoppingGridView categories={categories} tripId={tripId} />
-          ) : (
-            <ShoppingListView
-              categories={categories}
-              tripId={tripId}
-              onToggleItem={(itemId, isChecked) =>
-                updateItemStatus.mutate({ itemId, isChecked })
-              }
-              showUncheckedOnly={showUncheckedOnly}
-              expandedCategories={listControls.expandedCategories}
-              toggleCategory={listControls.toggleCategory}
-            />
-          )}
-        </>
+      {visibleCategories.length > 0 && isGrid && (
+        <CategoryGrid
+          title="쇼핑"
+          categories={visibleCategories}
+          onOpen={({ id }) =>
+            navigate({
+              to: "/shopping/category/$tripId",
+              params: { tripId },
+              search: { categoryId: id },
+            })
+          }
+        />
+      )}
+      {visibleCategories.length > 0 && !isGrid && (
+        <ShoppingListView
+          categories={visibleCategories}
+          tripId={tripId}
+          onToggleItem={(itemId, isChecked) =>
+            updateItemStatus.mutate({ itemId, isChecked })
+          }
+          showUncheckedOnly={showUncheckedOnly}
+          expandedCategories={listControls.expandedCategories}
+          toggleCategory={listControls.toggleCategory}
+        />
       )}
 
       <AddCategorySheet

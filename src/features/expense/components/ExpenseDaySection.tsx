@@ -1,12 +1,11 @@
 import { useAtomValue } from "jotai";
-import { Box, Flex, Text, VStack, HStack } from "@chakra-ui/react";
+import { Flex, Text, VStack } from "@chakra-ui/react";
 import { colors } from "@/shared/constants/colors";
-import { HEADER_HEIGHT } from "@/shared/constants/layout";
 import type { ExpenseItemData } from "../types";
 import { useTripCurrency } from "../hooks/useTripCurrency";
 import { showLocalCurrencyAtom } from "../store/currencyStore";
 import { formatAmount } from "../utils/helper";
-import ExpenseItem from "./ExpenseItem";
+import ExpenseList from "./ExpenseList";
 
 interface ExpenseDaySectionProps {
   dayNumber: number;
@@ -15,8 +14,6 @@ interface ExpenseDaySectionProps {
   tripId: string;
   readOnly?: boolean;
 }
-
-const DATE_TAB_HEIGHT = 55;
 
 export default function ExpenseDaySection({
   dayNumber,
@@ -29,78 +26,36 @@ export default function ExpenseDaySection({
     .filter((e) => !e.isPersonal)
     .reduce((sum, item) => sum + item.amount, 0);
   const showLocalCurrency = useAtomValue(showLocalCurrencyAtom);
-  const { targetCurrency, currencySymbol, isForeignCurrency, exchangeRate } =
-    useTripCurrency(tripId);
-
-  const { value: totalValue, unit: totalUnit } = formatAmount(totalAmount, {
+  const currency = useTripCurrency(tripId);
+  const totalText = formatAmount(totalAmount, {
+    ...currency,
     showLocalCurrency,
-    isForeignCurrency,
-    exchangeRate,
-    targetCurrency,
-    currencySymbol,
-  });
+  }).full;
 
   return (
     <VStack align="stretch" gap={2}>
       {/* 날짜 헤더 */}
-      <Flex
-        position="sticky"
-        top={`${HEADER_HEIGHT + DATE_TAB_HEIGHT}px`}
-        zIndex={8}
-        justify="space-between"
-        align="center"
-        py={1}
-        px={3}
-        bg={`${colors.primary.palette}.50`}
-        borderRadius="lg"
-        borderLeft="4px solid"
-        borderColor={colors.primary.palette}
-      >
+      <Flex justify="space-between" align="baseline" px={1} pt={2}>
         <Flex align="baseline" gap={2}>
-          <Text fontSize="lg" fontWeight="bold" color="gray.800">
-            Day {dayNumber}
+          <Text as="h2" fontSize="lg" fontWeight="bold" color="gray.900">
+            {dayNumber}일차
           </Text>
           <Text fontSize="sm" color="gray.600">
             {date}
           </Text>
         </Flex>
-        <HStack gap={0.5} align="baseline">
-          <Text fontSize="lg" fontWeight="bold" color={colors.primary.palette}>
-            {totalUnit !== "원" && totalUnit}
-            {totalValue}
-          </Text>
-          <Text fontSize="md" fontWeight="bold" color={colors.primary.palette}>
-            {totalUnit === "원" ? "원" : ""}
-          </Text>
-        </HStack>
+        <Text fontSize="md" fontWeight="bold" color={colors.primary.fg}>
+          {totalText}
+        </Text>
       </Flex>
 
-      {/* 경비 목록 */}
-      {expenses.length === 0 ? (
-        <Box py={1} textAlign="center">
-          <Text color="gray.500" fontSize="sm">
-            경비 내역이 없습니다
-          </Text>
-        </Box>
-      ) : (
-        <VStack align="stretch" gap={0} px={2} pr={0}>
-          {expenses.map((expense, index) => (
-            <ExpenseItem
-              key={expense.id}
-              expense={expense}
-              tripId={tripId}
-              showBorder={index < expenses.length - 1}
-              exchangeInfo={{
-                showLocalCurrency,
-                exchangeRate: exchangeRate || 0,
-                currencySymbol,
-                isForeignCurrency,
-              }}
-              selectedDate={date}
-              readOnly={readOnly}
-            />
-          ))}
-        </VStack>
+      {expenses.length > 0 && (
+        <ExpenseList
+          expenses={expenses}
+          tripId={tripId}
+          selectedDate={date}
+          readOnly={readOnly}
+        />
       )}
     </VStack>
   );

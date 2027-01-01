@@ -2,13 +2,16 @@ import { useCallback, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { Box, Text, HStack, IconButton, useDisclosure } from "@chakra-ui/react";
-import { Share2, Settings, Calculator } from "lucide-react";
+import { Box, Button, Text, useDisclosure } from "@chakra-ui/react";
+import { ChevronRight, Share2, Settings } from "lucide-react";
 
 import PageLayout from "@/shared/components/layout/PageLayout";
 import PullToRefresh from "@/shared/components/PullToRefresh";
+import DayTabs from "@/shared/components/DayTabs";
+import HeaderIconButton from "@/shared/components/layout/HeaderIconButton";
 import TripInfoHeader from "@/shared/components/layout/TripInfoHeader";
 import { formatTripDateRange } from "@/shared/utiles/date";
+import { buildDayTabs } from "@/shared/utiles/dayTabs";
 import FloatingAddButton from "@/shared/components/FloatingAddButton";
 import { ScrollToTopButton } from "@/shared/components";
 import { useScrollToTop, useToday } from "@/shared/hooks";
@@ -16,7 +19,7 @@ import { TripSettingsPanel } from "@/features/trip-settings";
 import { useTripInfo } from "@/shared/service/trip/useTripQuery";
 import { useTripGoneRedirect } from "@/shared/hooks/useTripGoneRedirect";
 import { useTripSchedules } from "@/features/schedule/services/useTripSchedules";
-import { DateTabList, ExpenseContent, AddExpenseSheet } from "./components";
+import { ExpenseHero, ExpenseContent, AddExpenseSheet } from "./components";
 import { useTripExpenses, useCreateExpense } from "./services";
 import { useShareExpense } from "./hooks";
 import type { ExpenseSaveOptions } from "./components/AddExpenseSheet";
@@ -74,6 +77,8 @@ export default function ExpensePage() {
   const selectedDate =
     pickedDate ??
     (dateList.some((d) => d.date === today) ? today : ALL_TAB_VALUE);
+
+  const isAllTab = selectedDate === ALL_TAB_VALUE;
 
   // 일정 ID → 장소명 매핑
   const scheduleMap = useMemo(() => {
@@ -144,62 +149,74 @@ export default function ExpensePage() {
   };
 
   return (
-    <PageLayout style={{ paddingBottom: "60px" }}>
+    <PageLayout style={{ paddingBottom: "120px" }}>
       <TripInfoHeader
         title={tripInfo.title || "가계부"}
         subTitle={formatTripDateRange(tripInfo.startDate, tripInfo.endDate)}
         rightAction={
-          <HStack gap={0}>
-            <IconButton
-              aria-label="정산하기"
-              variant="ghost"
-              size="sm"
-              color="gray.600"
-              onClick={() =>
-                navigate({
-                  to: "/expense/settlement/$tripId",
-                  params: { tripId },
-                })
-              }
-            >
-              <Calculator size={20} />
-            </IconButton>
-            <IconButton
-              aria-label="공유하기"
-              variant="ghost"
-              size="sm"
-              color="gray.600"
+          <>
+            <HeaderIconButton
+              icon={Share2}
+              label="공유하기"
               onClick={handleShareExpense}
-            >
-              <Share2 size={20} />
-            </IconButton>
-            <IconButton
-              aria-label="여행 설정"
-              variant="ghost"
-              size="sm"
+            />
+            <HeaderIconButton
+              icon={Settings}
+              label="여행 설정"
               onClick={settingsDrawer.onOpen}
-              color="gray.600"
-            >
-              <Settings size={20} />
-            </IconButton>
-          </HStack>
+            />
+          </>
         }
       />
 
       {dateList.length > 0 ? (
         <PullToRefresh onRefresh={handleRefresh}>
-          <DateTabList
-            dateList={dateList}
-            selectedDate={selectedDate}
-            onSelectDate={setSelectedDate}
+          <ExpenseHero
+            tripId={tripId}
+            label={
+              isAllTab
+                ? "총 지출"
+                : selectedDate === today
+                  ? "오늘 쓴 돈"
+                  : `${dayjs(selectedDate).format("M월 D일")}에 쓴 돈`
+            }
+            expenses={dayExpenses
+              .filter((day) => isAllTab || day.date === selectedDate)
+              .flatMap((day) => day.expenses)}
+          />
+          <DayTabs
+            tabs={buildDayTabs(
+              dateList.map(({ date }) => ({ value: date, date })),
+              today,
+              ALL_TAB_VALUE,
+            )}
+            selected={selectedDate}
+            onSelect={setSelectedDate}
           />
 
           <ExpenseContent
             selectedDate={selectedDate}
             dayExpenses={dayExpenses}
-            isAllTab={selectedDate === ALL_TAB_VALUE}
+            isAllTab={isAllTab}
             tripId={tripId}
           />
+
+          <Button
+            w="full"
+            h="52px"
+            justifyContent="space-between"
+            borderRadius="2xl"
+            bg="var(--tp-link-bg)"
+            color="var(--tp-link-fg)"
+            fontSize="md"
+            fontWeight="bold"
+            onClick={() =>
+              navigate({ to: "/expense/settlement/$tripId", params: { tripId } })
+            }
+          >
+            1인당 금액과 지출 분석
+            <ChevronRight size={20} />
+          </Button>
         </PullToRefresh>
       ) : (
         <Box
@@ -215,7 +232,7 @@ export default function ExpensePage() {
         </Box>
       )}
 
-      {selectedDate !== ALL_TAB_VALUE && (
+      {!isAllTab && (
         <FloatingAddButton
           onClick={handleAddExpense}
           ariaLabel="경비 추가"

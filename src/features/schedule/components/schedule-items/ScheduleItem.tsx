@@ -1,106 +1,105 @@
-import { Text, Timeline, IconButton, Badge, HStack } from "@chakra-ui/react";
-import { MoreVertical } from "lucide-react";
-import { textColors } from "@/shared/constants/colors";
+import { Box, Flex, IconButton, Text } from "@chakra-ui/react";
+import { MoreVertical, Navigation } from "lucide-react";
+
+import CategoryThumb from "@/shared/components/CategoryThumb";
+import { colors } from "@/shared/constants/colors";
+
+import { useScheduleContext } from "../../context";
+import { getCategoryArt, getMemoIcon, getPlaceIcon } from "../../memoIcons";
 import type { Schedule } from "../../types";
 import { isMemo } from "../../utils/scheduleHelpers";
-import { getMemoIcon, getPlaceIcon } from "../../memoIcons";
-import { useScheduleContext } from "../../context";
+import { cardSurface } from "@/shared/constants/surface";
 
 interface ScheduleItemProps {
   schedule: Schedule;
 }
 
+/** 일정 한 줄. 장소는 그림·길찾기까지, 메모는 글만. */
 export default function ScheduleItem({ schedule }: ScheduleItemProps) {
-  const { onScheduleClick, onOpenActionSheet, scheduleExpenses } =
+  const { onScheduleClick, onOpenActionSheet, onFindWay, scheduleExpenses } =
     useScheduleContext();
-  const expenseAmount = scheduleExpenses?.[schedule.id];
-  const isExpenseContent = expenseAmount !== undefined && expenseAmount > 0;
-  const isScheduleMemo = isMemo(schedule);
-  const ItemIcon = isScheduleMemo
-    ? getMemoIcon(schedule.category)
-    : getPlaceIcon(schedule.category);
-
-  const handleClick = () => {
-    onScheduleClick?.(schedule);
-  };
-
-  const handleOpenAction = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onOpenActionSheet?.(schedule);
-  };
+  const memo = isMemo(schedule);
+  const expenseAmount = scheduleExpenses?.[schedule.id] ?? 0;
+  const details = [
+    !memo && schedule.start_time?.slice(0, 5),
+    expenseAmount > 0 && `${expenseAmount.toLocaleString()}원`,
+  ].filter(Boolean);
 
   return (
-    <Timeline.Item>
-      <Timeline.Connector>
-        <Timeline.Separator />
-        <Timeline.Indicator bg="white">
-          <ItemIcon size={14} />
-        </Timeline.Indicator>
-      </Timeline.Connector>
-      <Timeline.Content width="full" ml={-2} pb="16px">
-        <div
-          onClick={handleClick}
-          style={{
-            cursor: onScheduleClick ? "pointer" : "default",
-            paddingRight: !isScheduleMemo && onOpenActionSheet ? "32px" : "0",
-          }}
-        >
-          <HStack justify="space-between" align="center" gap={2}>
-            <Timeline.Title
-              className="selectable"
-              fontSize="md"
-              fontWeight="semibold"
-              mb="4px"
-            >
-              {schedule.place_name}
-              {isExpenseContent && (
-                <Badge
-                  colorPalette="gray"
-                  variant="surface"
-                  fontSize="xs"
-                  fontWeight="medium"
-                >
-                  ₩{expenseAmount.toLocaleString()}
-                </Badge>
-              )}
-            </Timeline.Title>
-            {!isScheduleMemo && onOpenActionSheet && (
-              <IconButton
-                aria-label="일정 관리"
-                variant="ghost"
-                size="xs"
-                color="gray.400"
-                position="absolute"
-                right={0}
-                top={0}
-                transform="translateY(-6px)"
-                onClick={handleOpenAction}
-              >
-                <MoreVertical size={16} />
-              </IconButton>
-            )}
-          </HStack>
-
-          {!isScheduleMemo && schedule.start_time && (
-            <Timeline.Description fontSize="sm" color={textColors.tertiary}>
-              <Text as="span" mr={2}>
-                {schedule.start_time.slice(0, 5)}
-              </Text>
-            </Timeline.Description>
+    <Flex
+      {...cardSurface}
+      as="li"
+      align="center"
+      gap={1}
+      pl={3}
+      pr={1}
+      py={2}
+      minH="64px"
+    >
+      <Flex
+        flex={1}
+        minW={0}
+        align="center"
+        gap={3}
+        cursor={memo ? "default" : "pointer"}
+        onClick={memo ? undefined : () => onScheduleClick?.(schedule)}
+      >
+        <CategoryThumb
+          icon={
+            memo
+              ? getMemoIcon(schedule.category)
+              : getPlaceIcon(schedule.category)
+          }
+          art={memo ? undefined : getCategoryArt(schedule.category)}
+        />
+        <Box minW={0}>
+          <Text
+            className="selectable"
+            fontSize="md"
+            fontWeight={memo ? "medium" : "bold"}
+            color="gray.900"
+            lineHeight="1.35"
+            lineClamp={memo ? undefined : 2}
+          >
+            {schedule.place_name}
+          </Text>
+          {details.length > 0 && (
+            <Text fontSize="sm" color="gray.600">
+              {details.join(" · ")}
+            </Text>
           )}
-
-          {!isScheduleMemo && schedule.notes && (
-            <Text
-              className="selectable"
-              fontSize="sm"
-              color={textColors.subtle}
-              mt={1}
-            >
+          {!memo && schedule.notes && (
+            <Text className="selectable" fontSize="sm" color="gray.600">
               {schedule.notes}
             </Text>
           )}
-        </div>
-      </Timeline.Content>
-    </Timeline.Item>
+        </Box>
+      </Flex>
+      {!memo && onFindWay && (
+        <IconButton
+          aria-label={`${schedule.place_name} 길찾기`}
+          variant="ghost"
+          boxSize="44px"
+          minW="44px"
+          colorPalette={colors.primary.palette}
+          onClick={() => onFindWay(schedule)}
+        >
+          <Navigation size={20} />
+        </IconButton>
+      )}
+      {onOpenActionSheet && (
+        <IconButton
+          aria-label={memo ? "메모 관리" : "일정 관리"}
+          variant="ghost"
+          boxSize="44px"
+          minW="36px"
+          w="36px"
+          color="gray.500"
+          onClick={() => onOpenActionSheet(schedule)}
+        >
+          <MoreVertical size={18} />
+        </IconButton>
+      )}
+    </Flex>
   );
 }

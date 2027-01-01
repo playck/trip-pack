@@ -1,6 +1,6 @@
 import { HStack, Button, Box } from "@chakra-ui/react";
 import { X, Check, Calendar, Trash2 } from "lucide-react";
-import { colors, borderColors, statusColors } from "@/shared/constants/colors";
+import { colors, statusColors } from "@/shared/constants/colors";
 
 interface ScheduleActionButtonsProps {
   selectedCount: number;
@@ -27,11 +27,9 @@ export default function ScheduleActionButtons({
     <Box
       position="sticky"
       bottom={0}
-      pt={4}
+      pt={2}
       pb={8}
-      borderTopWidth="1px"
-      borderColor={borderColors.default}
-      bg="white"
+      bg="var(--tp-page-bg, white)"
       zIndex={10}
     >
       <HStack gap={3}>
@@ -40,6 +38,7 @@ export default function ScheduleActionButtons({
           <>
             <Button
               variant="outline"
+              bg="var(--tp-card-bg)"
               size="lg"
               flex={1}
               onClick={onMoveDate}
@@ -70,6 +69,7 @@ export default function ScheduleActionButtons({
           <>
             <Button
               variant="outline"
+              bg="var(--tp-card-bg)"
               size="lg"
               flex={1}
               onClick={onBack}

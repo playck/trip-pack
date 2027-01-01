@@ -1,10 +1,7 @@
 import { Box, Container, Flex, Skeleton, VStack } from "@chakra-ui/react";
 
 import PageLayout from "@/shared/components/layout/PageLayout";
-import {
-  HEADER_HEIGHT,
-  TRIP_INFO_HEADER_HEIGHT,
-} from "@/shared/constants/layout";
+import { TRIP_INFO_HEADER_HEIGHT } from "@/shared/constants/layout";
 
 export default function PackingListSkeleton() {
   return (
@@ -14,9 +11,9 @@ export default function PackingListSkeleton() {
         as="header"
         w="full"
         h={`${TRIP_INFO_HEADER_HEIGHT}px`}
-        bg="white"
+        bg="var(--tp-page-bg, white)"
         position="sticky"
-        top={`${HEADER_HEIGHT}px`}
+        top={0}
         zIndex={99}
       >
         <Flex align="center" h="full">
@@ -26,8 +23,9 @@ export default function PackingListSkeleton() {
 
       <Container maxW="6xl" pt={1} pb={6} px={0}>
         <VStack gap={4} align="stretch" pb="100px">
-          {/* 체크율 + 뷰 모드 토글 자리 */}
-          <Skeleton h="28px" w="full" borderRadius="md" />
+          {/* 챙긴 정도 + 분류 줄 자리 */}
+          <Skeleton h="130px" w="full" borderRadius="2xl" />
+          <Skeleton h="44px" w="full" borderRadius="xl" />
 
           {/* 섹션 자리 (준비물 / 쇼핑 / 할일) */}
           <Skeleton h="220px" w="full" borderRadius="xl" />

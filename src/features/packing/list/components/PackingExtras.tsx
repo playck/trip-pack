@@ -1,0 +1,61 @@
+import { useMemo } from "react";
+import { useDisclosure } from "@chakra-ui/react";
+
+import { findCoupangDeal } from "@/shared/data/coupangDeals";
+import type { CoupangDeal } from "@/shared/data/coupangDeals";
+
+import { useTripChecklist } from "../hooks/useTripChecklist";
+import { getTripCountdown } from "../utils/tripCountdown";
+import CoupangPrepNudge from "./CoupangPrepNudge";
+import CoupangShoppingSheet from "./CoupangShoppingSheet";
+
+interface PackingExtrasProps {
+  tripId: string;
+  startDate: string;
+  endDate: string;
+}
+
+/** 짐 목록 아래의 참고 정보: 준비물 추천. */
+export default function PackingExtras({
+  tripId,
+  startDate,
+  endDate,
+}: PackingExtrasProps) {
+  const { categories } = useTripChecklist(tripId);
+  const shoppingSheet = useDisclosure();
+
+  // 안 챙긴(미체크) 꿀템 = 쿠팡 모아보기 대상 (중복 제거)
+  const coupangDeals = useMemo<CoupangDeal[]>(() => {
+    const map = new Map<string, CoupangDeal>();
+    categories.forEach((category) => {
+      category.items?.forEach((item) => {
+        if (item.is_checked) return;
+        const deal = findCoupangDeal(item.name);
+        if (deal && !map.has(deal.itemName)) map.set(deal.itemName, deal);
+      });
+    });
+    return Array.from(map.values());
+  }, [categories]);
+
+  const { daysUntilTrip } = getTripCountdown(startDate, endDate);
+
+  // 안 챙긴 꿀템 중 하나를 추천(목록이 바뀔 때만 다시 뽑아 깜빡임 방지)
+  const suggestedDeal = useMemo(() => {
+    if (coupangDeals.length === 0) return null;
+    return coupangDeals[Math.floor(Math.random() * coupangDeals.length)];
+  }, [coupangDeals]);
+
+  return (
+    <>
+      {suggestedDeal && daysUntilTrip >= 0 && (
+        <CoupangPrepNudge deal={suggestedDeal} onClick={shoppingSheet.onOpen} />
+      )}
+
+      <CoupangShoppingSheet
+        isOpen={shoppingSheet.open}
+        onClose={shoppingSheet.onClose}
+        deals={coupangDeals}
+      />
+    </>
+  );
+}
