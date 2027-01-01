@@ -1,6 +1,7 @@
 import type { CategoryChip } from "@/shared/components/checklist/CategoryChips";
 
 export const ALL_TAB = "all";
+export const SHARED_TAB = "shared";
 
 export type ChecklistKind = "packing" | "shopping" | "todo";
 
@@ -17,15 +18,23 @@ const toChip = (key: string, label: string, items: CategoryLike["items"]) => ({
   total: items.length,
 });
 
-/** "전체"와 준비물·쇼핑·할일 분류를 한 줄로 늘어놓는다. */
+/**
+ * "전체"와 준비물·쇼핑·할일 분류를 한 줄로 늘어놓는다.
+ * `shared` 를 주면 공용 짐을 "전체" 옆에 두고, 그중 내가 맡은 짐만 "전체"에 센다.
+ */
 export function buildChips(
   groups: Record<ChecklistKind, CategoryLike[]>,
+  shared?: { items: CategoryLike["items"]; myItems: CategoryLike["items"] },
 ): CategoryChip[] {
   const kinds: ChecklistKind[] = ["packing", "shopping", "todo"];
   const all = kinds.flatMap((kind) => groups[kind].flatMap((c) => c.items));
 
   return [
-    { ...toChip(ALL_TAB, "전체", all), hideCount: true },
+    {
+      ...toChip(ALL_TAB, "전체", [...(shared?.myItems ?? []), ...all]),
+      hideCount: true,
+    },
+    ...(shared ? [toChip(SHARED_TAB, "공용 짐", shared.items)] : []),
     ...kinds.flatMap((kind) =>
       groups[kind].map((c) => toChip(`${kind}:${c.id}`, c.name, c.items)),
     ),
@@ -48,11 +57,11 @@ export function visibleIdFor(kind: ChecklistKind, tab: string): string | null {
   return tab.startsWith(`${kind}:`) ? tab.slice(kind.length + 1) : null;
 }
 
-/** "packing:id" 를 종류와 분류 id 로 나눈다. 전체면 null */
+/** "packing:id" 를 종류와 분류 id 로 나눈다. 전체나 공용 짐이면 null */
 export function parseTab(
   tab: string,
 ): { kind: ChecklistKind; id: string } | null {
-  if (tab === ALL_TAB) return null;
+  if (tab === ALL_TAB || tab === SHARED_TAB) return null;
   const at = tab.indexOf(":");
   return { kind: tab.slice(0, at) as ChecklistKind, id: tab.slice(at + 1) };
 }

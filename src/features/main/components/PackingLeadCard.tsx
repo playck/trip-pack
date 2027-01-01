@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { queryKeys } from "@/features/packing/list/hooks/useTripChecklist";
 import { getTripChecklist } from "@/features/packing/list/services/api";
+import { useSharedItems } from "@/features/packing/shared/hooks/useSharedItems";
 import { getPackingTitle } from "@/features/packing/list/utils/packingTitle";
 import { calculateChecklistProgress } from "@/features/packing/list/utils/progressCalculator";
 import { colors } from "@/shared/constants/colors";
@@ -21,10 +22,15 @@ export default function PackingLeadCard({ trip }: { trip: Trip }) {
     meta: { persist: true },
   });
 
+  const { myItems } = useSharedItems(trip.id);
+  const myCategories = [...(categories ?? []), { items: myItems }];
+
   const { totalItems, checkedItems, progressPercentage } =
-    calculateChecklistProgress(categories ?? []);
-  const nextItems = (categories ?? [])
-    .flatMap((category) => category.items)
+    calculateChecklistProgress(myCategories);
+  const nextItems = myCategories
+    .flatMap<{ name: string; is_checked: boolean | null }>(
+      (category) => category.items,
+    )
     .filter((item) => !item.is_checked)
     .slice(0, NEXT_ITEM_COUNT)
     .map((item) => item.name);

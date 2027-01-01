@@ -8,7 +8,7 @@ import {
   useDisclosure,
   VStack,
 } from "@chakra-ui/react";
-import { Package } from "lucide-react";
+import { Package, Users } from "lucide-react";
 
 import { BottomSheet, FloatingAddButton } from "@/shared/components";
 import AddItemsSheet from "@/features/packing/detail/components/AddItemsSheet";
@@ -17,9 +17,18 @@ import type { ShoppingCategoryWithItems } from "@/features/shopping/type";
 import AddTodoItemSheet from "@/features/todo/detail/components/AddTodoItemSheet";
 import type { TodoCategoryWithItems } from "@/features/todo/type";
 
+import {
+  useCreateSharedItems,
+  useSharedItems,
+} from "../../shared/hooks/useSharedItems";
 import type { CategoryWithItems } from "../../type";
 import { CATEGORY_ICONS } from "../constants/category";
-import { parseTab, type ChecklistKind } from "../utils/checklistTabs";
+import { useCreateItems } from "../hooks/useCreateItem";
+import {
+  parseTab,
+  SHARED_TAB,
+  type ChecklistKind,
+} from "../utils/checklistTabs";
 
 const KINDS = [
   { kind: "packing", title: "준비물", addLabel: "짐 추가" },
@@ -56,7 +65,12 @@ export default function ChecklistAddButton({
 }: ChecklistAddButtonProps) {
   const picker = useDisclosure();
   const form = useDisclosure();
+  const sharedForm = useDisclosure();
   const [target, setTarget] = useState<Target | null>(null);
+
+  const shared = useSharedItems(tripId);
+  const createItems = useCreateItems(tripId);
+  const createSharedItems = useCreateSharedItems(tripId);
 
   const current = parseTab(tab);
   const groups = { packing, shopping, todo };
@@ -75,22 +89,26 @@ export default function ChecklistAddButton({
   };
 
   const handleAdd = () => {
-    if (current) openForm(current);
-    else if (filled.length > 0) picker.onOpen();
+    if (tab === SHARED_TAB) sharedForm.onOpen();
+    else if (current) openForm(current);
+    else if (filled.length > 0 || shared.isVisible) picker.onOpen();
     else onEmpty();
   };
 
-  const handlePick = (next: Target) => {
+  const handlePick = (open: () => void) => {
     picker.onClose();
     // 앞 시트가 다 닫힌 뒤에 열어야 배경과 초점이 서로 꼬이지 않는다
-    setTimeout(() => openForm(next), 250);
+    setTimeout(open, 250);
   };
 
   return (
     <>
       <FloatingAddButton
         ariaLabel={
-          KINDS.find(({ kind }) => kind === current?.kind)?.addLabel ?? "추가"
+          tab === SHARED_TAB
+            ? "공용 짐 추가"
+            : (KINDS.find(({ kind }) => kind === current?.kind)?.addLabel ??
+              "추가")
         }
         onClick={handleAdd}
         topSlot={topSlot}
@@ -102,6 +120,21 @@ export default function ChecklistAddButton({
         title="어디에 추가할까요?"
       >
         <VStack align="stretch" gap={5} px={4} pb={6}>
+          {shared.isVisible && (
+            <Button
+              h="44px"
+              alignSelf="flex-start"
+              px={4}
+              borderRadius="xl"
+              bg="gray.100"
+              color="gray.900"
+              fontWeight="semibold"
+              onClick={() => handlePick(sharedForm.onOpen)}
+            >
+              <Users size={18} />
+              공용 짐
+            </Button>
+          )}
           {filled.map(({ kind, title }) => (
             <Box key={kind} as="section">
               <Text as="h3" mb={2} fontSize="sm" color="gray.600">
@@ -120,7 +153,7 @@ export default function ChecklistAddButton({
                       bg="gray.100"
                       color="gray.900"
                       fontWeight="semibold"
-                      onClick={() => handlePick({ kind, id })}
+                      onClick={() => handlePick(() => openForm({ kind, id }))}
                     >
                       <Icon size={18} />
                       <Text truncate>{name}</Text>
@@ -133,7 +166,31 @@ export default function ChecklistAddButton({
         </VStack>
       </BottomSheet>
 
-      {packingTarget && <AddItemsSheet {...sheet} category={packingTarget} />}
+      {packingTarget && (
+        <AddItemsSheet
+          isOpen={form.open}
+          title={`${packingTarget.name}에 추가`}
+          items={packingTarget.items}
+          isSaving={createItems.isPending}
+          onSave={(items, onDone) =>
+            createItems.mutate(
+              { categoryId: packingTarget.id, items },
+              { onSuccess: onDone },
+            )
+          }
+          onClose={form.onClose}
+        />
+      )}
+      <AddItemsSheet
+        isOpen={sharedForm.open}
+        title="공용 짐에 추가"
+        items={shared.items}
+        isSaving={createSharedItems.isPending}
+        onSave={(items, onDone) =>
+          createSharedItems.mutate(items, { onSuccess: onDone })
+        }
+        onClose={sharedForm.onClose}
+      />
       {shoppingTarget && (
         <AddShoppingItemSheet {...sheet} category={shoppingTarget} />
       )}

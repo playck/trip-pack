@@ -8,6 +8,7 @@ import { ChevronRight, Luggage, Wallet } from "lucide-react";
 import { getExpensesByTrip } from "@/features/expense/services/api";
 import { queryKeys } from "@/features/packing/list/hooks/useTripChecklist";
 import { getTripChecklist } from "@/features/packing/list/services/api";
+import { useSharedItems } from "@/features/packing/shared/hooks/useSharedItems";
 import { calculateChecklistProgress } from "@/features/packing/list/utils/progressCalculator";
 import ProgressRing from "@/shared/components/ProgressRing";
 import { useAppTheme } from "@/shared/hooks/useAppTheme";
@@ -117,7 +118,11 @@ export default function QuickTiles({ tripId }: { tripId: string }) {
     meta: { persist: true },
   });
 
-  const progress = calculateChecklistProgress(categories ?? []);
+  const { myItems } = useSharedItems(tripId);
+  const progress = calculateChecklistProgress([
+    ...(categories ?? []),
+    { items: myItems },
+  ]);
   const left = progress.totalItems - progress.checkedItems;
   // 경비 화면의 "오늘 쓴 돈"과 같은 규칙: 개인 지출은 뺀다
   const spent = (expenses ?? [])

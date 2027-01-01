@@ -32,6 +32,8 @@ import { TripSettingsPanel } from "@/features/trip-settings";
 import { useTodoChecklist } from "@/features/todo/list/hooks/useTodoChecklist";
 import { useShoppingChecklist } from "@/features/shopping/list/hooks/useShoppingChecklist";
 
+import SharedPackingSection from "../shared/components/SharedPackingSection";
+import { useSharedItems } from "../shared/hooks/useSharedItems";
 import { FLOATING_MENU_CONFIG } from "./constants/floatingMenu";
 import { useTripChecklist } from "./hooks/useTripChecklist";
 import { usePackingSheets } from "./hooks/usePackingSheets";
@@ -41,8 +43,10 @@ import {
   ALL_TAB,
   buildChips,
   resolveTab,
+  SHARED_TAB,
   visibleIdFor,
 } from "./utils/checklistTabs";
+import { calculateChecklistProgress } from "./utils/progressCalculator";
 import {
   CheckListCopySheet,
   ChecklistSaveSheet,
@@ -69,17 +73,26 @@ export default function PackingListPage() {
   const [showUncheckedOnly, setShowUncheckedOnly] = useState(false);
 
   // 준비물 (progress 표시용)
-  const { categories, error, progress } = useTripChecklist(tripId);
+  const { categories, error } = useTripChecklist(tripId);
+  const shared = useSharedItems(tripId);
+  // 내가 맡은 공용 짐도 내가 챙길 짐이다
+  const progress = calculateChecklistProgress([
+    ...categories,
+    { items: shared.myItems },
+  ]);
   const { categories: todoCategories } = useTodoChecklist(tripId);
   const { categories: shoppingCategories } = useShoppingChecklist(tripId);
   const { data: tripInfo } = useTripInfo(tripId);
 
   const [pickedTabs, setPickedTabs] = useAtom(checklistTabAtom);
-  const chips = buildChips({
-    packing: categories,
-    shopping: shoppingCategories,
-    todo: todoCategories,
-  });
+  const chips = buildChips(
+    {
+      packing: categories,
+      shopping: shoppingCategories,
+      todo: todoCategories,
+    },
+    shared.isVisible ? shared : undefined,
+  );
   // 처음 연 분류를 고정해, 마지막 짐을 체크하는 순간 다음 분류로 튀지 않게 한다
   const [initialTab] = useState(() => resolveTab(chips));
   // 그리드는 모든 카테고리를 한눈에 보는 화면이라 고른 분류를 쓰지 않는다
@@ -89,6 +102,7 @@ export default function PackingListPage() {
   const selectTab = (key: string) =>
     setPickedTabs((prev) => ({ ...prev, [tripId]: key }));
 
+  const sharedRef = useRef<SectionHandle>(null);
   const packingRef = useRef<SectionHandle>(null);
   const shoppingRef = useRef<SectionHandle>(null);
   const todoRef = useRef<SectionHandle>(null);
@@ -96,6 +110,7 @@ export default function PackingListPage() {
   const [isAllExpanded, setIsAllExpanded] = useState(true);
 
   const handleToggleAll = () => {
+    sharedRef.current?.toggleAllCategories();
     packingRef.current?.toggleAllCategories();
     shoppingRef.current?.toggleAllCategories();
     todoRef.current?.toggleAllCategories();
@@ -116,6 +131,7 @@ export default function PackingListPage() {
   const handleRefresh = useCallback(async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["tripChecklist", tripId] }),
+      queryClient.invalidateQueries({ queryKey: ["tripSharedItems", tripId] }),
       queryClient.invalidateQueries({
         queryKey: ["shoppingChecklist", tripId],
       }),
@@ -184,7 +200,7 @@ export default function PackingListPage() {
 
           <VStack gap={5} align="stretch" pt={isGrid ? 3 : 0} pb="120px">
             {/* 재조회 실패: 캐시된 목록은 그대로 두고 안내만 */}
-            {error && (
+            {(error || shared.isError) && (
               <StaleDataNotice message="최신 정보를 불러오지 못했어요. 당겨서 새로고침해 주세요." />
             )}
 
@@ -219,6 +235,14 @@ export default function PackingListPage() {
               </HStack>
             )}
 
+            {shared.isVisible && (tab === ALL_TAB || tab === SHARED_TAB) && (
+              <SharedPackingSection
+                ref={sharedRef}
+                tripId={tripId}
+                isGrid={isGrid}
+                showUncheckedOnly={showUncheckedOnly}
+              />
+            )}
             <PackingSection
               ref={packingRef}
               tripId={tripId}

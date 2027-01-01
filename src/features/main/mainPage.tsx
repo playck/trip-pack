@@ -50,7 +50,7 @@ export default function MainPage() {
 
   const handleRefresh = async () => {
     await Promise.all(
-      ["tripList", "tripSchedules", "tripChecklist"].map((key) =>
+      ["tripList", "tripSchedules", "tripChecklist", "tripSharedItems"].map((key) =>
         queryClient.invalidateQueries({ queryKey: [key] }),
       ),
     );

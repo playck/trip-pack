@@ -23,6 +23,10 @@ import CoupangCollectRow from "../../list/components/CoupangCollectRow";
 import CoupangShoppingSheet from "../../list/components/CoupangShoppingSheet";
 import EssentialItemGuideSheet from "../../list/components/EssentialItemGuideSheet";
 import { useUpdateItemCheckedStatus } from "../../list/hooks/useTripChecklist";
+import {
+  useMoveToSharedItems,
+  useSharedItems,
+} from "../../shared/hooks/useSharedItems";
 import type { CategoryWithItems, ChecklistItem } from "../../type";
 
 interface PackingItemListProps {
@@ -77,6 +81,10 @@ export default function PackingItemList({
   } = useDisclosure();
   const shoppingSheet = useDisclosure();
   const moveSheet = useDisclosure();
+  const { members } = useSharedItems(tripId);
+  const moveToShared = useMoveToSharedItems(tripId);
+  // 여권 같은 필수 준비물은 각자 챙겨야 해서 공용으로 옮기지 않는다
+  const canShare = members.length > 1 && !isEssentialCategory;
 
   // 이 카테고리의 안 챙긴(미체크) 꿀템 (중복 제거)
   const categoryDeals = useMemo<CoupangDeal[]>(() => {
@@ -283,6 +291,13 @@ export default function PackingItemList({
             tripId={tripId}
             onEdit={handleEditFromActions}
             onMove={handleMoveFromActions}
+            onShare={
+              canShare
+                ? () =>
+                    moveToShared.mutate(activeItem, { onSuccess: onActionsClose })
+                : undefined
+            }
+            isSharing={moveToShared.isPending}
             onClose={onActionsClose}
           />
 
