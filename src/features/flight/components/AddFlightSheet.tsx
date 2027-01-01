@@ -263,25 +263,30 @@ export default function AddFlightSheet({
             주요 항공사
           </Text>
           <Wrap gap={2}>
-            {POPULAR_AIRLINES.map((airline) => (
-              <Button
-                key={airline.code}
-                size="sm"
-                variant={
-                  flightId.startsWith(airline.code) ? "solid" : "outline"
-                }
-                colorPalette={
-                  flightId.startsWith(airline.code)
-                    ? colors.primary.palette
-                    : "gray"
-                }
-                onClick={() => handleAirlineSelect(airline.code)}
-              >
-                <Text fontSize="xs">
-                  {airline.name}({airline.code})
-                </Text>
-              </Button>
-            ))}
+            {POPULAR_AIRLINES.map((airline) => {
+              const isSelected = flightId.startsWith(airline.code);
+
+              return (
+                <Button
+                  key={airline.code}
+                  size="sm"
+                  variant={isSelected ? "solid" : "outline"}
+                  colorPalette={isSelected ? colors.primary.palette : "gray"}
+                  // 기본 solid 색은 작은 흰 글자가 잘 안 읽히고, 터치하면 hover 색이 남아 더 옅어진다
+                  {...(isSelected && {
+                    bg: "teal.700",
+                    color: "white",
+                    _hover: { bg: "teal.700" },
+                  })}
+                  aria-pressed={isSelected}
+                  onClick={() => handleAirlineSelect(airline.code)}
+                >
+                  <Text fontSize="xs" fontWeight={isSelected ? "bold" : undefined}>
+                    {airline.name}({airline.code})
+                  </Text>
+                </Button>
+              );
+            })}
           </Wrap>
         </VStack>
 
