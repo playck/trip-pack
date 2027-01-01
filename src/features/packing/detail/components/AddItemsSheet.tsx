@@ -85,7 +85,7 @@ export default function AddItemsSheet({
     <BottomSheet
       isOpen={isOpen}
       onClose={handleClose}
-      title="새 아이템 추가"
+      title={`${category.name}에 추가`}
       size="max"
       // 담아 둔 짐이 있으면 바깥을 잘못 눌러 날리지 않게 한다
       closeOnInteractOutside={pending.length === 0}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Box } from "@chakra-ui/react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 
 import PageLayout from "@/shared/components/layout/PageLayout";
@@ -89,12 +89,22 @@ export default function MainPage() {
     // 그림이 상태 표시줄 뒤까지 올라가게 __root 의 위쪽 여백을 되돌린다
     <Box mt={plain ? 0 : "calc(-1 * env(safe-area-inset-top))"} pb={8}>
       <PullToRefresh onRefresh={handleRefresh}>
-        {plain ? <HomeSummary trip={lead} /> : <HomeHero trip={lead} />}
-        {phase === "during" ? (
-          <TodayLeadCard trip={lead} dayNumber={dayNumber} />
-        ) : (
-          <PackingLeadCard tripId={lead.id} />
-        )}
+        {/* 머리와 카드가 통째로 여행을 여는 버튼이다. 안쪽 버튼은 zIndex 2 로 그 위에 온다 */}
+        <Box position="relative">
+          {plain ? <HomeSummary trip={lead} /> : <HomeHero trip={lead} />}
+          {phase === "during" ? (
+            <TodayLeadCard trip={lead} dayNumber={dayNumber} />
+          ) : (
+            <PackingLeadCard trip={lead} />
+          )}
+          <Box asChild position="absolute" inset={0} zIndex={1}>
+            <Link
+              to="/packing/list/$tripId"
+              params={{ tripId: lead.id }}
+              aria-label={`${lead.title} 여행 열기`}
+            />
+          </Box>
+        </Box>
         {plain && phase === "during" && <QuickTiles tripId={lead.id} />}
         <TripList
           trips={rest}

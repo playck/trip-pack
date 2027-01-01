@@ -26,6 +26,8 @@ export default function HomeTopBar({
       <IconButton
         asChild
         variant="ghost"
+        position="relative"
+        zIndex={2}
         boxSize="44px"
         color={color}
         _hover={{ bg: onImage ? "whiteAlpha.300" : "gray.100" }}

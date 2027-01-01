@@ -11,13 +11,8 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 
-import {
-  BottomSheet,
-  EditCategorySheet,
-  FloatingAddButton,
-} from "@/shared/components";
+import { EditCategorySheet, FloatingAddButton } from "@/shared/components";
 import StaleDataNotice from "@/shared/components/StaleDataNotice";
-import { toaster } from "@/shared/components/ui/toaster";
 import { useAuth } from "@/shared/hooks/useAuth";
 import { HEADER_HEIGHT } from "@/shared/constants/layout";
 import { colors } from "@/shared/constants/colors";
@@ -26,14 +21,13 @@ import { SearchBar } from "@/features/packing/detail/components";
 import { DeleteCategoryModal } from "@/features/packing/detail/components";
 import { useShoppingChecklist } from "../list/hooks/useShoppingChecklist";
 import {
-  useCreateShoppingItem,
   useUpdateShoppingCategory,
   useDeleteShoppingCategory,
   useDeleteShoppingItems,
 } from "../list/hooks/useShoppingMutations";
 import type { ShoppingCategoryWithItems } from "../type";
 import ShoppingItemList from "./components/ShoppingItemList";
-import ShoppingItemForm from "./components/ShoppingItemForm";
+import AddShoppingItemSheet from "./components/AddShoppingItemSheet";
 
 export default function ShoppingDetailPage() {
   const navigate = useNavigate();
@@ -52,22 +46,10 @@ export default function ShoppingDetailPage() {
   const search = useSearch({ from: "/shopping/category/$tripId" });
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [newItemName, setNewItemName] = useState("");
-  const [newItemNotes, setNewItemNotes] = useState("");
-  const [newItemPrice, setNewItemPrice] = useState<number | undefined>();
-  const [newItemQuantity, setNewItemQuantity] = useState<number | undefined>();
   const [isEditMode, setIsEditMode] = useState(false);
 
   const { categoryId: categoryIdParam } = search;
   const { categories, error } = useShoppingChecklist(tripId || "");
-
-  const createItemMutation = useCreateShoppingItem(tripId, {
-    onSuccess: () => {
-      onClose();
-      resetForm();
-    },
-    showToast: true,
-  });
 
   const deleteCategoryMutation = useDeleteShoppingCategory(tripId);
   const deleteItemsMutation = useDeleteShoppingItems(tripId, {
@@ -88,13 +70,6 @@ export default function ShoppingDetailPage() {
   const { user } = useAuth();
   const isMyCategory =
     !!category?.created_by && category.created_by === user?.id;
-
-  const resetForm = () => {
-    setNewItemName("");
-    setNewItemNotes("");
-    setNewItemPrice(undefined);
-    setNewItemQuantity(undefined);
-  };
 
   if (!category) {
     return (
@@ -141,41 +116,6 @@ export default function ShoppingDetailPage() {
 
   const handleDeleteItems = (itemIds: string[]) => {
     deleteItemsMutation.mutate(itemIds);
-  };
-
-  const handleSaveItem = () => {
-    if (!newItemName.trim()) {
-      toaster.create({
-        title: "입력 오류",
-        description: "아이템 이름을 입력해주세요.",
-        type: "error",
-        duration: 3000,
-      });
-      return;
-    }
-
-    if (!category?.id) {
-      toaster.create({
-        title: "오류가 발생했습니다",
-        description: "카테고리 정보를 찾을 수 없습니다.",
-        type: "error",
-        duration: 3000,
-      });
-      return;
-    }
-
-    createItemMutation.mutate({
-      categoryId: category.id,
-      name: newItemName.trim(),
-      notes: newItemNotes.trim() || undefined,
-      price: newItemPrice,
-      quantity: newItemQuantity,
-    });
-  };
-
-  const handleCloseItemSheet = () => {
-    onClose();
-    resetForm();
   };
 
   return (
@@ -282,31 +222,12 @@ export default function ShoppingDetailPage() {
             ariaLabel="새 아이템 추가"
           />
 
-          <BottomSheet
+          <AddShoppingItemSheet
             isOpen={isOpen}
-            onClose={handleCloseItemSheet}
-            title="새 아이템 추가"
-            primaryButton={{
-              text: "저장",
-              onClick: handleSaveItem,
-              isLoading: createItemMutation.isPending,
-            }}
-            secondaryButton={{
-              text: "취소",
-              onClick: handleCloseItemSheet,
-            }}
-          >
-            <ShoppingItemForm
-              name={newItemName}
-              notes={newItemNotes}
-              price={newItemPrice}
-              quantity={newItemQuantity}
-              onNameChange={setNewItemName}
-              onNotesChange={setNewItemNotes}
-              onPriceChange={setNewItemPrice}
-              onQuantityChange={setNewItemQuantity}
-            />
-          </BottomSheet>
+            tripId={tripId}
+            category={category}
+            onClose={onClose}
+          />
         </>
       )}
 

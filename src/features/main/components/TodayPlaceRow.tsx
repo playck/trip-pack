@@ -59,6 +59,8 @@ export default function TodayPlaceRow({
       {plain === "card" || plain === "mono" ? (
         <Button
           aria-label={`${name} 길찾기`}
+          position="relative"
+          zIndex={2}
           h="40px"
           px={plain === "card" ? 3 : 0}
           fontSize="sm"
@@ -76,6 +78,8 @@ export default function TodayPlaceRow({
       ) : (
         <IconButton
           aria-label={`${name} 길찾기`}
+          position="relative"
+          zIndex={2}
           boxSize="44px"
           borderRadius={plain ? "full" : undefined}
           variant={plain ? "subtle" : "ghost"}

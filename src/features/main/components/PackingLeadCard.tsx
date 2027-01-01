@@ -1,6 +1,5 @@
 import { Progress, Text } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 
 import { queryKeys } from "@/features/packing/list/hooks/useTripChecklist";
 import { getTripChecklist } from "@/features/packing/list/services/api";
@@ -8,17 +7,17 @@ import { getPackingTitle } from "@/features/packing/list/utils/packingTitle";
 import { calculateChecklistProgress } from "@/features/packing/list/utils/progressCalculator";
 import { colors } from "@/shared/constants/colors";
 
+import type { Trip } from "../types";
 import LeadCard from "./LeadCard";
 
 const NEXT_ITEM_COUNT = 3;
 
 /** 출발 전 홈 카드: 짐이 얼마나 남았는지. */
-export default function PackingLeadCard({ tripId }: { tripId: string }) {
-  const navigate = useNavigate();
+export default function PackingLeadCard({ trip }: { trip: Trip }) {
   // 실패해도 홈은 떠야 하므로 suspense 를 쓰지 않는다. 캐시는 짐 목록 화면과 같다.
   const { data: categories, isError } = useQuery({
-    queryKey: queryKeys.tripChecklist(tripId),
-    queryFn: () => getTripChecklist(tripId),
+    queryKey: queryKeys.tripChecklist(trip.id),
+    queryFn: () => getTripChecklist(trip.id),
     meta: { persist: true },
   });
 
@@ -38,17 +37,9 @@ export default function PackingLeadCard({ tripId }: { tripId: string }) {
 
   return (
     <LeadCard
+      trip={trip}
       title={title}
       aside={totalItems > 0 ? `${checkedItems}/${totalItems}` : undefined}
-      primary={{
-        label: "짐 챙기기",
-        onClick: () =>
-          navigate({ to: "/packing/list/$tripId", params: { tripId } }),
-      }}
-      secondary={{
-        label: "일정 짜기",
-        onClick: () => navigate({ to: "/schedule/$tripId", params: { tripId } }),
-      }}
     >
       {totalItems > 0 && (
         <Progress.Root
