@@ -31,6 +31,9 @@ import {
 export interface ExpenseSaveOptions {
   isPersonal: boolean;
   memo: string | null;
+  /** 수정할 때만 — 날짜를 바꾸면 해당 일차로 옮긴다 */
+  date?: string;
+  dayNumber?: number;
 }
 
 interface AddExpenseSheetProps {

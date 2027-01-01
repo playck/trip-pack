@@ -39,6 +39,8 @@ import {
 } from "./utils/reportAggregations";
 import CategoryReportCard from "./components/CategoryReportCard";
 import DailyTrendCard from "./components/DailyTrendCard";
+import SettlementTransferCard from "./components/SettlementTransferCard";
+import { calculateSettlement } from "./utils/settlement";
 import { cardSurface } from "@/shared/constants/surface";
 
 export default function SettlementPage() {
@@ -73,6 +75,14 @@ export default function SettlementPage() {
   const memberCount = members.length;
   const perPerson = memberCount > 0 ? Math.round(totalAmount / memberCount) : 0;
 
+  const settlement = useMemo(
+    () => calculateSettlement(expenses, members.map((m) => m.user_id)),
+    [expenses, members],
+  );
+  const nameOf = (userId: string) =>
+    members.find((m) => m.user_id === userId)?.profiles?.username ||
+    "이름 없는 일행";
+
   const myPersonalAmount = useMemo(() => {
     if (!user?.id) return 0;
     return expenses
@@ -99,6 +109,12 @@ export default function SettlementPage() {
     tripInfo,
     totalAmount,
     memberCount,
+    transfers: settlement.transfers.map((t) => ({
+      from: nameOf(t.from),
+      to: nameOf(t.to),
+      amount: t.amount,
+    })),
+    excludedAmount: settlement.excludedAmount,
     myPersonalAmount,
     myEstimatedTotal,
     exchangeRate,
@@ -289,6 +305,15 @@ export default function SettlementPage() {
             </HStack>
           </Flex>
         </Box>
+
+        {memberCount >= 2 && totalAmount > 0 && (
+          <SettlementTransferCard
+            settlement={settlement}
+            nameOf={(id) =>
+              id === user?.id ? `${nameOf(id)} (나)` : nameOf(id)
+            }
+          />
+        )}
 
         {myPersonalAmount > 0 && (
           <>

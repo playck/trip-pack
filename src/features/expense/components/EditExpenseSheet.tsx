@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import dayjs from "dayjs";
 import { Link2, MoreHorizontal } from "lucide-react";
 import {
   VStack,
@@ -12,6 +13,7 @@ import BottomSheet from "@/shared/components/BottomSheet";
 import { colors } from "@/shared/constants/colors";
 import { useSaveAndClose } from "@/shared/hooks/useSaveAndClose";
 import { useTripSchedules } from "@/features/schedule/services/useTripSchedules";
+import { useTripInfo } from "@/shared/service/trip/useTripQuery";
 import type { Schedule } from "@/features/schedule/types";
 import { useTripMembers } from "@/features/trip-members/hooks/useTripMembers";
 import { useAmountInput } from "../hooks/useAmountInput";
@@ -62,6 +64,7 @@ export default function EditExpenseSheet({
     useState<ExpenseCategoryDef | null>(null);
   const [legacyLabel, setLegacyLabel] = useState<string | null>(null);
   const [memo, setMemo] = useState("");
+  const [date, setDate] = useState("");
   const [isPersonal, setIsPersonal] = useState(false);
   const { parsedAmount, isValidAmount, setAmountFromNumber } = useAmountInput();
   const [calculatorInitialValue, setCalculatorInitialValue] = useState(0);
@@ -79,6 +82,7 @@ export default function EditExpenseSheet({
   } | null>(null);
   const [isSelectScheduleOpen, setIsSelectScheduleOpen] = useState(false);
 
+  const { data: tripInfo } = useTripInfo(tripId);
   const { data: schedules } = useTripSchedules(tripId);
   const schedulesRef = useRef(schedules);
   schedulesRef.current = schedules;
@@ -106,6 +110,7 @@ export default function EditExpenseSheet({
         setLegacyLabel(null);
       }
       setMemo(initialMemo ?? "");
+      setDate(selectedDate ?? "");
       setIsPersonal(initialIsPersonal);
       setCalculatorInitialValue(initialAmount);
 
@@ -128,7 +133,19 @@ export default function EditExpenseSheet({
     initialMemo,
     initialScheduleId,
     initialIsPersonal,
+    selectedDate,
   ]);
+
+  const tripStart = tripInfo
+    ? dayjs(tripInfo.startDate).format("YYYY-MM-DD")
+    : undefined;
+  const tripEnd = tripInfo
+    ? dayjs(tripInfo.endDate).format("YYYY-MM-DD")
+    : undefined;
+  // 입력칸의 min/max 는 직접 타이핑한 날짜를 막지 못해 저장 전에 다시 본다
+  const isDateInTrip =
+    !!tripStart && !!tripEnd && date >= tripStart && date <= tripEnd;
+  const isDateChanged = date !== (selectedDate ?? "");
 
   const handleClose = () => {
     setSelectedCategory(null);
@@ -146,6 +163,10 @@ export default function EditExpenseSheet({
       const options: ExpenseSaveOptions = {
         isPersonal: hasMultipleMembers ? isPersonal : initialIsPersonal,
         memo: trimmedMemo ? trimmedMemo : null,
+        ...(isDateChanged && {
+          date,
+          dayNumber: dayjs(date).diff(tripStart, "day") + 1,
+        }),
       };
       saveAndClose(() =>
         onSaveExpense(
@@ -166,7 +187,10 @@ export default function EditExpenseSheet({
   };
 
   const isCanSaveExpense =
-    !!selectedCategory && isValidAmount && !isCalculating;
+    !!selectedCategory &&
+    isValidAmount &&
+    !isCalculating &&
+    (!isDateChanged || isDateInTrip);
 
   return (
     <>
@@ -191,8 +215,20 @@ export default function EditExpenseSheet({
           initialValue={calculatorInitialValue}
         >
           <VStack gap={3} w="full" px={4} pt={1} pb={4} align="stretch">
-            {/* 일정 연동 (우측 컴팩트 칩) */}
-            <HStack justify="flex-end" w="full">
+            {/* 날짜 + 일정 연동 (우측 컴팩트 칩) */}
+            <HStack justify="space-between" w="full">
+              <Input
+                type="date"
+                aria-label="지출 날짜"
+                value={date}
+                min={tripStart}
+                max={tripEnd}
+                onChange={(e) => setDate(e.target.value)}
+                size="sm"
+                w="auto"
+                flexShrink={0}
+                borderRadius="xl"
+              />
               {selectedSchedule ? (
                 <Box
                   as="button"
@@ -267,6 +303,11 @@ export default function EditExpenseSheet({
                 size="md"
                 borderRadius="xl"
               />
+              {isDateChanged && !isDateInTrip && (
+                <Text fontSize="sm" color="red.600">
+                  여행 기간 안의 날짜를 골라 주세요
+                </Text>
+              )}
             </VStack>
 
             {/* 내 개인 경비 토글 (일행이 있을 때만) */}
@@ -318,7 +359,7 @@ export default function EditExpenseSheet({
         onUnlink={() => setSelectedSchedule(null)}
         tripId={tripId}
         selectedScheduleId={selectedSchedule?.id}
-        selectedDate={selectedDate}
+        selectedDate={date}
       />
     </>
   );

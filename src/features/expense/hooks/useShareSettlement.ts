@@ -1,12 +1,17 @@
 import { useCallback } from "react";
 import { toaster } from "@/shared/components/ui/toaster";
-import { formatSettlementToText } from "../utils/exportSettlement";
+import {
+  formatSettlementToText,
+  type NamedTransfer,
+} from "../utils/exportSettlement";
 import type { TripBasicInfo } from "../types";
 
 interface UseShareSettlementParams {
   tripInfo: TripBasicInfo | null | undefined;
   totalAmount: number;
   memberCount: number;
+  transfers: NamedTransfer[];
+  excludedAmount: number;
   myPersonalAmount: number;
   myEstimatedTotal: number;
   exchangeRate?: number;
@@ -18,6 +23,8 @@ export function useShareSettlement({
   tripInfo,
   totalAmount,
   memberCount,
+  transfers,
+  excludedAmount,
   myPersonalAmount,
   myEstimatedTotal,
   exchangeRate,
@@ -31,6 +38,8 @@ export function useShareSettlement({
       tripInfo,
       totalAmount,
       memberCount,
+      transfers,
+      excludedAmount,
       myPersonalAmount,
       myEstimatedTotal,
       exchangeRate,
@@ -76,6 +85,8 @@ export function useShareSettlement({
     tripInfo,
     totalAmount,
     memberCount,
+    transfers,
+    excludedAmount,
     myPersonalAmount,
     myEstimatedTotal,
     exchangeRate,
