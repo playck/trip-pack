@@ -1,13 +1,11 @@
 import type { ReactNode } from "react";
-import { Box, Button, Flex, Text } from "@chakra-ui/react";
+import { Box, Flex, Text } from "@chakra-ui/react";
+import { ChevronRight } from "lucide-react";
 
-import { colors } from "@/shared/constants/colors";
 import { useAppTheme } from "@/shared/hooks/useAppTheme";
 
-interface LeadAction {
-  label: string;
-  onClick: () => void;
-}
+import type { Trip } from "../types";
+import TripShortcuts from "./TripShortcuts";
 
 const PICTURE_STYLE = {
   mx: 4,
@@ -22,34 +20,25 @@ const PLAIN_STYLE = {
   mono: { px: 6, mt: 7 },
   widget: { mx: 3.5, px: 5, pt: 4, pb: 5, borderBottomRadius: "28px" },
 };
-const BUTTON_RADIUS = { card: "16px", mono: "full", widget: "17px" };
 
 interface LeadCardProps {
+  trip: Trip;
   title: string;
   hideTitle?: boolean;
+  /** 오른쪽 위 글. 옆의 화살표와 함께 누르면 열린다는 것을 알린다 */
   aside?: string;
   children?: ReactNode;
-  primary: LeadAction;
-  secondary?: LeadAction;
 }
 
-/** 홈 그림 아래에 걸치는 카드. "지금 할 일" 하나와 버튼 두 개. */
+/** 홈 그림 아래에 걸치는 카드. 누르는 일은 홈(`mainPage`)이 그림과 함께 통째로 맡는다. */
 export default function LeadCard({
+  trip,
   title,
   hideTitle = false,
-  aside,
+  aside = "여행 열기",
   children,
-  primary,
-  secondary,
 }: LeadCardProps) {
   const { plain } = useAppTheme();
-  const button = {
-    h: plain ? "52px" : "48px",
-    fontSize: "md",
-    fontWeight: "bold",
-    borderRadius: plain ? BUTTON_RADIUS[plain] : "xl",
-    colorPalette: colors.primary.palette,
-  };
 
   return (
     <Box
@@ -58,37 +47,23 @@ export default function LeadCard({
       data-tp-surface={plain === "widget" ? "dark" : undefined}
       {...(plain ? PLAIN_STYLE[plain] : PICTURE_STYLE)}
     >
-      <Flex
-        justify="space-between"
-        align="baseline"
-        gap={3}
-        srOnly={hideTitle}
-      >
-        <Text as="h2" fontSize="xl" fontWeight="bold" color="gray.900">
+      <Flex justify="space-between" align="baseline" gap={3}>
+        <Text
+          as="h2"
+          fontSize="xl"
+          fontWeight="bold"
+          color="gray.900"
+          srOnly={hideTitle}
+        >
           {title}
         </Text>
-        {aside && (
-          <Text fontSize="sm" color="gray.600" flexShrink={0}>
-            {aside}
-          </Text>
-        )}
+        <Flex align="center" ml="auto" flexShrink={0} color="gray.600">
+          <Text fontSize="sm">{aside}</Text>
+          <ChevronRight size={18} aria-hidden />
+        </Flex>
       </Flex>
       {children}
-      <Flex gap={2} mt={4}>
-        <Button flex={3} {...button} onClick={primary.onClick}>
-          {primary.label}
-        </Button>
-        {secondary && (
-          <Button
-            flex={2}
-            {...button}
-            variant="subtle"
-            onClick={secondary.onClick}
-          >
-            {secondary.label}
-          </Button>
-        )}
-      </Flex>
+      <TripShortcuts trip={trip} onDark={plain === "widget"} />
     </Box>
   );
 }

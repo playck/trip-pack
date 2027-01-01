@@ -1,6 +1,5 @@
 import { Box, Text } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 
 import OpenInMapSheet from "@/features/schedule/components/modals/OpenInMapSheet";
 import { useFindWay } from "@/features/schedule/hooks/useFindWay";
@@ -21,7 +20,6 @@ interface TodayLeadCardProps {
 
 /** 여행 중 홈 카드: 오늘 갈 곳과 길찾기. */
 export default function TodayLeadCard({ trip, dayNumber }: TodayLeadCardProps) {
-  const navigate = useNavigate();
   const { plain } = useAppTheme();
   const { findWay, mapRoute, closeMapSheet } = useFindWay(
     trip.country_code === "KR",
@@ -49,28 +47,10 @@ export default function TodayLeadCard({ trip, dayNumber }: TodayLeadCardProps) {
   return (
     <>
       <LeadCard
+        trip={trip}
         title={title}
         // 위에 이미 큰 글자로 오늘이 며칠째인지 나온다
         hideTitle={(plain === "mono" || plain === "widget") && places.length > 0}
-        aside={plain ? undefined : `${dayNumber}일차`}
-        primary={{
-          label: schedules && places.length === 0 ? "일정 넣기" : "일정 보기",
-          onClick: () =>
-            navigate({ to: "/schedule/$tripId", params: { tripId: trip.id } }),
-        }}
-        secondary={
-          // 카드·위젯 테마는 바로 아래 "오늘 쓴 돈"이 같은 곳으로 간다
-          plain && plain !== "mono"
-            ? undefined
-            : {
-                label: "지출 적기",
-                onClick: () =>
-                  navigate({
-                    to: "/expense/$tripId",
-                    params: { tripId: trip.id },
-                  }),
-              }
-        }
       >
         {places.length > 0 && (
           <Box as="ul" listStyleType="none" mt={2}>

@@ -12,9 +12,11 @@ import { calculateChecklistProgress } from "@/features/packing/list/utils/progre
 import ProgressRing from "@/shared/components/ProgressRing";
 import { useAppTheme } from "@/shared/hooks/useAppTheme";
 import { useToday } from "@/shared/hooks/useToday";
+import { isReactNativeWebView } from "@/shared/utils/nativeMessage";
 
 interface TileProps {
-  to: "/packing/list/$tripId" | "/expense/$tripId";
+  /** 없으면 누를 수 없는 칸 */
+  to?: "/packing/list/$tripId" | "/expense/$tripId";
   tripId: string;
   label: string;
   value: string;
@@ -24,6 +26,14 @@ interface TileProps {
 
 function Tile({ to, tripId, label, value, icon, accent }: TileProps) {
   const { plain } = useAppTheme();
+  const wrap = (children: ReactNode) =>
+    to ? (
+      <Link to={to} params={{ tripId }}>
+        {children}
+      </Link>
+    ) : (
+      <div>{children}</div>
+    );
 
   if (plain === "mono") {
     return (
@@ -34,15 +44,17 @@ function Tile({ to, tripId, label, value, icon, accent }: TileProps) {
         borderTopWidth="1px"
         borderColor="gray.200"
       >
-        <Link to={to} params={{ tripId }}>
-          <Text flex={1} fontSize="md" color="gray.600">
-            {label}
-          </Text>
-          <Text fontSize="lg" fontWeight="semibold" color="gray.900" mr={1}>
-            {value}
-          </Text>
-          <ChevronRight size={18} />
-        </Link>
+        {wrap(
+          <>
+            <Text flex={1} fontSize="md" color="gray.600">
+              {label}
+            </Text>
+            <Text fontSize="lg" fontWeight="semibold" color="gray.900" mr={1}>
+              {value}
+            </Text>
+            {to && <ChevronRight size={18} />}
+          </>,
+        )}
       </Flex>
     );
   }
@@ -56,35 +68,40 @@ function Tile({ to, tripId, label, value, icon, accent }: TileProps) {
       borderRadius={plain === "widget" ? "28px" : "24px"}
       bg={accent && plain === "widget" ? "teal.200" : "white"}
     >
-      <Link to={to} params={{ tripId }}>
-        <Flex justify="space-between" align="center" minH="44px">
-          {icon}
-          <Box color="gray.400">
-            {plain === "card" && <ChevronRight size={18} />}
-          </Box>
-        </Flex>
-        <Text
-          mt={2}
-          fontSize="sm"
-          color={accent && plain === "widget" ? "gray.800" : "gray.600"}
-        >
-          {label}
-        </Text>
-        <Text
-          fontSize="22px"
-          fontWeight="bold"
-          lineHeight="1.3"
-          color="gray.900"
-          truncate
-        >
-          {value}
-        </Text>
-      </Link>
+      {wrap(
+        <>
+          <Flex justify="space-between" align="center" minH="44px">
+            {icon}
+            <Box color="gray.400">
+              {to && plain === "card" && <ChevronRight size={18} />}
+            </Box>
+          </Flex>
+          <Text
+            mt={2}
+            fontSize="sm"
+            color={accent && plain === "widget" ? "gray.800" : "gray.600"}
+          >
+            {label}
+          </Text>
+          <Text
+            fontSize="22px"
+            fontWeight="bold"
+            lineHeight="1.3"
+            color="gray.900"
+            truncate
+          >
+            {value}
+          </Text>
+        </>,
+      )}
     </Box>
   );
 }
 
-/** 여행 중 홈: 남은 짐과 오늘 쓴 돈. 누르면 그 화면으로 간다. */
+/**
+ * 여행 중 홈: 남은 짐과 오늘 쓴 돈. 누르면 그 화면으로 간다.
+ * 앱에서는 경비가 하단 탭 없이 홈 안에서 열려 버려, 오늘 쓴 돈은 숫자만 보여준다.
+ */
 export default function QuickTiles({ tripId }: { tripId: string }) {
   const { plain } = useAppTheme();
   const today = useToday();
@@ -134,7 +151,7 @@ export default function QuickTiles({ tripId }: { tripId: string }) {
         }
       />
       <Tile
-        to="/expense/$tripId"
+        to={isReactNativeWebView() ? undefined : "/expense/$tripId"}
         tripId={tripId}
         label="오늘 쓴 돈"
         value={expenses ? `${spent.toLocaleString()}원` : "-"}

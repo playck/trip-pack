@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Flex, Text } from "@chakra-ui/react";
+import { Badge, Box, Flex, Text } from "@chakra-ui/react";
 import { Link } from "@tanstack/react-router";
 
 import { useAppTheme } from "@/shared/hooks/useAppTheme";
@@ -8,6 +8,7 @@ import { useDeclarationNotice } from "../hooks/useDeclarationNotice";
 import type { Trip } from "../types";
 import { countryFlag } from "../utils/tripPhrase";
 import { getTripStatus } from "../utils/tripStatus";
+import TripShortcuts from "./TripShortcuts";
 
 const ROW_STYLE = {
   card: { px: 5, py: 4, bg: "white", borderRadius: "24px" },
@@ -69,36 +70,7 @@ export default function TripRow({ trip }: { trip: Trip }) {
           </Text>
         </Link>
       </Flex>
-      {/* 일정·경비 바로가기: 앱은 하단 탭으로 가므로 웹(앱 없는 일행)에서만 */}
-      {(import.meta.env.DEV || !window.ReactNativeWebView) && (
-        <Flex gap={2} mt={3}>
-          {(
-            [
-              ["/schedule/$tripId", "일정"],
-              ["/expense/$tripId", "경비"],
-            ] as const
-          ).map(([to, text]) => (
-            <Button
-              key={to}
-              asChild
-              flex={1}
-              h="40px"
-              borderRadius={plain === "mono" ? "full" : "xl"}
-              bg="gray.100"
-              color="gray.800"
-              fontWeight="semibold"
-            >
-              <Link
-                to={to}
-                params={{ tripId: trip.id }}
-                aria-label={`${trip.title} ${text}`}
-              >
-                {text}
-              </Link>
-            </Button>
-          ))}
-        </Flex>
-      )}
+      <TripShortcuts trip={trip} />
     </Box>
   );
 }
