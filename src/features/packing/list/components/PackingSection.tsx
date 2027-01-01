@@ -1,8 +1,10 @@
 import { useImperativeHandle } from "react";
 import type { Ref } from "react";
 import { Text, Box, useDisclosure } from "@chakra-ui/react";
+import { useNavigate } from "@tanstack/react-router";
 
 import { AddCategorySheet } from "@/shared/components";
+import CategoryGrid from "@/shared/components/checklist/CategoryGrid";
 
 import {
   useTripChecklist,
@@ -24,6 +26,8 @@ interface PackingSectionProps {
   tripId: string;
   /** 이 분류만 보여준다. `null` 이면 준비물을 숨기고, "all" 이면 전부 */
   visibleCategoryId: string | null;
+  /** 카테고리 그리드로 본다. 아니면 리스트 */
+  isGrid: boolean;
   showUncheckedOnly: boolean;
   countryCode?: string | null;
   startDate: string;
@@ -34,11 +38,13 @@ export default function PackingSection({
   ref,
   tripId,
   visibleCategoryId,
+  isGrid,
   showUncheckedOnly,
   countryCode,
   startDate,
   categorySheet,
 }: PackingSectionProps) {
+  const navigate = useNavigate();
   const { categories } = useTripChecklist(tripId);
   const listControls = useListViewControls(categories);
   const updateItemStatus = useUpdateItemCheckedStatus(tripId);
@@ -61,7 +67,19 @@ export default function PackingSection({
       {categories.length === 0 && visibleCategoryId !== null && (
         <EmptyPackingCTA tripId={tripId} />
       )}
-      {visibleCategories.length > 0 && (
+      {visibleCategories.length > 0 && isGrid && (
+        <CategoryGrid
+          categories={visibleCategories}
+          onOpen={({ name }) =>
+            navigate({
+              to: "/packing/category/$tripId",
+              params: { tripId },
+              search: { category: name },
+            })
+          }
+        />
+      )}
+      {visibleCategories.length > 0 && !isGrid && (
         <ListView
           categories={visibleCategories}
           onToggleItem={(itemId, isChecked) =>
