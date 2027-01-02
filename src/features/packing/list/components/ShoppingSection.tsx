@@ -53,10 +53,11 @@ export default function ShoppingSection({
 
   return (
     <>
-      {visibleCategories.length > 0 && isGrid && (
+      {isGrid && (
         <CategoryGrid
           title="쇼핑"
           categories={visibleCategories}
+          onAdd={categorySheet.onOpen}
           onOpen={({ id }) =>
             navigate({
               to: "/shopping/category/$tripId",

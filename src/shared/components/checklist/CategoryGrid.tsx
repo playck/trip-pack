@@ -1,9 +1,11 @@
-import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
+import { Box, chakra, Flex, SimpleGrid, Text } from "@chakra-ui/react";
 import { Package } from "lucide-react";
 
 import { CATEGORY_ICONS } from "@/features/packing/list/constants/category";
 import CategoryThumb from "@/shared/components/CategoryThumb";
 import { cardSurface } from "@/shared/constants/surface";
+
+import AddCategoryButton from "./AddCategoryButton";
 
 interface GridCategory {
   id: string;
@@ -13,10 +15,10 @@ interface GridCategory {
 }
 
 interface CategoryGridProps<T extends GridCategory> {
-  /** 칸 위의 이름. 준비물은 화면 제목과 같아 쓰지 않는다 */
-  title?: string;
+  title: string;
   categories: T[];
   onOpen: (category: T) => void;
+  onAdd: () => void;
 }
 
 /** 카테고리를 한 줄에 세 칸씩. 누르면 그 카테고리 화면으로 간다. */
@@ -24,14 +26,19 @@ export default function CategoryGrid<T extends GridCategory>({
   title,
   categories,
   onOpen,
+  onAdd,
 }: CategoryGridProps<T>) {
   return (
     <Box as="section">
-      {title && (
-        <Text as="h2" mb={2} fontSize="md" fontWeight="bold" color="gray.900">
+      <Flex align="center" justify="space-between" mr={-1}>
+        <Text as="h2" fontSize="md" fontWeight="bold" color="gray.900">
           {title}
         </Text>
-      )}
+        <AddCategoryButton
+          aria-label={`${title} 카테고리 추가`}
+          onClick={onAdd}
+        />
+      </Flex>
       <SimpleGrid columns={3} gap={2.5}>
         {categories.map((category) => {
           const total = category.items.length;

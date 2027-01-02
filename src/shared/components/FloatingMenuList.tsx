@@ -19,8 +19,6 @@ export interface FloatingMenuItem {
 interface FloatingMenuListProps {
   items: FloatingMenuItem[];
   isOpen: boolean;
-  /** 위쪽 버튼 아래에 띄울 때의 위치. 없으면 오른쪽 아래 + 버튼 위 */
-  top?: string;
   onClose: () => void;
   onItemClick: (onClick: () => void) => void;
 }
@@ -30,7 +28,6 @@ const MotionBox = motion.create(Box);
 export default function FloatingMenuList({
   items,
   isOpen,
-  top,
   onClose,
   onItemClick,
 }: FloatingMenuListProps) {
@@ -72,14 +69,14 @@ export default function FloatingMenuList({
 
           <MotionBox
             position="fixed"
-            {...(top ? { top } : { bottom: "80px" })}
+            bottom="80px"
             right={FIXED_RIGHT}
             zIndex={999}
-            initial={{ opacity: 0, scale: 0.85, y: top ? -12 : 12 }}
+            initial={{ opacity: 0, scale: 0.85, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.85, y: top ? -12 : 12 }}
+            exit={{ opacity: 0, scale: 0.85, y: 12 }}
             transition={{ duration: 0.12, ease: "easeOut" }}
-            style={{ originX: 1, originY: top ? 0 : 1 }}
+            style={{ originX: 1, originY: 1 }}
           >
             <VStack
               bg="white"
