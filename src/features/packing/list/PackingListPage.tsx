@@ -4,11 +4,13 @@ import { useParams } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
 import {
-  Ellipsis,
+  Download,
+  FolderPlus,
+  Maximize2,
+  Minimize2,
+  Save,
   Settings,
   Share2,
-  Minimize2,
-  Maximize2,
 } from "lucide-react";
 
 import PageLayout from "@/shared/components/layout/PageLayout";
@@ -16,14 +18,9 @@ import PullToRefresh from "@/shared/components/PullToRefresh";
 import HeaderIconButton from "@/shared/components/layout/HeaderIconButton";
 import CategoryChips from "@/shared/components/checklist/CategoryChips";
 import TripInfoHeader from "@/shared/components/layout/TripInfoHeader";
-import {
-  Checkbox,
-  FloatingMenuList,
-  ScrollToTopButton,
-} from "@/shared/components";
+import { Checkbox, ScrollToTopButton } from "@/shared/components";
 import StaleDataNotice from "@/shared/components/StaleDataNotice";
 import type { FloatingMenuItem } from "@/shared/components/FloatingAddButton";
-import { TRIP_INFO_HEADER_HEIGHT } from "@/shared/constants/layout";
 import { useTripInfo } from "@/shared/service/trip/useTripQuery";
 import { useTripGoneRedirect } from "@/shared/hooks/useTripGoneRedirect";
 import { formatTripDateRange } from "@/shared/utiles/date";
@@ -34,7 +31,6 @@ import { useShoppingChecklist } from "@/features/shopping/list/hooks/useShopping
 
 import SharedPackingSection from "../shared/components/SharedPackingSection";
 import { useSharedItems } from "../shared/hooks/useSharedItems";
-import { FLOATING_MENU_CONFIG } from "./constants/floatingMenu";
 import { useTripChecklist } from "./hooks/useTripChecklist";
 import { usePackingSheets } from "./hooks/usePackingSheets";
 import { checklistTabAtom } from "./store/checklistTabAtom";
@@ -52,6 +48,7 @@ import {
   ChecklistSaveSheet,
   TemplateListSheet,
 } from "./components";
+import CategoryKindSheet from "./components/CategoryKindSheet";
 import ChecklistAddButton from "./components/ChecklistAddButton";
 import PackingExtras from "./components/PackingExtras";
 import PackingHero from "./components/PackingHero";
@@ -117,16 +114,35 @@ export default function PackingListPage() {
     setIsAllExpanded((prev) => !prev);
   };
 
-  const menu = useDisclosure();
-  const menuItems: FloatingMenuItem[] = FLOATING_MENU_CONFIG.map(
-    ({ label, icon: Icon, sheetKey, group, groupLabel }) => ({
-      label,
-      icon: <Icon size={18} />,
-      onClick: () => sheets[sheetKey].onOpen(),
-      group,
-      groupLabel,
-    }),
-  );
+  const kindSheet = useDisclosure();
+  const openCategorySheet = {
+    packing: sheets.category.onOpen,
+    shopping: sheets.shoppingCategory.onOpen,
+    todo: sheets.todoCategory.onOpen,
+  };
+  const canSave =
+    categories.length + shoppingCategories.length + todoCategories.length > 0;
+  const moreItems: FloatingMenuItem[] = [
+    {
+      label: "카테고리 추가",
+      icon: <FolderPlus size={18} />,
+      onClick: kindSheet.onOpen,
+    },
+    ...(canSave
+      ? [
+          {
+            label: "체크리스트 저장",
+            icon: <Save size={18} />,
+            onClick: sheets.save.onOpen,
+          },
+        ]
+      : []),
+    {
+      label: "체크리스트 가져오기",
+      icon: <Download size={18} />,
+      onClick: sheets.template.onOpen,
+    },
+  ];
 
   const handleRefresh = useCallback(async () => {
     await Promise.all([
@@ -163,11 +179,6 @@ export default function PackingListPage() {
                   icon={Settings}
                   label="여행 설정"
                   onClick={sheets.settings.onOpen}
-                />
-                <HeaderIconButton
-                  icon={Ellipsis}
-                  label="카테고리 추가, 체크리스트 저장과 가져오기"
-                  onClick={menu.onOpen}
                 />
               </>
             }
@@ -278,15 +289,10 @@ export default function PackingListPage() {
           </VStack>
         </PullToRefresh>
 
-        <FloatingMenuList
-          items={menuItems}
-          isOpen={menu.open}
-          top={`${TRIP_INFO_HEADER_HEIGHT}px`}
-          onClose={menu.onClose}
-          onItemClick={(open) => {
-            menu.onClose();
-            open();
-          }}
+        <CategoryKindSheet
+          isOpen={kindSheet.open}
+          onClose={kindSheet.onClose}
+          onSelect={(kind) => openCategorySheet[kind]()}
         />
 
         <ChecklistAddButton
@@ -296,6 +302,7 @@ export default function PackingListPage() {
           shopping={shoppingCategories}
           todo={todoCategories}
           onEmpty={sheets.category.onOpen}
+          moreItems={moreItems}
           topSlot={
             showScrollTop ? (
               <ScrollToTopButton onClick={scrollToTop} />

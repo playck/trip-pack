@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { IconButton, VStack } from "@chakra-ui/react";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { colors } from "@/shared/constants/colors";
 import { FIXED_RIGHT } from "@/shared/constants/layout";
 import FloatingMenuList, { type FloatingMenuItem } from "./FloatingMenuList";
@@ -66,7 +66,7 @@ export default function FloatingAddButton({
           transform={isMenuOpen ? "rotate(45deg)" : "rotate(0deg)"}
           transition="transform 0.2s"
         >
-          {isMenuOpen ? <X color="white" /> : <Plus color="white" />}
+          <Plus color="white" />
         </IconButton>
       </VStack>
     </>

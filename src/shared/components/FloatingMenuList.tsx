@@ -14,13 +14,13 @@ export interface FloatingMenuItem {
   icon?: React.ReactNode;
   group?: string;
   groupLabel?: string;
+  /** 가장 자주 쓰는 줄 하나를 진하게 보여준다 */
+  isPrimary?: boolean;
 }
 
 interface FloatingMenuListProps {
   items: FloatingMenuItem[];
   isOpen: boolean;
-  /** 위쪽 버튼 아래에 띄울 때의 위치. 없으면 오른쪽 아래 + 버튼 위 */
-  top?: string;
   onClose: () => void;
   onItemClick: (onClick: () => void) => void;
 }
@@ -30,7 +30,6 @@ const MotionBox = motion.create(Box);
 export default function FloatingMenuList({
   items,
   isOpen,
-  top,
   onClose,
   onItemClick,
 }: FloatingMenuListProps) {
@@ -72,14 +71,14 @@ export default function FloatingMenuList({
 
           <MotionBox
             position="fixed"
-            {...(top ? { top } : { bottom: "80px" })}
+            bottom="80px"
             right={FIXED_RIGHT}
             zIndex={999}
-            initial={{ opacity: 0, scale: 0.85, y: top ? -12 : 12 }}
+            initial={{ opacity: 0, scale: 0.85, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.85, y: top ? -12 : 12 }}
+            exit={{ opacity: 0, scale: 0.85, y: 12 }}
             transition={{ duration: 0.12, ease: "easeOut" }}
-            style={{ originX: 1, originY: top ? 0 : 1 }}
+            style={{ originX: 1, originY: 1 }}
           >
             <VStack
               bg="white"
@@ -102,19 +101,29 @@ export default function FloatingMenuList({
                       gap={3}
                       cursor="pointer"
                       transition="background 0.15s"
-                      _hover={{ bg: "gray.50" }}
-                      _active={{ bg: "gray.100" }}
+                      bg={entry.item.isPrimary ? "teal.700" : undefined}
+                      _hover={{
+                        bg: entry.item.isPrimary ? "teal.800" : "gray.50",
+                      }}
+                      _active={{
+                        bg: entry.item.isPrimary ? "teal.800" : "gray.100",
+                      }}
                       onClick={() => onItemClick(entry.item.onClick)}
                     >
                       {entry.item.icon && (
-                        <Box color={hexColors.teal[500]} flexShrink={0}>
+                        <Box
+                          color={
+                            entry.item.isPrimary ? "white" : hexColors.teal[500]
+                          }
+                          flexShrink={0}
+                        >
                           {entry.item.icon}
                         </Box>
                       )}
                       <Text
                         fontSize="sm"
-                        fontWeight="medium"
-                        color="gray.700"
+                        fontWeight={entry.item.isPrimary ? "bold" : "medium"}
+                        color={entry.item.isPrimary ? "white" : "gray.700"}
                         textAlign="left"
                       >
                         {entry.item.label}
