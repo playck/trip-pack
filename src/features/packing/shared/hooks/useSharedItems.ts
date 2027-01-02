@@ -32,13 +32,20 @@ export function useSharedItems(tripId: string) {
   return {
     items,
     myItems: items.filter((item) => item.is_mine),
-    members,
     isError,
     isLoaded: data !== undefined,
     /** 혼자 가는 여행에서는 숨긴다. 일행이 나가고 남은 짐은 계속 보여준다 */
     isVisible: members.length > 1 || items.length > 0,
   };
 }
+
+const showError = (title: string) => (error: Error) =>
+  toaster.create({
+    title,
+    description: error.message,
+    type: "error",
+    duration: 5000,
+  });
 
 /** 공용 짐을 바꾸는 요청. 끝나면 성공이든 실패든 일행이 바꾼 내용까지 다시 받는다. */
 function useSharedMutation<T>(
@@ -59,14 +66,7 @@ function useSharedMutation<T>(
         duration: 3000,
       });
     },
-    onError: (error) => {
-      toaster.create({
-        title: errorTitle,
-        description: error.message,
-        type: "error",
-        duration: 5000,
-      });
-    },
+    onError: showError(errorTitle),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: sharedItemsKey(tripId) }),
   });
@@ -111,12 +111,7 @@ export function useCheckSharedItem(tripId: string) {
       );
     },
     onError: (error) => {
-      toaster.create({
-        title: "체크하지 못했어요",
-        description: error.message,
-        type: "error",
-        duration: 5000,
-      });
+      showError("체크하지 못했어요")(error);
       queryClient.invalidateQueries({ queryKey });
     },
   });
@@ -135,14 +130,7 @@ export function useMoveToSharedItems(tripId: string) {
         duration: 3000,
       });
     },
-    onError: (error) => {
-      toaster.create({
-        title: "공용 짐으로 옮기지 못했어요",
-        description: error.message,
-        type: "error",
-        duration: 5000,
-      });
-    },
+    onError: showError("공용 짐으로 옮기지 못했어요"),
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: sharedItemsKey(tripId) }),

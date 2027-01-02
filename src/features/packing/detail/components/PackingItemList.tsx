@@ -10,6 +10,7 @@ import {
 } from "@chakra-ui/react";
 import { useParams } from "@tanstack/react-router";
 import { CircleCheck, Search, PackageOpen } from "lucide-react";
+import { useTripMembers } from "@/features/trip-members/hooks/useTripMembers";
 import { Checkbox, ConfirmDialog } from "@/shared/components";
 import { colors, statusColors } from "@/shared/constants/colors";
 import { findCoupangDeal } from "@/shared/data/coupangDeals";
@@ -23,10 +24,7 @@ import CoupangCollectRow from "../../list/components/CoupangCollectRow";
 import CoupangShoppingSheet from "../../list/components/CoupangShoppingSheet";
 import EssentialItemGuideSheet from "../../list/components/EssentialItemGuideSheet";
 import { useUpdateItemCheckedStatus } from "../../list/hooks/useTripChecklist";
-import {
-  useMoveToSharedItems,
-  useSharedItems,
-} from "../../shared/hooks/useSharedItems";
+import { useMoveToSharedItems } from "../../shared/hooks/useSharedItems";
 import type { CategoryWithItems, ChecklistItem } from "../../type";
 
 interface PackingItemListProps {
@@ -81,7 +79,7 @@ export default function PackingItemList({
   } = useDisclosure();
   const shoppingSheet = useDisclosure();
   const moveSheet = useDisclosure();
-  const { members } = useSharedItems(tripId);
+  const { data: members = [] } = useTripMembers(tripId);
   const moveToShared = useMoveToSharedItems(tripId);
   // 여권 같은 필수 준비물은 각자 챙겨야 해서 공용으로 옮기지 않는다
   const canShare = members.length > 1 && !isEssentialCategory;

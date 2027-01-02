@@ -22,7 +22,6 @@ import PackingItemList from "./components/PackingItemList";
 import AddItemsSheet from "./components/AddItemsSheet";
 import { DeleteCategoryModal, SearchBar } from "./components";
 import { useTripChecklist } from "../list/hooks/useTripChecklist";
-import { useCreateItems } from "../list/hooks/useCreateItem";
 import { useDeleteCategory } from "../list/hooks/useDeleteCategory";
 import { useDeleteItems } from "../list/hooks/useDeleteItems";
 import { useUpdateCategory } from "../list/hooks/useUpdateCategory";
@@ -54,7 +53,6 @@ export default function CategoryDetailPage() {
 
   const { categories, error } = useTripChecklist(tripId || "");
   const { trip } = useTripDetail(tripId || "");
-  const createItems = useCreateItems(tripId);
   const deleteCategoryMutation = useDeleteCategory(tripId);
   const [pendingCategoryName, setPendingCategoryName] = useState<string | null>(
     null,
@@ -244,15 +242,8 @@ export default function CategoryDetailPage() {
 
           <AddItemsSheet
             isOpen={isOpen}
-            title={`${category.name}에 추가`}
-            items={category.items}
-            isSaving={createItems.isPending}
-            onSave={(items, onDone) =>
-              createItems.mutate(
-                { categoryId: category.id, items },
-                { onSuccess: onDone },
-              )
-            }
+            tripId={tripId}
+            category={category}
             onClose={onClose}
           />
         </>

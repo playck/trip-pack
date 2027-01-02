@@ -10,7 +10,9 @@ import { Check, Trash2 } from "lucide-react";
 
 import { BottomSheet, ConfirmDialog } from "@/shared/components";
 import { borderColors } from "@/shared/constants/colors";
+import { useAuth } from "@/shared/hooks/useAuth";
 import MemberAvatar from "@/features/trip-members/components/MemberAvatar";
+import { useTripMembers } from "@/features/trip-members/hooks/useTripMembers";
 
 import {
   useAssignSharedItem,
@@ -22,8 +24,7 @@ interface SharedItemSheetProps {
   isOpen: boolean;
   tripId: string;
   item: SharedItem;
-  /** 일행. 나를 맨 앞에 둔다 */
-  people: { id: string; name: string; isMe: boolean }[];
+  nameOf: (userId: string) => string;
   onClose: () => void;
 }
 
@@ -32,9 +33,11 @@ export default function SharedItemSheet({
   isOpen,
   tripId,
   item,
-  people,
+  nameOf,
   onClose,
 }: SharedItemSheetProps) {
+  const { user } = useAuth();
+  const { data: members = [] } = useTripMembers(tripId);
   const confirm = useDisclosure();
   const assign = useAssignSharedItem(tripId);
   const remove = useDeleteSharedItem(tripId);
@@ -56,11 +59,14 @@ export default function SharedItemSheet({
     });
 
   const options = [
-    ...people.map(({ id, name, isMe }) => ({
-      id,
-      label: isMe ? "나" : `${name}님`,
-      mark: <MemberAvatar username={name} size={32} />,
-    })),
+    ...members
+      .map(({ user_id: id }) => ({
+        id,
+        label: id === user?.id ? "나" : `${nameOf(id)}님`,
+        mark: <MemberAvatar username={nameOf(id)} size={32} />,
+      }))
+      // 나를 맨 앞에 둔다
+      .sort((a, b) => Number(b.id === user?.id) - Number(a.id === user?.id)),
     {
       id: null,
       label: "아직 안 정했어요",

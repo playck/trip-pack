@@ -27,17 +27,15 @@ const SUGGESTIONS = [
 
 interface SharedItemListProps {
   tripId: string;
-  userId?: string;
   showUncheckedOnly?: boolean;
 }
 
 /** 공용 짐의 줄들. 챙길 사람이 없는 짐부터 보여준다. */
 export default function SharedItemList({
   tripId,
-  userId,
   showUncheckedOnly = false,
 }: SharedItemListProps) {
-  const { items, members, isError, isLoaded } = useSharedItems(tripId);
+  const { items, isError, isLoaded } = useSharedItems(tripId);
   const names = useMemberProfileMap(tripId);
   const create = useCreateSharedItems(tripId);
   const claim = useClaimSharedItem(tripId);
@@ -48,13 +46,6 @@ export default function SharedItemList({
 
   const nameOf = (id: string) => names.get(id) ?? "일행";
   const active = items.find((item) => item.id === activeId);
-  const people = members
-    .map(({ user_id }) => ({
-      id: user_id,
-      name: nameOf(user_id),
-      isMe: user_id === userId,
-    }))
-    .sort((a, b) => Number(b.isMe) - Number(a.isMe));
 
   if (!isLoaded) {
     return (
@@ -172,7 +163,7 @@ export default function SharedItemList({
           isOpen={sheet.open}
           tripId={tripId}
           item={active}
-          people={people}
+          nameOf={nameOf}
           onClose={sheet.onClose}
         />
       )}

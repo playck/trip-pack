@@ -7,7 +7,6 @@ import { ChevronRight, Users } from "lucide-react";
 import CategoryThumb from "@/shared/components/CategoryThumb";
 import ChecklistGroup from "@/shared/components/checklist/ChecklistGroup";
 import { cardSurface } from "@/shared/constants/surface";
-import { useAuth } from "@/shared/hooks/useAuth";
 
 import type { SectionHandle } from "../../list/components/PackingSection";
 import { useSharedItems } from "../hooks/useSharedItems";
@@ -28,7 +27,6 @@ export default function SharedPackingSection({
   showUncheckedOnly,
 }: SharedPackingSectionProps) {
   const navigate = useNavigate();
-  const { user } = useAuth();
   const { items, isLoaded, isError } = useSharedItems(tripId);
   const [isExpanded, setIsExpanded] = useState(true);
   const toggle = () => setIsExpanded((prev) => !prev);
@@ -53,11 +51,7 @@ export default function SharedPackingSection({
         isEmpty={false}
         emptyText=""
       >
-        <SharedItemList
-          tripId={tripId}
-          userId={user?.id}
-          showUncheckedOnly={showUncheckedOnly}
-        />
+        <SharedItemList tripId={tripId} showUncheckedOnly={showUncheckedOnly} />
       </ChecklistGroup>
     );
   }

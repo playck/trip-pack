@@ -7,24 +7,16 @@ import { FloatingAddButton } from "@/shared/components";
 import PullToRefresh from "@/shared/components/PullToRefresh";
 import { HEADER_HEIGHT } from "@/shared/constants/layout";
 import { cardSurface } from "@/shared/constants/surface";
-import { useAuth } from "@/shared/hooks/useAuth";
 
 import AddItemsSheet from "../detail/components/AddItemsSheet";
 import SharedItemList from "./components/SharedItemList";
-import {
-  sharedItemsKey,
-  useCreateSharedItems,
-  useSharedItems,
-} from "./hooks/useSharedItems";
+import { sharedItemsKey } from "./hooks/useSharedItems";
 
 /** 공용 짐만 보는 화면. 그리드의 공용 짐 칸과 리스트의 "추가·편집"에서 온다. */
 export default function SharedPackingPage() {
   const { tripId } = useParams({ from: "/packing/shared/$tripId" });
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user } = useAuth();
-  const { items } = useSharedItems(tripId);
-  const createItems = useCreateSharedItems(tripId);
   const form = useDisclosure();
 
   return (
@@ -61,22 +53,13 @@ export default function SharedPackingPage() {
       >
         <Box px={4} pt={4} pb="160px">
           <Box {...cardSurface} px={4}>
-            <SharedItemList tripId={tripId} userId={user?.id} />
+            <SharedItemList tripId={tripId} />
           </Box>
         </Box>
       </PullToRefresh>
 
       <FloatingAddButton ariaLabel="공용 짐 추가" onClick={form.onOpen} />
-      <AddItemsSheet
-        isOpen={form.open}
-        title="공용 짐에 추가"
-        items={items}
-        isSaving={createItems.isPending}
-        onSave={(next, onDone) =>
-          createItems.mutate(next, { onSuccess: onDone })
-        }
-        onClose={form.onClose}
-      />
+      <AddItemsSheet isOpen={form.open} tripId={tripId} onClose={form.onClose} />
     </Box>
   );
 }

@@ -34,7 +34,7 @@ export default function ItemActionsSheet({
   onEdit,
   onMove,
   onShare,
-  isSharing = false,
+  isSharing,
   onClose,
 }: ItemActionsSheetProps) {
   const {

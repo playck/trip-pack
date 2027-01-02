@@ -17,13 +17,9 @@ import type { ShoppingCategoryWithItems } from "@/features/shopping/type";
 import AddTodoItemSheet from "@/features/todo/detail/components/AddTodoItemSheet";
 import type { TodoCategoryWithItems } from "@/features/todo/type";
 
-import {
-  useCreateSharedItems,
-  useSharedItems,
-} from "../../shared/hooks/useSharedItems";
+import { useSharedItems } from "../../shared/hooks/useSharedItems";
 import type { CategoryWithItems } from "../../type";
 import { CATEGORY_ICONS } from "../constants/category";
-import { useCreateItems } from "../hooks/useCreateItem";
 import {
   parseTab,
   SHARED_TAB,
@@ -69,8 +65,6 @@ export default function ChecklistAddButton({
   const [target, setTarget] = useState<Target | null>(null);
 
   const shared = useSharedItems(tripId);
-  const createItems = useCreateItems(tripId);
-  const createSharedItems = useCreateSharedItems(tripId);
 
   const current = parseTab(tab);
   const groups = { packing, shopping, todo };
@@ -166,29 +160,10 @@ export default function ChecklistAddButton({
         </VStack>
       </BottomSheet>
 
-      {packingTarget && (
-        <AddItemsSheet
-          isOpen={form.open}
-          title={`${packingTarget.name}에 추가`}
-          items={packingTarget.items}
-          isSaving={createItems.isPending}
-          onSave={(items, onDone) =>
-            createItems.mutate(
-              { categoryId: packingTarget.id, items },
-              { onSuccess: onDone },
-            )
-          }
-          onClose={form.onClose}
-        />
-      )}
+      {packingTarget && <AddItemsSheet {...sheet} category={packingTarget} />}
       <AddItemsSheet
         isOpen={sharedForm.open}
-        title="공용 짐에 추가"
-        items={shared.items}
-        isSaving={createSharedItems.isPending}
-        onSave={(items, onDone) =>
-          createSharedItems.mutate(items, { onSuccess: onDone })
-        }
+        tripId={tripId}
         onClose={sharedForm.onClose}
       />
       {shoppingTarget && (

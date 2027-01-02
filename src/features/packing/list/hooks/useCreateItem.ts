@@ -4,8 +4,15 @@ import { createChecklistItems, updateChecklistItem } from "../services/api";
 import { queryKeys } from "./useTripChecklist";
 import type { UseUpdateItemParams } from "../../type";
 
+interface UseCreateItemsOptions {
+  onSuccess?: () => void;
+}
+
 /** 아이템 하나 또는 여러 개를 한 번에 추가한다. */
-export function useCreateItems(tripId: string) {
+export function useCreateItems(
+  tripId: string,
+  options?: UseCreateItemsOptions,
+) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -22,6 +29,7 @@ export function useCreateItems(tripId: string) {
         type: "success",
         duration: 3000,
       });
+      options?.onSuccess?.();
     },
     onError: (error) => {
       toaster.create({

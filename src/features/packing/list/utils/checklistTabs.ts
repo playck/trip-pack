@@ -61,8 +61,8 @@ export function visibleIdFor(kind: ChecklistKind, tab: string): string | null {
 export function parseTab(
   tab: string,
 ): { kind: ChecklistKind; id: string } | null {
-  if (tab === ALL_TAB || tab === SHARED_TAB) return null;
   const at = tab.indexOf(":");
+  if (at < 0) return null;
   return { kind: tab.slice(0, at) as ChecklistKind, id: tab.slice(at + 1) };
 }
 
