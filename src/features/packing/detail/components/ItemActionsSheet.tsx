@@ -1,4 +1,5 @@
 import {
+  Box,
   VStack,
   Button,
   Text,
@@ -6,7 +7,7 @@ import {
   useDisclosure,
   StackSeparator,
 } from "@chakra-ui/react";
-import { Edit3, FolderInput, Trash2 } from "lucide-react";
+import { Edit3, FolderInput, Trash2, Users } from "lucide-react";
 
 import { BottomSheet, ConfirmDialog } from "@/shared/components";
 import { useDeleteItem } from "../../list/hooks/useDeleteItem";
@@ -19,6 +20,9 @@ interface ItemActionsSheetProps {
   tripId?: string;
   onEdit: () => void;
   onMove: () => void;
+  /** 없으면 공용 짐으로 옮기는 줄을 숨긴다 */
+  onShare?: () => void;
+  isSharing?: boolean;
   onClose: () => void;
 }
 
@@ -29,6 +33,8 @@ export default function ItemActionsSheet({
   tripId,
   onEdit,
   onMove,
+  onShare,
+  isSharing,
   onClose,
 }: ItemActionsSheetProps) {
   const {
@@ -82,6 +88,32 @@ export default function ItemActionsSheet({
             <Text>수정하기</Text>
           </HStack>
         </Button>
+
+        {onShare && (
+          <Button
+            variant="ghost"
+            size="lg"
+            w="full"
+            h="auto"
+            py={3}
+            justifyContent="flex-start"
+            px={2}
+            color="gray.800"
+            fontWeight="medium"
+            loading={isSharing}
+            onClick={onShare}
+          >
+            <HStack gap={3} w="full">
+              <Users size={18} />
+              <Box textAlign="left">
+                <Text>공용 짐으로 옮기기</Text>
+                <Text fontSize="sm" fontWeight="normal" color="gray.600">
+                  일행에게 보이고, 내가 챙기는 걸로 시작해요
+                </Text>
+              </Box>
+            </HStack>
+          </Button>
+        )}
 
         <Button
           variant="ghost"

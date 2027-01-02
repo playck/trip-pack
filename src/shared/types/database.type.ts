@@ -1067,6 +1067,61 @@ export type Database = {
           },
         ]
       }
+      trip_shared_items: {
+        Row: {
+          assignee_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_checked: boolean
+          name: string
+          notes: string | null
+          trip_id: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_checked?: boolean
+          name: string
+          notes?: string | null
+          trip_id: string
+        }
+        Update: {
+          assignee_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_checked?: boolean
+          name?: string
+          notes?: string | null
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_shared_items_assignee_fkey"
+            columns: ["trip_id", "assignee_id"]
+            isOneToOne: false
+            referencedRelation: "trip_members"
+            referencedColumns: ["trip_id", "user_id"]
+          },
+          {
+            foreignKeyName: "trip_shared_items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_shared_items_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_wishlists: {
         Row: {
           category: string | null

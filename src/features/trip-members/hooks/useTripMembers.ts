@@ -47,6 +47,8 @@ export function useRemoveMember(tripId: string) {
       queryClient.invalidateQueries({
         queryKey: tripMemberKeys.members(tripId),
       });
+      // 나간 사람이 맡던 공용 짐은 담당이 비었다
+      queryClient.invalidateQueries({ queryKey: ["tripSharedItems", tripId] });
       toaster.create({
         title: "멤버가 제거되었습니다",
         type: "success",

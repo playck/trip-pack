@@ -30,6 +30,7 @@ import { Route as TodoListTripIdRouteImport } from './routes/todo.list.$tripId'
 import { Route as TodoCategoryTripIdRouteImport } from './routes/todo.category.$tripId'
 import { Route as ShoppingListTripIdRouteImport } from './routes/shopping.list.$tripId'
 import { Route as ShoppingCategoryTripIdRouteImport } from './routes/shopping.category.$tripId'
+import { Route as PackingSharedTripIdRouteImport } from './routes/packing.shared.$tripId'
 import { Route as PackingListTripIdRouteImport } from './routes/packing.list.$tripId'
 import { Route as PackingCategoryTripIdRouteImport } from './routes/packing.category.$tripId'
 import { Route as MypageMyChecklistsTemplateIdRouteImport } from './routes/mypage/my-checklists/$templateId'
@@ -141,6 +142,11 @@ const ShoppingCategoryTripIdRoute = ShoppingCategoryTripIdRouteImport.update({
   path: '/shopping/category/$tripId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PackingSharedTripIdRoute = PackingSharedTripIdRouteImport.update({
+  id: '/packing/shared/$tripId',
+  path: '/packing/shared/$tripId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PackingListTripIdRoute = PackingListTripIdRouteImport.update({
   id: '/packing/list/$tripId',
   path: '/packing/list/$tripId',
@@ -190,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/mypage/my-checklists/$templateId': typeof MypageMyChecklistsTemplateIdRoute
   '/packing/category/$tripId': typeof PackingCategoryTripIdRoute
   '/packing/list/$tripId': typeof PackingListTripIdRoute
+  '/packing/shared/$tripId': typeof PackingSharedTripIdRoute
   '/shopping/category/$tripId': typeof ShoppingCategoryTripIdRoute
   '/shopping/list/$tripId': typeof ShoppingListTripIdRoute
   '/todo/category/$tripId': typeof TodoCategoryTripIdRoute
@@ -218,6 +225,7 @@ export interface FileRoutesByTo {
   '/mypage/my-checklists/$templateId': typeof MypageMyChecklistsTemplateIdRoute
   '/packing/category/$tripId': typeof PackingCategoryTripIdRoute
   '/packing/list/$tripId': typeof PackingListTripIdRoute
+  '/packing/shared/$tripId': typeof PackingSharedTripIdRoute
   '/shopping/category/$tripId': typeof ShoppingCategoryTripIdRoute
   '/shopping/list/$tripId': typeof ShoppingListTripIdRoute
   '/todo/category/$tripId': typeof TodoCategoryTripIdRoute
@@ -247,6 +255,7 @@ export interface FileRoutesById {
   '/mypage/my-checklists/$templateId': typeof MypageMyChecklistsTemplateIdRoute
   '/packing/category/$tripId': typeof PackingCategoryTripIdRoute
   '/packing/list/$tripId': typeof PackingListTripIdRoute
+  '/packing/shared/$tripId': typeof PackingSharedTripIdRoute
   '/shopping/category/$tripId': typeof ShoppingCategoryTripIdRoute
   '/shopping/list/$tripId': typeof ShoppingListTripIdRoute
   '/todo/category/$tripId': typeof TodoCategoryTripIdRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/mypage/my-checklists/$templateId'
     | '/packing/category/$tripId'
     | '/packing/list/$tripId'
+    | '/packing/shared/$tripId'
     | '/shopping/category/$tripId'
     | '/shopping/list/$tripId'
     | '/todo/category/$tripId'
@@ -305,6 +315,7 @@ export interface FileRouteTypes {
     | '/mypage/my-checklists/$templateId'
     | '/packing/category/$tripId'
     | '/packing/list/$tripId'
+    | '/packing/shared/$tripId'
     | '/shopping/category/$tripId'
     | '/shopping/list/$tripId'
     | '/todo/category/$tripId'
@@ -333,6 +344,7 @@ export interface FileRouteTypes {
     | '/mypage/my-checklists/$templateId'
     | '/packing/category/$tripId'
     | '/packing/list/$tripId'
+    | '/packing/shared/$tripId'
     | '/shopping/category/$tripId'
     | '/shopping/list/$tripId'
     | '/todo/category/$tripId'
@@ -362,6 +374,7 @@ export interface RootRouteChildren {
   MypageMyChecklistsTemplateIdRoute: typeof MypageMyChecklistsTemplateIdRoute
   PackingCategoryTripIdRoute: typeof PackingCategoryTripIdRoute
   PackingListTripIdRoute: typeof PackingListTripIdRoute
+  PackingSharedTripIdRoute: typeof PackingSharedTripIdRoute
   ShoppingCategoryTripIdRoute: typeof ShoppingCategoryTripIdRoute
   ShoppingListTripIdRoute: typeof ShoppingListTripIdRoute
   TodoCategoryTripIdRoute: typeof TodoCategoryTripIdRoute
@@ -519,6 +532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShoppingCategoryTripIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/packing/shared/$tripId': {
+      id: '/packing/shared/$tripId'
+      path: '/packing/shared/$tripId'
+      fullPath: '/packing/shared/$tripId'
+      preLoaderRoute: typeof PackingSharedTripIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/packing/list/$tripId': {
       id: '/packing/list/$tripId'
       path: '/packing/list/$tripId'
@@ -578,6 +598,7 @@ const rootRouteChildren: RootRouteChildren = {
   MypageMyChecklistsTemplateIdRoute: MypageMyChecklistsTemplateIdRoute,
   PackingCategoryTripIdRoute: PackingCategoryTripIdRoute,
   PackingListTripIdRoute: PackingListTripIdRoute,
+  PackingSharedTripIdRoute: PackingSharedTripIdRoute,
   ShoppingCategoryTripIdRoute: ShoppingCategoryTripIdRoute,
   ShoppingListTripIdRoute: ShoppingListTripIdRoute,
   TodoCategoryTripIdRoute: TodoCategoryTripIdRoute,

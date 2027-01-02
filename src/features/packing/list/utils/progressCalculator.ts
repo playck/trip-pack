@@ -1,5 +1,3 @@
-import type { CategoryWithItems } from "../../type";
-
 export interface ChecklistProgress {
   totalItems: number;
   checkedItems: number;
@@ -11,7 +9,7 @@ export interface ChecklistProgress {
  */
 
 export const calculateChecklistProgress = (
-  categories: CategoryWithItems[]
+  categories: { items: { is_checked: boolean | null }[] }[]
 ): ChecklistProgress => {
   if (!categories || categories.length === 0) {
     return {

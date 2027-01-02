@@ -5,13 +5,18 @@ import { toaster } from "@/shared/components/ui/toaster";
 
 import { useCreateItems } from "../../list/hooks/useCreateItem";
 import { isSameName } from "../../list/utils/mergeChecklist";
+import {
+  useCreateSharedItems,
+  useSharedItems,
+} from "../../shared/hooks/useSharedItems";
 import type { CategoryWithItems, NewItem } from "../../type";
 import ItemForm from "./ItemForm";
 
 interface AddItemsSheetProps {
   isOpen: boolean;
   tripId: string;
-  category: CategoryWithItems;
+  /** 없으면 공용 짐에 넣는다 */
+  category?: CategoryWithItems;
   onClose: () => void;
 }
 
@@ -27,9 +32,11 @@ export default function AddItemsSheet({
   const [notes, setNotes] = useState("");
   const [pending, setPending] = useState<NewItem[]>([]);
 
+  const { items: sharedItems } = useSharedItems(tripId);
+  const items = category?.items ?? sharedItems;
   const existingNames = useMemo(
-    () => [...category.items, ...pending].map((item) => item.name),
-    [category.items, pending],
+    () => [...items, ...pending].map((item) => item.name),
+    [items, pending],
   );
 
   const handleClose = () => {
@@ -39,6 +46,8 @@ export default function AddItemsSheet({
     setPending([]);
   };
   const createItems = useCreateItems(tripId, { onSuccess: handleClose });
+  const createShared = useCreateSharedItems(tripId);
+  const isSaving = createItems.isPending || createShared.isPending;
 
   const showInputError = (description: string) =>
     toaster.create({
@@ -64,7 +73,7 @@ export default function AddItemsSheet({
   };
 
   const handleStack = () => {
-    if (createItems.isPending || !name.trim()) return;
+    if (isSaving || !name.trim()) return;
     const next = withTyped();
     if (!next) return;
     setPending(next);
@@ -74,9 +83,11 @@ export default function AddItemsSheet({
   };
 
   const handleSave = () => {
-    if (createItems.isPending) return;
-    const items = withTyped();
-    if (items) createItems.mutate({ categoryId: category.id, items });
+    if (isSaving) return;
+    const next = withTyped();
+    if (!next) return;
+    if (category) createItems.mutate({ categoryId: category.id, items: next });
+    else createShared.mutate(next, { onSuccess: handleClose });
   };
 
   const count = pending.length + (name.trim() ? 1 : 0);
@@ -85,14 +96,14 @@ export default function AddItemsSheet({
     <BottomSheet
       isOpen={isOpen}
       onClose={handleClose}
-      title={`${category.name}에 추가`}
+      title={`${category?.name ?? "공용 짐"}에 추가`}
       size="max"
       // 담아 둔 짐이 있으면 바깥을 잘못 눌러 날리지 않게 한다
       closeOnInteractOutside={pending.length === 0}
       primaryButton={{
         text: count > 1 ? `${count}개 추가` : "추가",
         onClick: handleSave,
-        isLoading: createItems.isPending,
+        isLoading: isSaving,
       }}
       secondaryButton={{ text: "취소", onClick: handleClose }}
     >

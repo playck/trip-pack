@@ -4,7 +4,6 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { getTripChecklist, updateItemCheckedStatus } from "../services/api";
-import { calculateChecklistProgress } from "../utils/progressCalculator";
 import type {
   UseTripChecklistReturn,
   UseUpdateItemCheckedStatusParams,
@@ -38,12 +37,9 @@ export function useTripChecklist(
     meta: { persist: true },
   });
 
-  const progress = calculateChecklistProgress(categories);
-
   return {
     categories,
     isLoading: false, // Suspense 모드에서는 컴포넌트 레벨에서 로딩 상태를 신경 쓸 필요가 없음
-    progress,
     error: error?.message || null,
     refetch,
   };
