@@ -33,7 +33,7 @@ interface CategoryKindSheetProps {
   onSelect: (kind: ChecklistKind) => void;
 }
 
-/** 리스트 보기에서 어떤 종류의 카테고리를 만들지 고르는 시트. */
+/** 어떤 종류의 카테고리를 만들지 고르는 시트. */
 export default function CategoryKindSheet({
   isOpen,
   onClose,

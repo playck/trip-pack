@@ -14,6 +14,8 @@ export interface FloatingMenuItem {
   icon?: React.ReactNode;
   group?: string;
   groupLabel?: string;
+  /** 가장 자주 쓰는 줄 하나를 진하게 보여준다 */
+  isPrimary?: boolean;
 }
 
 interface FloatingMenuListProps {
@@ -99,19 +101,29 @@ export default function FloatingMenuList({
                       gap={3}
                       cursor="pointer"
                       transition="background 0.15s"
-                      _hover={{ bg: "gray.50" }}
-                      _active={{ bg: "gray.100" }}
+                      bg={entry.item.isPrimary ? "teal.700" : undefined}
+                      _hover={{
+                        bg: entry.item.isPrimary ? "teal.800" : "gray.50",
+                      }}
+                      _active={{
+                        bg: entry.item.isPrimary ? "teal.800" : "gray.100",
+                      }}
                       onClick={() => onItemClick(entry.item.onClick)}
                     >
                       {entry.item.icon && (
-                        <Box color={hexColors.teal[500]} flexShrink={0}>
+                        <Box
+                          color={
+                            entry.item.isPrimary ? "white" : hexColors.teal[500]
+                          }
+                          flexShrink={0}
+                        >
                           {entry.item.icon}
                         </Box>
                       )}
                       <Text
                         fontSize="sm"
-                        fontWeight="medium"
-                        color="gray.700"
+                        fontWeight={entry.item.isPrimary ? "bold" : "medium"}
+                        color={entry.item.isPrimary ? "white" : "gray.700"}
                         textAlign="left"
                       >
                         {entry.item.label}

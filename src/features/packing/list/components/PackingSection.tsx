@@ -63,11 +63,13 @@ export default function PackingSection({
 
   return (
     <>
-      {isGrid && (
+      {/* 본인 카테고리 0개면 빈 상태 CTA */}
+      {categories.length === 0 && visibleCategoryId !== null && (
+        <EmptyPackingCTA tripId={tripId} />
+      )}
+      {visibleCategories.length > 0 && isGrid && (
         <CategoryGrid
-          title="준비물"
           categories={visibleCategories}
-          onAdd={categorySheet.onOpen}
           onOpen={({ name }) =>
             navigate({
               to: "/packing/category/$tripId",
@@ -76,10 +78,6 @@ export default function PackingSection({
             })
           }
         />
-      )}
-      {/* 본인 카테고리 0개면 빈 상태 CTA */}
-      {categories.length === 0 && visibleCategoryId !== null && (
-        <EmptyPackingCTA tripId={tripId} />
       )}
       {visibleCategories.length > 0 && !isGrid && (
         <ListView

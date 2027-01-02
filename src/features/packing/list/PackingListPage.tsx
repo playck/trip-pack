@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
 import {
   Download,
+  FolderPlus,
   Maximize2,
   Minimize2,
   Save,
@@ -15,12 +16,11 @@ import {
 import PageLayout from "@/shared/components/layout/PageLayout";
 import PullToRefresh from "@/shared/components/PullToRefresh";
 import HeaderIconButton from "@/shared/components/layout/HeaderIconButton";
-import AddCategoryButton from "@/shared/components/checklist/AddCategoryButton";
 import CategoryChips from "@/shared/components/checklist/CategoryChips";
 import TripInfoHeader from "@/shared/components/layout/TripInfoHeader";
 import { Checkbox, ScrollToTopButton } from "@/shared/components";
 import StaleDataNotice from "@/shared/components/StaleDataNotice";
-import { cardSurface } from "@/shared/constants/surface";
+import type { FloatingMenuItem } from "@/shared/components/FloatingAddButton";
 import { useTripInfo } from "@/shared/service/trip/useTripQuery";
 import { useTripGoneRedirect } from "@/shared/hooks/useTripGoneRedirect";
 import { formatTripDateRange } from "@/shared/utiles/date";
@@ -48,7 +48,6 @@ import {
   ChecklistSaveSheet,
   TemplateListSheet,
 } from "./components";
-import ActionRow from "./components/ActionRow";
 import CategoryKindSheet from "./components/CategoryKindSheet";
 import ChecklistAddButton from "./components/ChecklistAddButton";
 import PackingExtras from "./components/PackingExtras";
@@ -123,6 +122,27 @@ export default function PackingListPage() {
   };
   const canSave =
     categories.length + shoppingCategories.length + todoCategories.length > 0;
+  const moreItems: FloatingMenuItem[] = [
+    {
+      label: "카테고리 추가",
+      icon: <FolderPlus size={18} />,
+      onClick: kindSheet.onOpen,
+    },
+    ...(canSave
+      ? [
+          {
+            label: "체크리스트 저장",
+            icon: <Save size={18} />,
+            onClick: sheets.save.onOpen,
+          },
+        ]
+      : []),
+    {
+      label: "체크리스트 가져오기",
+      icon: <Download size={18} />,
+      onClick: sheets.template.onOpen,
+    },
+  ];
 
   const handleRefresh = useCallback(async () => {
     await Promise.all([
@@ -196,18 +216,12 @@ export default function PackingListPage() {
             )}
 
             {!isGrid && (
-              <HStack justify="flex-end" gap={2} minH="32px" mb={-3}>
-                <AddCategoryButton
-                  ml={-1}
-                  mr="auto"
-                  onClick={kindSheet.onOpen}
-                />
+              <HStack justify="flex-end" gap={3} minH="32px" mb={-3}>
                 {tab === ALL_TAB && (
                   <HStack
                     as="button"
                     gap={1}
                     minH="32px"
-                    flexShrink={0}
                     cursor="pointer"
                     onClick={handleToggleAll}
                     color="gray.600"
@@ -267,23 +281,6 @@ export default function PackingListPage() {
               categorySheet={sheets.todoCategory}
             />
 
-            <Box {...cardSurface} px={4} py={1}>
-              {canSave && (
-                <ActionRow
-                  icon={Save}
-                  title="체크리스트 저장"
-                  description="다음 여행에서 다시 쓸 수 있어요"
-                  onClick={sheets.save.onOpen}
-                />
-              )}
-              <ActionRow
-                icon={Download}
-                title="체크리스트 가져오기"
-                description="저장해 둔 목록을 이 여행에 더해요"
-                onClick={sheets.template.onOpen}
-              />
-            </Box>
-
             <PackingExtras
               tripId={tripId}
               startDate={tripInfo.startDate}
@@ -305,6 +302,7 @@ export default function PackingListPage() {
           shopping={shoppingCategories}
           todo={todoCategories}
           onEmpty={sheets.category.onOpen}
+          moreItems={moreItems}
           topSlot={
             showScrollTop ? (
               <ScrollToTopButton onClick={scrollToTop} />

@@ -76,7 +76,7 @@ export default function SharedPackingSection({
       display="flex"
       alignItems="center"
       gap={3}
-      // 바로 아래 제목 줄에 이미 여백이 있어 그만큼 당긴다
+      // 바로 아래 카테고리 칸과 같은 간격으로 붙인다
       mb={-2.5}
       px={3.5}
       py={3.5}

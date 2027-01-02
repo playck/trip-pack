@@ -60,11 +60,10 @@ export default function TodoSection({
 
   return (
     <>
-      {isGrid && (
+      {visibleCategories.length > 0 && isGrid && (
         <CategoryGrid
           title="할 일"
           categories={visibleCategories}
-          onAdd={categorySheet.onOpen}
           onOpen={({ id }) =>
             navigate({
               to: "/todo/category/$tripId",

@@ -8,9 +8,13 @@ import {
   useDisclosure,
   VStack,
 } from "@chakra-ui/react";
-import { Package, Users } from "lucide-react";
+import { Package, Plus, Users } from "lucide-react";
 
-import { BottomSheet, FloatingAddButton } from "@/shared/components";
+import {
+  BottomSheet,
+  FloatingAddButton,
+  type FloatingMenuItem,
+} from "@/shared/components";
 import AddItemsSheet from "@/features/packing/detail/components/AddItemsSheet";
 import AddShoppingItemSheet from "@/features/shopping/detail/components/AddShoppingItemSheet";
 import type { ShoppingCategoryWithItems } from "@/features/shopping/type";
@@ -46,10 +50,12 @@ interface ChecklistAddButtonProps {
   todo: TodoCategoryWithItems[];
   /** 카테고리가 하나도 없을 때 */
   onEmpty: () => void;
+  /** 짐 추가 아래에 이어지는 메뉴 */
+  moreItems: FloatingMenuItem[];
   topSlot?: ReactNode;
 }
 
-/** 누르면 바로 추가 시트를 여는 + 버튼. 목록을 떠나지 않는다. */
+/** 이 화면에서 더하는 일을 모은 + 버튼. 짐 추가는 보던 카테고리의 추가 시트로 바로 이어진다. */
 export default function ChecklistAddButton({
   tripId,
   tab,
@@ -57,6 +63,7 @@ export default function ChecklistAddButton({
   shopping,
   todo,
   onEmpty,
+  moreItems,
   topSlot,
 }: ChecklistAddButtonProps) {
   const picker = useDisclosure();
@@ -98,13 +105,20 @@ export default function ChecklistAddButton({
   return (
     <>
       <FloatingAddButton
-        ariaLabel={
-          tab === SHARED_TAB
-            ? "공용 짐 추가"
-            : (KINDS.find(({ kind }) => kind === current?.kind)?.addLabel ??
-              "추가")
-        }
-        onClick={handleAdd}
+        ariaLabel="추가 메뉴"
+        menuItems={[
+          {
+            label:
+              tab === SHARED_TAB
+                ? "공용 짐 추가"
+                : (KINDS.find(({ kind }) => kind === current?.kind)?.addLabel ??
+                  "짐 추가"),
+            icon: <Plus size={18} />,
+            isPrimary: true,
+            onClick: handleAdd,
+          },
+          ...moreItems,
+        ]}
         topSlot={topSlot}
       />
 
